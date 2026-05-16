@@ -11,37 +11,38 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
-    /**
-     * Display the login view.
-     */
     public function create(): View
     {
         return view('auth.login');
     }
 
-    /**
-     * Handle an incoming authentication request.
-     */
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Redirect langsung ke beranda role — TIDAK pakai intended()
+        // intended() bisa menyebabkan redirect ke URL lama yang salah
+        return redirect()->to($this->redirectByRole());
     }
 
-    /**
-     * Destroy an authenticated session.
-     */
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
-
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('login');
+    }
+
+    protected function redirectByRole(): string
+    {
+        return match (Auth::user()->role) {
+            'admin'          => route('admin.dashboard'),
+            'guru'           => route('guru.dashboard'),
+            'siswa'          => route('siswa.dashboard'),
+            'kepala sekolah' => route('kepsek.dashboard'),
+            default          => route('login'),
+        };
     }
 }

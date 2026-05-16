@@ -3,783 +3,392 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - SIMAPIS</title>
+    <title>Login – SIMAPIS</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
     <style>
-        /* ===========================
-           CSS VARIABLES & RESET
-        =========================== */
-        :root {
-            --navy:        #1A1A40;
-            --navy-dark:   #12123A;
-            --navy-mid:    #1E1E50;
-            --gold:        #F5C518;
-            --gold-hover:  #e0b200;
-            --gold-shadow: rgba(245, 197, 24, 0.45);
-            --white:       #ffffff;
-            --gray-input:  #F0F0F5;
-            --gray-border: #DDDDE8;
-            --gray-text:   #9999B3;
-            --label-color: #2A2A5A;
-            --error-color: #e74c3c;
-            --radius-input: 6px;
-            --radius-btn:   50px;
-            --font:        'Poppins', sans-serif;
-            --transition:  0.25s ease;
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        :root {
+            --navy:       #080A3C;
+            --gold:       #F5C518;
+            --gold-hover: #ddb000;
+            --white:      #ffffff;
+            --gray-bg:    #F2F2F7;
+            --gray-border:#DDDDE8;
+            --gray-ph:    #9999B3;
+            --label:      #1A1A40;
+            --red:        #e74c3c;
+            --font:       'Poppins', sans-serif;
+            --ease:       0.22s ease;
         }
 
         html, body {
-            height: 100%;
-            width: 100%;
-            margin: 0;
-            padding: 0;
+            width: 100%; height: 100%;
             font-family: var(--font);
-            background-color: var(--white);
-            overflow: hidden; /* no scroll — full screen */
-        }
-
-        /* ===========================
-           PAGE WRAPPER — full screen
-        =========================== */
-        .page-wrapper {
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            align-items: stretch;
-            justify-content: stretch;
-            padding: 0;
-            margin: 0;
             background: var(--white);
-        }
-
-        /* ===========================
-           CARD — full screen, no card
-        =========================== */
-        .login-card {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            background: var(--white);
-            border-radius: 0;
             overflow: hidden;
-            box-shadow: none;
+        }
+
+        /* PAGE */
+        .page {
+            position: relative;
+            width: 100vw; height: 100vh;
+            background: var(--white);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
         }
 
-        /* ===========================
-           TOP LOGOS BAR
-        =========================== */
+        /* LOGOS */
         .logos-bar {
-            display: flex;
-            justify-content: center;
-            gap: 28px;
-            padding: 28px 40px 0;
-            position: relative;
-            z-index: 2;
+            position: relative; z-index: 10;
+            display: flex; justify-content: center; align-items: center;
+            gap: 24px;
+            padding: 32px 40px 0;
         }
-
         .logo-item {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
+            width: 64px; height: 64px; border-radius: 50%;
             background: var(--white);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 12px rgba(26,26,64,0.14);
-            overflow: hidden;
-            flex-shrink: 0;
+            box-shadow: 0 2px 16px rgba(8,10,60,0.13);
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; flex-shrink: 0;
         }
+        .logo-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 
-        .logo-item img {
-            width: 90%;
-            height: 90%;
-            object-fit: contain;
-        }
-
-        /* SVG logo placeholder (jika tidak ada gambar logo) */
-        .logo-svg {
-            width: 40px;
-            height: 40px;
-        }
-
-        /* ===========================
-           CARD BODY (2 COLUMNS)
-        =========================== */
-        .card-body {
+        /* MAIN 2-col */
+        .main {
+            position: relative; z-index: 5;
             flex: 1;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0;
-            padding: 0;
-            position: relative;
-            z-index: 2;
             min-height: 0;
         }
 
-        /* ===========================
-           LEFT COLUMN — FORM
-        =========================== */
+        /* FORM COL */
         .form-col {
-            align-items: flex-start;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            /* 120px dari sisi kiri layar (kelipatan 8) */
-            padding: 0 64px 120px 120px;
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 0 64px 160px 120px;
         }
-
-        /* Form elements: lebar penuh kolom, tanpa max-width pembatas */
-        .form-col > * {
-            width: 100%;
+        .form-heading { margin-bottom: 32px; text-align: center; }
+        .form-heading h1 {
+            font-size: 28px; font-weight: 800;
+            color: var(--label); letter-spacing: 0.4px;
+            line-height: 1.15; margin-bottom: 8px;
         }
+        .form-heading p { font-size: 13px; font-weight: 500; color: var(--gray-ph); }
 
-        .form-title {
-            font-size: 28px;
-            font-weight: 800;
-            color: var(--label-color);
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;   /* kelipatan 8 */
-            line-height: 1.2;
+        /* Fields */
+        .field + .field { margin-top: 16px; }
+        .field label {
+            display: block; font-size: 13px; font-weight: 600;
+            color: var(--label); margin-bottom: 8px;
         }
+        .field label .req { color: var(--red); }
 
-        .form-subtitle {
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--gray-text);
-            margin-bottom: 32px;  /* kelipatan 8 */
-            letter-spacing: 0.2px;
-        }
-
-        /* Field group — margin kelipatan 8 */
-        .field-group {
-            margin-bottom: 16px;  /* 16 = 8×2 */
-        }
-
-        .field-label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--label-color);
-            margin-bottom: 8px;   /* 8×1 */
-        }
-
-        .field-label span.required {
-            color: var(--error-color);
-            margin-left: 1px;
-        }
-
-        .input-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .input-wrapper input {
-            width: 100%;
-            height: 48px;         /* 8×6 */
-            background: var(--gray-input);
+        .input-wrap { position: relative; display: flex; align-items: center; }
+        .input-wrap input {
+            width: 100%; height: 48px;
+            background: var(--gray-bg);
             border: 1.5px solid var(--gray-border);
-            border-radius: var(--radius-input);
-            padding: 0 48px 0 16px; /* 8×6, 8×2 — kelipatan 8 */
-            font-family: var(--font);
-            font-size: 13.5px;
-            color: var(--label-color);
+            border-radius: 8px;
+            padding: 0 48px 0 16px;
+            font-family: var(--font); font-size: 13.5px; color: var(--label);
             outline: none;
-            transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+            transition: border-color var(--ease), background var(--ease), box-shadow var(--ease);
         }
-
-        .input-wrapper input::placeholder {
-            color: var(--gray-text);
-            font-size: 13px;
+        .input-wrap input::placeholder { color: var(--gray-ph); font-size: 13px; }
+        .input-wrap input:focus {
+            border-color: var(--navy); background: var(--white);
+            box-shadow: 0 0 0 3px rgba(8,10,60,0.08);
         }
+        .input-wrap input.err { border-color: var(--red); }
 
-        .input-wrapper input:focus {
-            border-color: var(--navy);
-            background: var(--white);
-            box-shadow: 0 0 0 3px rgba(26,26,64,0.09);
-        }
-
-        .input-wrapper input.is-invalid {
-            border-color: var(--error-color);
-            background: #fff8f8;
-        }
-
-        /* Toggle password icon */
         .toggle-pwd {
-            position: absolute;
-            right: 12px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 4px;
-            color: var(--gray-text);
-            display: flex;
-            align-items: center;
-            transition: color var(--transition);
+            position: absolute; right: 14px;
+            background: none; border: none; cursor: pointer;
+            color: var(--gray-ph); display: flex; align-items: center; padding: 4px;
+            transition: color var(--ease);
         }
         .toggle-pwd:hover { color: var(--navy); }
-        .toggle-pwd svg { width: 18px; height: 18px; display: block; }
+        .toggle-pwd svg { width: 18px; height: 18px; }
 
-        /* Error message */
-        .field-error {
-            font-size: 11px;
-            color: var(--error-color);
-            margin-top: 4px;
-            display: none;
+        .field-err { font-size: 11px; color: var(--red); margin-top: 4px; display: none; }
+
+        .alert {
+            background: #fdecea; border: 1px solid #f5c6c2; border-radius: 8px;
+            color: var(--red); font-size: 12px; font-weight: 500;
+            padding: 10px 14px; margin-bottom: 16px; width: 100%;
         }
 
-        /* Session alert */
-        .alert-error {
-            background: #fdecea;
-            border: 1px solid #f5c6c2;
-            border-radius: var(--radius-input);
-            color: var(--error-color);
-            font-size: 12px;
-            font-weight: 500;
-            padding: 10px 14px;
-            margin-bottom: 16px;
+        /* Extras */
+        .extras {
+            display: flex; align-items: center; justify-content: space-between;
+            margin: 16px 0 104px;   /* 24px normal + 80px turun = 104px */
         }
-
-        /* ===========================
-           EXTRAS ROW (Remember + Forgot)
-        =========================== */
-        .extras-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 24px;  /* 8×3 */
-            margin-top: 8px;      /* 8×1 */
+        .remember {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 12.5px; font-weight: 500; color: var(--label);
+            cursor: pointer; user-select: none;
         }
-
-        .remember-label {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--label-color);
-            user-select: none;
+        .remember input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--navy); cursor: pointer; }
+        .forgot {
+            font-size: 12.5px; font-weight: 500; color: var(--navy);
+            text-decoration: none; transition: color var(--ease);
         }
+        .forgot:hover { color: var(--gold-hover); text-decoration: underline; }
 
-        .remember-label input[type="checkbox"] {
-            width: 14px;
-            height: 14px;
-            accent-color: var(--navy);
-            cursor: pointer;
-        }
-
-        .forgot-link {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--navy);
-            text-decoration: none;
-            transition: color var(--transition);
-        }
-        .forgot-link:hover { color: var(--gold-hover); text-decoration: underline; }
-
-        /* ===========================
-           SUBMIT BUTTON
-        =========================== */
+        /* Button */
         .btn-login {
-            width: 100%;
-            height: 48px;         /* 8×6 */
-            background: var(--gold);
-            color: var(--navy);
-            font-family: var(--font);
-            font-size: 13.5px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            border: none;
-            border-radius: var(--radius-btn);
-            cursor: pointer;
-            transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
-            box-shadow: 0 4px 18px var(--gold-shadow);
+            width: 100%; height: 48px;
+            background: var(--gold); color: var(--navy);
+            font-family: var(--font); font-size: 14px; font-weight: 700;
+            letter-spacing: 1.8px; text-transform: uppercase;
+            border: none; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 4px 20px rgba(245,197,24,0.45);
+            transition: background var(--ease), box-shadow var(--ease), transform var(--ease);
         }
+        .btn-login:hover { background: var(--gold-hover); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(245,197,24,0.5); }
+        .btn-login:active { transform: translateY(0); }
+        .btn-login:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
 
-        .btn-login:hover {
-            background: var(--gold-hover);
-            box-shadow: 0 6px 24px var(--gold-shadow);
-            transform: translateY(-1px);
-        }
-
-        .btn-login:active {
-            transform: translateY(0);
-            box-shadow: 0 2px 10px var(--gold-shadow);
-        }
-
-        .btn-login:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* ===========================
-           RIGHT COLUMN — ILLUSTRATION
-        =========================== */
+        /* ILLUS COL */
         .illus-col {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;   /* dorong ilustrasi ke kanan */
-            /* 120px dari sisi kanan layar (kelipatan 8) */
-            padding: 0 120px 120px 40px;
+            display: flex; align-items: center; justify-content: flex-end;
+            padding: 0 120px 160px 40px;
             position: relative;
         }
-
-        .illus-col svg.illustration {
-            width: 100%;
-            max-width: 520px;    /* lebih besar dari sebelumnya (420px) */
-            height: auto;
+        .illus-wrap {
             position: relative;
-            z-index: 2;
+            width: 100%; max-width: 460px;
+            display: flex; align-items: center; justify-content: center;
         }
-
-        /* ===========================
-           WAVE / HILL BOTTOM
-           (spans full card width)
-        =========================== */
-        .wave-bottom {
+        .illus-bg { width: 100%; height: auto; display: block; border-radius: 50%; }
+        .illus-person {
             position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1;
-            line-height: 0;
+            width: 90%; height: auto; object-fit: contain;
+            bottom: -8px;
+            left: 50%; transform: translateX(-50%);
         }
 
-        .wave-bottom svg {
-            display: block;
-            width: 100%;
+        /* WAVE BOTTOM */
+        .wave-section {
+            position: absolute; bottom: 0; left: 0;
+            width: 100%; z-index: 4;
+            display: flex; align-items: flex-end;
+            line-height: 0; pointer-events: none;
+        }
+        .wave-section img { display: block; width: 50%; height: auto; }
+
+        /* ── RESPONSIVE TABLET ≤ 900px ── */
+        @media (max-width: 900px) {
+            html, body { overflow: auto; height: auto; }
+            .page { height: auto; min-height: 100vh; overflow: visible; }
+            .main { grid-template-columns: 1fr; flex: none; }
+            .illus-col { display: none; }
+            .form-col { padding: 24px 32px 200px; align-items: center; }
+            .form-heading { text-align: center; }
+            .form-heading h1 { font-size: 26px; }
+            .field, .extras, .btn-login, .alert { width: 100%; max-width: 420px; }
+            /* Reset extras margin ke normal di tablet (tidak perlu 80px) */
+            .extras { margin: 16px 0 24px; }
         }
 
-        /* ===========================
-           DECORATIVE LEAVES
-        =========================== */
-        .leaves-left {
-            position: absolute;
-            bottom: 70px;
-            left: 20px;
-            z-index: 3;
-            width: 56px;
-        }
+        /* ── RESPONSIVE MOBILE ≤ 540px ── */
+        @media (max-width: 540px) {
+            .logos-bar { padding: 24px 32px 0; gap: 16px; }
+            .logo-item  { width: 56px; height: 56px; }
 
-        .leaves-right {
-            position: absolute;
-            bottom: 70px;
-            right: 20px;
-            z-index: 3;
-            width: 56px;
-        }
+            .main { display: flex; flex-direction: column; }
 
-        /* small person decoration inside wave */
-        .deco-person {
-            position: absolute;
-            bottom: 56px;
-            left: calc(50% - 220px);
-            z-index: 3;
-            width: 42px;
-        }
-
-        /* ===========================
-           RESPONSIVE — TABLET & MOBILE
-        =========================== */
-        @media (max-width: 820px) {
-
-            /* ── Layout dasar mobile ── */
-            body          { overflow: auto; height: auto; }
-            .page-wrapper { height: auto; min-height: 100vh; padding: 0; }
-
-            /* login-card: flex column biasa, TIDAK pakai overflow:hidden
-               agar wave absolute bisa keluar dengan benar */
-            .login-card {
-                height: auto;
-                min-height: 100vh;
-                overflow: visible;   /* ← kunci: jangan clip wave */
-                position: relative;
-            }
-
-            /* card-body: flex column agar order bekerja */
-            .card-body {
-                display: flex;
-                flex-direction: column;
-                grid-template-columns: unset;
-                position: static;    /* wave absolute relatif ke .login-card */
-            }
-
-            /* ── Ilustrasi: muncul di atas, center sempurna ── */
+            /* Ilustrasi muncul di atas */
             .illus-col {
                 display: flex !important;
                 order: -1;
-                flex-direction: row;
-                align-items: center;
-                justify-content: center;
-                /* padding SAMA kiri & kanan — pastikan center */
-                padding: 24px 0 16px;
+                justify-content: center; align-items: center;
+                padding: 24px 0 8px;
                 width: 100%;
-                box-sizing: border-box;
             }
+            .illus-wrap { max-width: 260px; width: 68vw; }
 
-            /* SVG ilustrasi: blok, margin auto = center absolut */
-            .illus-col svg.illustration {
-                display: block;
-                width: 260px;        /* ukuran fixed di mobile, tidak bergantung % */
-                max-width: 72vw;     /* batas relatif viewport agar tidak overflow */
-                height: auto;
-                margin-left: auto;
-                margin-right: auto;
-            }
-
-            /* ── Form: center, 32px kiri-kanan ── */
+            /* Form: 32px dari kiri dan kanan frame */
             .form-col {
                 order: 0;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                /* padding-bottom = memberi ruang wave (130px) + jarak tombol (80px) */
-                padding: 8px 32px 210px;
+                padding: 16px 32px 180px;
+                align-items: stretch;   /* stretch agar field full width kolom */
             }
+            .form-heading { text-align: center; }
+            .form-heading h1 { font-size: 24px; }
+            .form-heading p  { font-size: 12.5px; }
 
-            /* Judul & subtitle center */
-            .form-title    { text-align: center; font-size: 24px; width: 100%; }
-            .form-subtitle { text-align: center; margin-bottom: 20px; width: 100%; }
-
-            /* Field, row, button full-width */
-            .field-group { width: 100%; }
-            .extras-row  { width: 100%; }
-            .btn-login   { width: 100%; }
-            .alert-error { width: 100%; }
-
-            /* ── Wave: KEMBALI ke absolute, biarkan height auto (tidak di-override) ──
-               SVG viewBox="0 0 960 160" dengan preserveAspectRatio="none" sudah
-               stretch penuh. Cukup pastikan .wave-bottom punya height yang cukup. */
-            .wave-bottom {
-                position: absolute;
-                bottom: 0;
-                left: 0;
+            /* Field, extras, btn: full width — sudah dijamin oleh padding 32px form-col */
+            .field, .extras, .btn-login, .alert {
                 width: 100%;
-                height: 130px;      /* tinggi wave di mobile — cukup untuk terlihat */
-                overflow: hidden;   /* clip rapi, tanpa gap */
-                line-height: 0;
-                z-index: 1;
+                max-width: none;   /* hapus max-width dari tablet override */
             }
 
-            .wave-bottom svg {
-                display: block;
+            /* Extras: kembalikan margin normal di mobile (tidak perlu 80px turun) */
+            .extras { margin: 16px 0 24px; }
+
+            /* Wave mobile: hanya tampilkan wave-kiri saja, full width */
+            .wave-section {
+                height: 140px;
+                overflow: hidden;
+            }
+            /* Sembunyikan wave kanan */
+            .wave-section img:last-child { display: none; }
+            /* Wave kiri full width */
+            .wave-section img:first-child {
                 width: 100%;
-                height: 100%;       /* SVG fill kontainer sepenuhnya */
-                transform: none;    /* reset scaleY dari sebelumnya */
+                height: 140px;
+                object-fit: cover;
+                object-position: top center;
             }
-
-            /* Daun posisi relatif ke wave 130px */
-            .leaves-left  { bottom: 72px;  width: 44px; left: 16px; }
-            .leaves-right { bottom: 72px;  width: 44px; right: 16px; }
-
-            /* Deco orang kecil */
-            .deco-person  { bottom: 60px;  width: 32px; }
         }
 
-        /* ===========================
-           RESPONSIVE — MOBILE KECIL (< 420px)
-        =========================== */
-        @media (max-width: 420px) {
-            .logos-bar { padding: 16px 32px 0; gap: 16px; }
-            .logo-item { width: 48px; height: 48px; }
-            .form-title { font-size: 22px; }
-            /* padding-bottom tetap sama */
-            .form-col { padding: 8px 32px 210px; }
-            /* ilustrasi sedikit lebih kecil di HP kecil */
-            .illus-col svg.illustration { width: 220px; max-width: 65vw; }
+        /* ── RESPONSIVE MOBILE KECIL ≤ 380px ── */
+        @media (max-width: 380px) {
+            .logos-bar { padding: 20px 24px 0; gap: 12px; }
+            .logo-item  { width: 48px; height: 48px; }
+            .form-col   { padding: 12px 24px 180px; }
+            .illus-wrap { max-width: 210px; width: 65vw; }
+            .form-heading h1 { font-size: 22px; }
+            .extras { margin: 16px 0 24px; }
         }
     </style>
 </head>
 <body>
+<div class="page">
 
-<div class="page-wrapper">
-    <div class="login-card">
+    {{-- LOGOS --}}
+    <div class="logos-bar">
+        <div class="logo-item">
+            <img src="{{ asset('images/tut-wuri-handayani.png') }}" alt="Logo Tut Wuri Handayani">
+        </div>
+        <div class="logo-item">
+            <img src="{{ asset('images/logo-sd.png') }}" alt="Logo SD Negeri 2 Bengkak">
+        </div>
+    </div>
 
-        {{-- ========================
-             LOGOS TOP
-        ========================= --}}
-        <div class="logos-bar">
-            {{--
-                Ganti src dengan path logo asli Anda.
-                Contoh: <img src="{{ asset('images/logo-dinas.png') }}" alt="Logo Dinas">
-                Saat ini menggunakan SVG placeholder berbentuk lambang.
-            --}}
-            <div class="logo-item">
-                {{-- Logo Kabupaten / Dinas (kiri) --}}
-                <svg class="logo-svg" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="30" cy="30" r="29" stroke="#1A1A40" stroke-width="1.5" fill="#f5f5ff"/>
-                    <path d="M30 10 L34 22 H46 L36 30 L40 42 L30 34 L20 42 L24 30 L14 22 H26 Z" fill="#1A1A40" opacity="0.15"/>
-                    <circle cx="30" cy="30" r="10" fill="#1A1A40" opacity="0.12"/>
-                    <text x="30" y="34" text-anchor="middle" font-size="9" font-weight="700" fill="#1A1A40" font-family="Poppins,sans-serif">KAB</text>
-                </svg>
+    {{-- MAIN --}}
+    <div class="main">
+
+        {{-- FORM --}}
+        <div class="form-col">
+
+            @if ($errors->any())
+                <div class="alert">{{ $errors->first() }}</div>
+            @endif
+            @if (session('status'))
+                <div class="alert">{{ session('status') }}</div>
+            @endif
+
+            <div class="form-heading">
+                <h1>LOGIN</h1>
+                <p>SD Negeri 2 BENGKAK</p>
             </div>
-            <div class="logo-item">
-                {{-- Logo Kemendikbud / Sekolah (kanan) --}}
-                <svg class="logo-svg" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="30" cy="30" r="29" stroke="#1A1A40" stroke-width="1.5" fill="#f5f5ff"/>
-                    <rect x="18" y="20" width="24" height="20" rx="2" fill="#1A1A40" opacity="0.12"/>
-                    <rect x="22" y="16" width="16" height="6" rx="1" fill="#1A1A40" opacity="0.20"/>
-                    <path d="M24 40 L24 34 Q30 30 36 34 L36 40" fill="#1A1A40" opacity="0.15"/>
-                    <text x="30" y="46" text-anchor="middle" font-size="8" font-weight="700" fill="#1A1A40" font-family="Poppins,sans-serif">SDN</text>
-                </svg>
+
+            <form method="POST" action="{{ route('login') }}" id="loginForm" novalidate>
+                @csrf
+
+                <div class="field">
+                    <label for="email">Username<span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="text" id="email" name="email"
+                            value="{{ old('email') }}"
+                            placeholder="Masukkan NISN/NIP/Email"
+                            autocomplete="username" autofocus
+                            class="{{ $errors->has('email') ? 'err' : '' }}" required>
+                    </div>
+                    @error('email')
+                        <div class="field-err" style="display:block;">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="field">
+                    <label for="password">Password<span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="password" id="password" name="password"
+                            placeholder="Masukkan password"
+                            autocomplete="current-password"
+                            class="{{ $errors->has('password') ? 'err' : '' }}" required>
+                        <button type="button" class="toggle-pwd" id="togglePwd" aria-label="Tampilkan/sembunyikan password">
+                            <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            <svg id="eyeClosed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                            </svg>
+                        </button>
+                    </div>
+                    @error('password')
+                        <div class="field-err" style="display:block;">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="extras">
+                    <label class="remember">
+                        <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
+                        Ingat Saya
+                    </label>
+                    @if (Route::has('password.request'))
+                        <a class="forgot" href="{{ route('password.request') }}">Forget Password?</a>
+                    @else
+                        <a class="forgot" href="#">Forget Password?</a>
+                    @endif
+                </div>
+
+                <button type="submit" class="btn-login" id="btnLogin">LOGIN</button>
+            </form>
+        </div>
+
+        {{-- ILUSTRASI --}}
+        <div class="illus-col">
+            <div class="illus-wrap">
+                <img class="illus-bg"
+                    src="{{ asset('images/bg-elemen-ilustrasi-abu.png') }}"
+                    alt="" aria-hidden="true">
+                <img class="illus-person"
+                    src="{{ asset('images/ilustrasi-orang.png') }}"
+                    alt="Ilustrasi login">
             </div>
         </div>
 
-        {{-- ========================
-             CARD BODY
-        ========================= --}}
-        <div class="card-body">
+    </div>{{-- /main --}}
 
-            {{-- ---- LEFT: FORM ---- --}}
-            <div class="form-col">
+    {{-- WAVE BOTTOM --}}
+    <div class="wave-section" aria-hidden="true">
+        <img src="{{ asset('images/wave-kiri-dekstop.png') }}"  alt="">
+        <img src="{{ asset('images/wave-kanan-dekstop.png') }}" alt="">
+    </div>
 
-                <h1 class="form-title">LOGIN</h1>
-                <p class="form-subtitle">SD Negeri 2 BENGKAK</p>
-
-                {{-- Session error (Laravel) --}}
-                @if (session('status'))
-                    <div class="alert-error">{{ session('status') }}</div>
-                @endif
-
-                @if ($errors->any())
-                    <div class="alert-error">
-                        {{ $errors->first() }}
-                    </div>
-                @endif
-
-                <form method="POST" action="{{ route('login') }}" id="loginForm" novalidate>
-                    @csrf
-
-                    {{-- USERNAME --}}
-                    <div class="field-group">
-                        <label class="field-label" for="username">
-                            Username<span class="required">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <input
-                                type="text"
-                                id="username"
-                                name="username"
-                                value="{{ old('username') }}"
-                                placeholder="Masukkan username"
-                                autocomplete="username"
-                                autofocus
-                                class="{{ $errors->has('username') ? 'is-invalid' : '' }}"
-                                required
-                            >
-                        </div>
-                        @error('username')
-                            <div class="field-error" style="display:block;">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    {{-- PASSWORD --}}
-                    <div class="field-group">
-                        <label class="field-label" for="password">
-                            Password<span class="required">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <input
-                                type="password"
-                                id="password"
-                                name="password"
-                                placeholder="Masukkan password"
-                                autocomplete="current-password"
-                                class="{{ $errors->has('password') ? 'is-invalid' : '' }}"
-                                required
-                            >
-                            <button type="button" class="toggle-pwd" id="togglePwd" aria-label="Tampilkan/Sembunyikan password">
-                                {{-- Eye icon (show) --}}
-                                <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                </svg>
-                                {{-- Eye-off icon (hide) --}}
-                                <svg id="eyeClosed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-                                </svg>
-                            </button>
-                        </div>
-                        @error('password')
-                            <div class="field-error" style="display:block;">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    {{-- REMEMBER + FORGOT --}}
-                    <div class="extras-row">
-                        <label class="remember-label">
-                            <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
-                            Ingat Saya
-                        </label>
-                        @if (Route::has('password.request'))
-                            <a class="forgot-link" href="{{ route('password.request') }}">Forget Password?</a>
-                        @else
-                            <a class="forgot-link" href="#">Forget Password?</a>
-                        @endif
-                    </div>
-
-                    {{-- SUBMIT --}}
-                    <button type="submit" class="btn-login" id="btnLogin">
-                        LOGIN
-                    </button>
-
-                </form>
-            </div><!-- /form-col -->
-
-            {{-- ---- RIGHT: ILLUSTRATION ---- --}}
-            <div class="illus-col">
-                {{--
-                    Ilustrasi karakter perempuan mengetuk pintu/layar.
-                    Direproduksi sebagai inline SVG agar tidak butuh file eksternal.
-                --}}
-                <svg class="illustration" viewBox="0 0 400 340" fill="none" xmlns="http://www.w3.org/2000/svg">
-
-                    <!-- Lingkaran abu background -->
-                    <circle cx="230" cy="155" r="115" fill="#EEEEF5"/>
-
-                    <!-- === LAYAR / MONITOR === -->
-                    <rect x="285" y="68" width="82" height="106" rx="6" fill="#F5C518"/>
-                    <rect x="291" y="75" width="70" height="85" rx="4" fill="#1A1A40"/>
-                    <!-- layar konten -->
-                    <rect x="297" y="81" width="58" height="12" rx="2" fill="#2e2e6e"/>
-                    <rect x="297" y="97" width="40" height="6" rx="2" fill="#2e2e6e"/>
-                    <rect x="297" y="107" width="50" height="6" rx="2" fill="#2e2e6e"/>
-                    <rect x="297" y="117" width="35" height="6" rx="2" fill="#2e2e6e"/>
-                    <rect x="297" y="127" width="58" height="8" rx="2" fill="#F5C518" opacity="0.85"/>
-                    <!-- kaki monitor -->
-                    <rect x="318" y="174" width="12" height="10" rx="2" fill="#F5C518"/>
-                    <rect x="308" y="183" width="32" height="5" rx="2" fill="#F5C518"/>
-
-                    <!-- === KARAKTER PEREMPUAN === -->
-                    <!-- Kepala -->
-                    <circle cx="190" cy="108" r="20" fill="#FFB8A0"/>
-                    <!-- Rambut -->
-                    <path d="M170 102 Q175 82 190 85 Q210 80 212 102 Q205 90 190 92 Q175 90 170 102Z" fill="#1A1A40"/>
-                    <!-- Badan / baju kuning -->
-                    <path d="M168 155 Q168 128 190 126 Q212 128 212 155 L216 200 H164 Z" fill="#F5C518"/>
-                    <!-- kerah -->
-                    <path d="M183 126 L190 136 L197 126" fill="#FFB8A0"/>
-                    <!-- Celana / rok navy -->
-                    <rect x="166" y="196" width="48" height="36" rx="4" fill="#1A1A40"/>
-                    <!-- kaki kiri -->
-                    <rect x="170" y="228" width="16" height="38" rx="6" fill="#FFB8A0"/>
-                    <!-- kaki kanan (terangkat, melangkah) -->
-                    <path d="M196 232 Q208 220 220 230 L218 266 Q208 262 196 266Z" fill="#FFB8A0"/>
-                    <!-- Sepatu kiri -->
-                    <ellipse cx="178" cy="267" rx="12" ry="6" fill="#1A1A40"/>
-                    <!-- Sepatu kanan -->
-                    <ellipse cx="215" cy="268" rx="11" ry="5" fill="#1A1A40"/>
-
-                    <!-- Tangan kiri (menjulur ke monitor/pintu) -->
-                    <path d="M212 145 Q245 130 278 118" stroke="#FFB8A0" stroke-width="13" stroke-linecap="round" fill="none"/>
-                    <!-- Jari/tangan di layar -->
-                    <circle cx="280" cy="117" r="8" fill="#FFB8A0"/>
-
-                    <!-- Tangan kanan (ke bawah/samping) -->
-                    <path d="M168 148 Q155 160 148 178" stroke="#FFB8A0" stroke-width="12" stroke-linecap="round" fill="none"/>
-
-                    <!-- === BINTANG / SPARKLE === -->
-                    <path d="M150 85 L152 79 L154 85 L160 87 L154 89 L152 95 L150 89 L144 87Z" fill="#F5C518" opacity="0.85"/>
-                    <path d="M320 60 L321.5 55 L323 60 L328 61.5 L323 63 L321.5 68 L320 63 L315 61.5Z" fill="#1A1A40" opacity="0.35"/>
-                    <circle cx="148" cy="115" r="3" fill="#F5C518" opacity="0.6"/>
-                    <circle cx="330" cy="90" r="2.5" fill="#1A1A40" opacity="0.25"/>
-                    <circle cx="160" cy="68" r="2" fill="#F5C518" opacity="0.5"/>
-
-                </svg>
-            </div><!-- /illus-col -->
-
-        </div><!-- /card-body -->
-
-        {{-- ========================
-             WAVE BOTTOM (full width)
-        ========================= --}}
-        <div class="wave-bottom">
-            <svg viewBox="0 0 960 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0,100 Q160,40 320,90 Q480,140 640,80 Q800,20 960,70 L960,160 L0,160 Z" fill="#1A1A40"/>
-            </svg>
-        </div>
-
-        {{-- Dekorasi daun kiri --}}
-        <div class="leaves-left">
-            <svg viewBox="0 0 56 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M28 72 Q10 50 14 30 Q18 10 28 6 Q22 28 28 72Z" fill="#2A5C4E"/>
-                <path d="M28 72 Q4 55 8 38 Q12 20 28 16 Q18 38 28 72Z" fill="#1D3D30" opacity="0.7"/>
-                <path d="M28 72 Q45 55 40 36 Q35 18 28 14 Q34 36 28 72Z" fill="#2A5C4E" opacity="0.85"/>
-                <path d="M28 72 Q50 58 48 42 Q46 26 28 22 Q38 44 28 72Z" fill="#1D3D30" opacity="0.55"/>
-            </svg>
-        </div>
-
-        {{-- Dekorasi daun kanan --}}
-        <div class="leaves-right">
-            <svg viewBox="0 0 56 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M28 72 Q46 50 42 30 Q38 10 28 6 Q34 28 28 72Z" fill="#2A5C4E"/>
-                <path d="M28 72 Q52 55 48 38 Q44 20 28 16 Q38 38 28 72Z" fill="#1D3D30" opacity="0.7"/>
-                <path d="M28 72 Q11 55 16 36 Q21 18 28 14 Q22 36 28 72Z" fill="#2A5C4E" opacity="0.85"/>
-                <path d="M28 72 Q6 58 8 42 Q10 26 28 22 Q18 44 28 72Z" fill="#1D3D30" opacity="0.55"/>
-            </svg>
-        </div>
-
-        {{-- Dekorasi orang kecil di wave --}}
-        <div class="deco-person">
-            <svg viewBox="0 0 42 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="21" cy="10" r="8" fill="#FFB8A0"/>
-                <path d="M12 14 Q14 10 21 11 Q28 10 30 14 Q26 10 21 12 Q16 10 12 14Z" fill="#1A1A40"/>
-                <path d="M12 28 Q12 18 21 17 Q30 18 30 28 L32 44 H10 Z" fill="#F5C518"/>
-                <rect x="11" y="42" width="20" height="14" rx="3" fill="#1A1A40"/>
-            </svg>
-        </div>
-
-    </div><!-- /login-card -->
-</div><!-- /page-wrapper -->
+</div>{{-- /page --}}
 
 <script>
-    // ========================
-    // Toggle show/hide password
-    // ========================
     const toggleBtn = document.getElementById('togglePwd');
     const pwdInput  = document.getElementById('password');
     const eyeOpen   = document.getElementById('eyeOpen');
     const eyeClosed = document.getElementById('eyeClosed');
-
     if (toggleBtn) {
-        toggleBtn.addEventListener('click', function () {
-            const isPassword = pwdInput.type === 'password';
-            pwdInput.type    = isPassword ? 'text' : 'password';
-            eyeOpen.style.display   = isPassword ? 'none'  : 'block';
-            eyeClosed.style.display = isPassword ? 'block' : 'none';
+        toggleBtn.addEventListener('click', () => {
+            const show = pwdInput.type === 'password';
+            pwdInput.type           = show ? 'text'  : 'password';
+            eyeOpen.style.display   = show ? 'none'  : '';
+            eyeClosed.style.display = show ? ''      : 'none';
         });
     }
 
-    // ========================
-    // Disable button on submit
-    // ========================
     const loginForm = document.getElementById('loginForm');
     const btnLogin  = document.getElementById('btnLogin');
-
     if (loginForm) {
-        loginForm.addEventListener('submit', function () {
+        loginForm.addEventListener('submit', () => {
             btnLogin.disabled    = true;
             btnLogin.textContent = 'Memproses...';
         });
     }
 </script>
-
 </body>
 </html>
