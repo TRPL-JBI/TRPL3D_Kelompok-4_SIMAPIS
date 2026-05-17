@@ -60,7 +60,7 @@ class UserSeeder extends Seeder
             'tanggal_lahir'   => '2007-04-15',
             'agama'           => 'Islam',
             'jenis_kelamin'   => 'L',
-            'email'           => 'budisiswa@gmail.com',
+            'email'           => 'upinsiswa@gmail.com',
             'password'        => bcrypt('upin1234'),
             'role'            => 'siswa',
         ]);
