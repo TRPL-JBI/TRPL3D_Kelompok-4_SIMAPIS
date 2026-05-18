@@ -16,10 +16,9 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade'); // Relasi ke siswa
             $table->string('nis')->unique();
             $table->string('nomor_ijazah')->unique();
-            $table->string('nama_ortu');
             $table->year('tahun_lulus');
             $table->string('npsn');
-            $table->string('ijazah_path');
+            $table->string('file_path');
             $table->foreignId('created_by')->nullable()->constrained('users')->onDelete('set null');
             $table->foreignId('updated_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamps();

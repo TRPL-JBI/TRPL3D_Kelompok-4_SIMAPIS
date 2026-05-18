@@ -89,7 +89,7 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
             </button>
             <div class="nc open">
                 <a href="{{ route('kepsek.dashboard') }}" class="act">Statistik</a>
-                <a href="#">Profil</a>
+                <a href="{{ route('profil') }}">Profil</a>
             </div>
         </div>
         <!-- Monitoring -->

@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Ijazah;
 use App\Models\LogAktivitas;
 use App\Services\OCRService;
 use App\Services\FileStorage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+require_once base_path('vendor/setasign/fpdf/fpdf.php');
 
 class IjazahController extends Controller
 {
@@ -45,11 +48,11 @@ class IjazahController extends Controller
         $user = auth()->user();
 
         if ($user->hasRole('siswa')) {
-            // Siswa hanya bisa melihat dokumen ijazah miliknya sendiri
             $ijazah = Ijazah::where('user_id', $user->id)->get();
-        } else {
-            // Admin, Guru, dan Kepala Sekolah dapat melihat seluruh data siswa
+        } elseif ($user->hasRole('admin')) {
             $ijazah = Ijazah::all();
+        } else {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         return view('ijazah.index', compact('ijazah'));
@@ -59,7 +62,7 @@ class IjazahController extends Controller
      * Method: create()
      * Visibilitas: Public (+)
      * Return type: View (Boundary UploadIjazahPage)
-     * Fungsi: Menampilkan form upload khusus untuk user Admin.
+     * Fungsi: Menampilkan daftar siswa untuk dipilih sebelum upload ijazah.
      */
     public function create()
     {
@@ -67,7 +70,28 @@ class IjazahController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk mengunggah dokumen ijazah.');
         }
 
-        return view('ijazah.create');
+        $siswa = \App\Models\User::where('role', 'siswa')->orderBy('nama')->get();
+        return view('ijazah.create', compact('siswa'));
+    }
+
+    /**
+     * Method: upload()
+     * Visibilitas: Public (+)
+     * Return type: View
+     * Fungsi: Menampilkan form upload file ijazah untuk siswa terpilih.
+     */
+    public function upload($siswaId)
+    {
+        if (!auth()->user()->hasRole('admin')) {
+            abort(403);
+        }
+
+        $siswa = \App\Models\User::findOrFail($siswaId);
+        if ($siswa->role !== 'siswa') {
+            abort(400, 'User terpilih bukan siswa.');
+        }
+
+        return view('ijazah.upload', compact('siswa'));
     }
 
     /**
@@ -78,20 +102,28 @@ class IjazahController extends Controller
      */
     public function extractOCR(Request $request)
     {
-        // Jalankan validasi input berkas melalui internal method
         $this->validasiRequest($request);
 
         $fileDepan = $request->file('halaman_depan');
 
-        // Ambil path temporer file fisik halaman depan untuk di-scan oleh Tesseract
+        // Simpan sementara file upload untuk diproses OCR
+        $tempDepan = $this->fileStorage->upload($fileDepan, 'temp');
+        $tempBelakang = $this->fileStorage->upload($request->file('halaman_belakang'), 'temp');
+
+        // OCR via Tesseract
         $tempPath = $fileDepan->getRealPath();
         $rawText = $this->ocrService->scanDocument($tempPath);
-        
-        // Ekstraksi teks mentah menjadi array data terstruktur (nis, npsn, nomor_ijazah)
         $ocrData = $this->ocrService->extractDataIjazah($rawText);
 
-        // Menampilkan halaman konfirmasi (auto-fill hasil scan sebelum disimpan permanen)
-        return view('ijazah.konfirmasi', compact('ocrData', $request->all()));
+        // Ambil data siswa dari student_id
+        $siswa = \App\Models\User::findOrFail($request->student_id);
+
+        return view('ijazah.konfirmasi', [
+            'ocrData'       => $ocrData,
+            'siswa'         => $siswa,
+            'file_depan'    => $tempDepan,
+            'file_belakang' => $tempBelakang,
+        ]);
     }
 
     /**
@@ -106,22 +138,33 @@ class IjazahController extends Controller
             abort(403);
         }
 
-        $this->validasiRequest($request);
+        $request->validate([
+            'user_id'       => 'required|exists:users,id',
+            'nis'           => 'required|string',
+            'nomor_ijazah'  => 'required|string',
+            'npsn'          => 'required|string',
+            'tahun_lulus'   => 'required|digits:4',
+            'file_depan'    => 'required|string',
+            'file_belakang' => 'required|string',
+        ]);
 
-        // 1. Gabungkan file foto halaman depan dan belakang menjadi satu PDF via internal method
-        $pdfPath = $this->generatePDF($request->file('halaman_depan'), $request->file('halaman_belakang'));
+        // Pindahkan file dari temp ke folder permanen ijazah
+        $pathDepan = $request->file_depan;
+        $pathBelakang = $request->file_belakang;
 
-        // 2. Simpan data tunggal hanya ke model Ijazah (tanpa model nilai)
+        $pdfPath = $this->generatePDFFromPath($pathDepan, $pathBelakang);
+
+        // Simpan data ke model Ijazah
         $ijazah = Ijazah::create([
-            'user_id'      => $request->user_id, // ID Siswa pemilik dokumen
+            'user_id'      => $request->user_id,
             'nis'          => $request->nis,
             'npsn'         => $request->npsn,
             'nomor_ijazah' => $request->nomor_ijazah,
-            'file_path'    => $pdfPath,
+            'tahun_lulus'  => $request->tahun_lulus,
+            'file_path'  => $pdfPath,
             'created_by'   => auth()->id()
         ]);
 
-        // 3. Catat aktivitas penambahan ke LogAktivitas
         LogAktivitas::record(
             'TAMBAH_IJAZAH', 
             "Berhasil mengarsipkan ijazah baru dengan nomor: '{$ijazah->nomor_ijazah}' untuk siswa ID: {$request->user_id}"
@@ -139,10 +182,14 @@ class IjazahController extends Controller
     public function show($id)
     {
         $ijazah = Ijazah::findOrFail($id);
+        $user = auth()->user();
 
-        // Proteksi agar siswa tidak bisa melihat detail ijazah milik orang lain
-        if (auth()->user()->hasRole('siswa') && $ijazah->user_id !== auth()->id()) {
+        if ($user->hasRole('siswa') && $ijazah->user_id !== $user->id) {
             abort(403, 'Akses ditolak.');
+        }
+
+        if (! $user->hasRole(['admin', 'siswa'])) {
+            abort(403);
         }
 
         return view('ijazah.show', compact('ijazah'));
@@ -182,26 +229,25 @@ class IjazahController extends Controller
             'nis'          => 'required|string',
             'npsn'         => 'required|string',
             'nomor_ijazah' => 'required|string',
+            'tahun_lulus'  => 'required|digits:4',
         ]);
 
         // Jika admin memperbarui berkas gambar ijazah
         if ($request->hasFile('halaman_depan') && $request->hasFile('halaman_belakang')) {
             $this->validasiRequest($request);
 
-            // Generate ulang file gabungan PDF baru
             $newPdfPath = $this->generatePDF($request->file('halaman_depan'), $request->file('halaman_belakang'));
             
-            // Hapus file fisik lama di server via FileStorage Service
             $this->fileStorage->delete($ijazah->file_path);
             
             $ijazah->file_path = $newPdfPath;
         }
 
-        // Jalankan pembaruan data data teks ijazah
         $ijazah->update([
             'nis'          => $request->nis,
             'npsn'         => $request->npsn,
             'nomor_ijazah' => $request->nomor_ijazah,
+            'tahun_lulus'  => $request->tahun_lulus,
             'updated_by'   => auth()->id()
         ]);
 
@@ -223,18 +269,24 @@ class IjazahController extends Controller
     public function download($id): BinaryFileResponse
     {
         $ijazah = Ijazah::findOrFail($id);
-        
-        if (auth()->user()->hasRole('siswa') && $ijazah->user_id !== auth()->id()) {
+        $user = auth()->user();
+
+        if ($user->hasRole('siswa') && $ijazah->user_id !== $user->id) {
             abort(403, 'Anda tidak berhak mengunduh dokumen ijazah ini.');
         }
 
-        $absolutePath = storage_path('app/' . $ijazah->file_path);
-
-        if (!file_exists($absolutePath)) {
-            abort(404, 'File ijazah fisik tidak ditemukan di server.');
+        if (! $user->hasRole(['admin', 'siswa'])) {
+            abort(403);
         }
 
-        return response()->download($absolutePath);
+        $absolutePath = Storage::disk('local')->path($ijazah->file_path);
+
+        if (!file_exists($absolutePath)) {
+            return redirect()->route('ijazah.index')
+                ->with('error', 'File ijazah fisik tidak ditemukan. Unggah ulang file terlebih dahulu.');
+        }
+
+        return response()->download($absolutePath, $ijazah->getNama() . '_ijazah.pdf');
     }
 
     /**
@@ -246,8 +298,13 @@ class IjazahController extends Controller
     public function cetak($id)
     {
         $ijazah = Ijazah::findOrFail($id);
+        $user = auth()->user();
 
-        if (auth()->user()->hasRole('siswa') && $ijazah->user_id !== auth()->id()) {
+        if ($user->hasRole('siswa') && $ijazah->user_id !== $user->id) {
+            abort(403);
+        }
+
+        if (! $user->hasRole(['admin', 'siswa'])) {
             abort(403);
         }
 
@@ -283,20 +340,139 @@ class IjazahController extends Controller
      */
     private function generatePDF($halaman_depan, $halaman_belakang): string
     {
-        // Menyimpan gambar temporer memanfaatkan helper FileStorage
         $pathDepan = $this->fileStorage->upload($halaman_depan, 'temp');
         $pathBelakang = $this->fileStorage->upload($halaman_belakang, 'temp');
 
-        $filename = 'ijazah_gabungan_' . time() . '.pdf';
-        $finalPath = 'ijazah/' . $filename;
+        $result = $this->buatPDFdariGambar(
+            Storage::disk('local')->path($pathDepan),
+            Storage::disk('local')->path($pathBelakang)
+        );
 
-        // Simulasi logika penggabungan gambar fisik ke bentuk berkas PDF lokal
-        // Contoh nyata: PDF::loadView('pdf.ijazah', compact('pathDepan', 'pathBelakang'))->save(storage_path('app/'.$finalPath));
-        
-        // Bersihkan berkas temporary gambar asal
         $this->fileStorage->delete($pathDepan);
         $this->fileStorage->delete($pathBelakang);
 
+        return $result;
+    }
+
+    private function generatePDFFromPath(string $pathDepan, string $pathBelakang): string
+    {
+        $result = $this->buatPDFdariGambar(
+            Storage::disk('local')->path($pathDepan),
+            Storage::disk('local')->path($pathBelakang)
+        );
+
+        $this->fileStorage->delete($pathDepan);
+        $this->fileStorage->delete($pathBelakang);
+
+        return $result;
+    }
+
+    private function buatPDFdariGambar(string $gambarDepan, string $gambarBelakang): string
+    {
+        $filename = 'ijazah_gabungan_' . time() . '.pdf';
+        $finalPath = 'ijazah/' . $filename;
+        $destPath = Storage::disk('local')->path($finalPath);
+
+        $dir = dirname($destPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        if (!file_exists($gambarDepan)) {
+            return $finalPath;
+        }
+
+        $pdf = new \FPDF('P', 'mm', 'A4');
+        $pdf->SetAutoPageBreak(false);
+
+        // Halaman depan
+        $pdf->AddPage();
+        $this->tempelGambarKePDF($pdf, $gambarDepan);
+
+        // Halaman belakang
+        if (file_exists($gambarBelakang)) {
+            $pdf->AddPage();
+            $this->tempelGambarKePDF($pdf, $gambarBelakang);
+        }
+
+        $pdf->Output('F', $destPath);
+
         return $finalPath;
+    }
+
+    private function tempelGambarKePDF(\FPDF $pdf, string $pathGambar): void
+    {
+        $info = @getimagesize($pathGambar);
+        if (!$info) {
+            return;
+        }
+
+        $w = $info[0];
+        $h = $info[1];
+
+        // A4 = 210 x 297 mm, dengan margin 10mm
+        $maxW = 190;
+        $maxH = 277;
+        $ratio = min($maxW / $w, $maxH / $h);
+        $imgW = $w * $ratio;
+        $imgH = $h * $ratio;
+        $x = (210 - $imgW) / 2;
+        $y = (297 - $imgH) / 2;
+
+        $ext = strtolower(pathinfo($pathGambar, PATHINFO_EXTENSION));
+        if ($ext === 'png') {
+            $pdf->Image($pathGambar, $x, $y, $imgW, $imgH, 'PNG');
+        } else {
+            $pdf->Image($pathGambar, $x, $y, $imgW, $imgH, 'JPEG');
+        }
+    }
+
+    /**
+     * Method: file()
+     * Fungsi: Menampilkan file ijazah inline di browser (preview).
+     */
+    public function file($id)
+    {
+        $ijazah = Ijazah::findOrFail($id);
+        $user = auth()->user();
+
+        if ($user->hasRole('siswa') && $ijazah->user_id !== $user->id) {
+            abort(403);
+        }
+
+        if (! $user->hasRole(['admin', 'siswa'])) {
+            abort(403);
+        }
+
+        $absolutePath = Storage::disk('local')->path($ijazah->file_path);
+
+        if (!file_exists($absolutePath)) {
+            return response('<div style="display:flex;align-items:center;justify-content:center;height:400px;font-family:Poppins,sans-serif;flex-direction:column;gap:12px;color:#6B7280;"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p style="font-size:14px;font-weight:500;margin:0;">File ijazah belum tersedia</p><p style="font-size:12px;margin:0;">Unggah ulang file untuk melihat pratinjau.</p></div>', 200)
+                ->header('Content-Type', 'text/html');
+        }
+
+        // Deteksi MIME asli agar file gambar (JPEG) tetap tampil walau ekstensi .pdf
+        $mime = mime_content_type($absolutePath);
+
+        return response()->file($absolutePath, ['Content-Type' => $mime]);
+    }
+
+    /**
+     * Method: destroy()
+     * Fungsi: Menghapus data ijazah dan file fisik.
+     */
+    public function destroy($id)
+    {
+        if (!auth()->user()->hasRole('admin')) {
+            abort(403);
+        }
+
+        $ijazah = Ijazah::findOrFail($id);
+        $this->fileStorage->delete($ijazah->file_path);
+        $ijazah->delete();
+
+        LogAktivitas::record('HAPUS_IJAZAH', "Menghapus arsip ijazah ID: {$ijazah->id}");
+
+        return redirect()->route('ijazah.index')->with('success', 'Data ijazah berhasil dihapus.');
     }
 }

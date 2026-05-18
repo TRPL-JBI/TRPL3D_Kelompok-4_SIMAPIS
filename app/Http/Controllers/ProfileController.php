@@ -12,7 +12,18 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * Tampilkan profil user yang sedang login.
+     * Digunakan oleh semua role: admin, guru, siswa, kepala sekolah.
+     */
+    public function show(Request $request): View
+    {
+        return view('profile.show', [
+            'user' => $request->user(),
+        ]);
+    }
+
+    /**
+     * Tampilkan form edit profil (bawaan Breeze — opsional).
      */
     public function edit(Request $request): View
     {
@@ -22,7 +33,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the user's profile information.
+     * Update profil user.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
@@ -34,11 +45,11 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profil')->with('status', 'profile-updated');
     }
 
     /**
-     * Delete the user's account.
+     * Hapus akun user.
      */
     public function destroy(Request $request): RedirectResponse
     {

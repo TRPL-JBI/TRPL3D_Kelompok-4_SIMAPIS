@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use TesseractOCR;
+use thiagoalessio\TesseractOCR\TesseractOCR;
 use Exception;
 
 class OCRService

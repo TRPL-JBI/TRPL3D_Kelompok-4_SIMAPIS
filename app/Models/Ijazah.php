@@ -17,10 +17,9 @@ class Ijazah extends Model
         'user_id',
         'nis',
         'nomor_ijazah',
-        'nama_ortu',
         'tahun_lulus',
         'npsn',
-        'ijazah_path',
+        'file_path',
         'created_by',
         'updated_by',
     ];
@@ -62,11 +61,6 @@ class Ijazah extends Model
         return $this->user ? $this->user->nama : '-';
     }
 
-    public function getNamaOrtu(): string
-    {
-        return $this->nama_ortu;
-    }
-
     public function getTahunLulus(): string
     {
         return (string) $this->tahun_lulus;
@@ -77,9 +71,9 @@ class Ijazah extends Model
         return $this->npsn;
     }
 
-    public function getIjazahPath(): string
+    public function getFilePath(): string
     {
-        return $this->ijazah_path;
+        return $this->file_path;
     }
 
     public function getCreatedBy(): string
