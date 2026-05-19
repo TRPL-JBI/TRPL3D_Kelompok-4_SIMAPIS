@@ -18,7 +18,7 @@ class Rapor extends Model
         'semester',
         'tahun_ajaran',
         'rata_rata_nilai',
-        'rapor_path',
+        'file_path',
         'created_by',
         'updated_by',
     ];
@@ -83,9 +83,9 @@ class Rapor extends Model
         return (float) $this->rata_rata_nilai;
     }
 
-    public function getRaporPath(): string
+    public function getFilePath(): string
     {
-        return $this->rapor_path;
+        return $this->file_path;
     }
 
     public function getCreatedBy(): string

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->enum('kategori', ['Akademik', 'Non-Akademik']);
             $table->date('tanggal_diperoleh');
             $table->string('tahun_ajaran');
-            $table->string('prestasi_path');
+            $table->string('file_path');
             $table->foreignId('created_by')->nullable()->constrained('users')->onDelete('set null');
             $table->foreignId('updated_by')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamps();

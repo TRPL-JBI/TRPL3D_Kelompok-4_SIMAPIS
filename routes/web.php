@@ -109,7 +109,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/prestasi/extract-ocr', [PrestasiController::class, 'extractOCR'])->name('prestasi.ocr');
     Route::get('/prestasi/{id}/download', [PrestasiController::class, 'download'])->name('prestasi.download');
     Route::get('/prestasi/{id}/cetak',    [PrestasiController::class, 'cetak'])->name('prestasi.cetak');
-    Route::resource('prestasi', PrestasiController::class);
+    Route::get('/prestasi/{id}/file',     [PrestasiController::class, 'file'])->name('prestasi.file');
+    Route::get('/prestasi/upload/{siswaId}', [PrestasiController::class, 'upload'])->name('prestasi.upload');
+    Route::resource('prestasi', PrestasiController::class)->except(['upload']);
 
     // ── IJAZAH ─────────────────────────────────────────────
     Route::post('/ijazah/extract-ocr', [IjazahController::class, 'extractOCR'])->name('ijazah.ocr');

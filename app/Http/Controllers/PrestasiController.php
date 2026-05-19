@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Prestasi;
 use App\Models\LogAktivitas;
 use App\Services\OCRService;
@@ -11,85 +12,55 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PrestasiController extends Controller
 {
-    // Objek layanan OCR
     protected OCRService $ocrService;
 
-    // Objek layanan penyimpanan berkas
     protected FileStorage $fileStorage;
 
-    /**
-     * Method: __construct()
-     * Fungsi: Menyuntikkan dependensi OCRService dan FileStorage melalui dependency injection.
-     */
     public function __construct(OCRService $ocrService, FileStorage $fileStorage)
     {
         $this->ocrService = $ocrService;
         $this->fileStorage = $fileStorage;
     }
 
-    /**
-     * Method: index()
-     * Fungsi: Menampilkan daftar prestasi dengan filter hak akses menggunakan method hasRole() dari model User.
-     */
     public function index()
     {
         $user = auth()->user();
 
-        // Menggunakan method hasRole() pada model User untuk pengecekan hak akses yang dinamis
         if ($user->hasRole('siswa')) {
-            // Siswa hanya diperbolehkan melihat data prestasinya sendiri
             $prestasi = Prestasi::where('user_id', $user->id)->get();
         } else {
-            // Admin, Guru, dan Kepala Sekolah dapat melihat semua data prestasi siswa
             $prestasi = Prestasi::all();
         }
 
         return view('prestasi.index', compact('prestasi'));
     }
 
-    /**
-     * Method: create()
-     * Fungsi: Menampilkan form upload berkas khusus untuk user Admin.
-     */
     public function create()
     {
-        // Proteksi tambahan menggunakan hasRole() memastikan hanya admin yang bisa mengakses form
         if (!auth()->user()->hasRole('admin')) {
             abort(403, 'Anda tidak memiliki hak akses untuk mengunggah data prestasi.');
         }
 
-        return view('prestasi.create');
+        $siswa = \App\Models\User::where('role', 'siswa')->orderBy('nama')->get();
+        return view('prestasi.create', compact('siswa'));
     }
 
-    /**
-     * Method: extractOCR()
-     * Fungsi: Menerima berkas, mengekstrak data prestasi via OCRService, lalu menampilkan form konfirmasi.
-     */
+    public function upload($siswaId)
+    {
+        if (!auth()->user()->hasRole('admin')) {
+            abort(403);
+        }
+
+        $siswa = \App\Models\User::findOrFail($siswaId);
+        if ($siswa->role !== 'siswa') {
+            abort(400, 'User terpilih bukan siswa.');
+        }
+
+        return view('prestasi.upload', compact('siswa'));
+    }
+
     public function extractOCR(Request $request)
     {
-        // Menjalankan validasi berkas masuk melalui method internal
-        $this->validasiRequest($request);
-
-        $file = $request->file('file_prestasi');
-
-        // Mengambil path temporer file fisik untuk diproses oleh mesin Tesseract OCR
-        $tempPath = $file->getRealPath();
-        $rawText = $this->ocrService->scanDocument($tempPath);
-        
-        // Ekstraksi teks mentah menjadi array data terstruktur (nama_prestasi, tingkat, kategori, tanggal)
-        $ocrData = $this->ocrService->extractDataPrestasi($rawText);
-
-        // Menampilkan halaman konfirmasi (auto-fill hasil scan sebelum disimpan permanen)
-        return view('prestasi.konfirmasi', compact('ocrData', 'file'));
-    }
-
-    /**
-     * Method: store()
-     * Fungsi: Memproses penyimpanan data (file fisik ke FileStorage dan record ke database), serta mencatat ke LogAktivitas.
-     */
-    public function store(Request $request)
-    {
-        // Proteksi memastikan hanya admin yang bisa mengeksekusi penyimpanan data prestasi
         if (!auth()->user()->hasRole('admin')) {
             abort(403);
         }
@@ -97,22 +68,51 @@ class PrestasiController extends Controller
         $this->validasiRequest($request);
 
         $file = $request->file('file_prestasi');
-        
-        // Mengunggah berkas fisik secara aman ke storage privat lokal via FileStorage Service
-        $path = $this->fileStorage->upload($file, 'prestasi');
 
-        // Menyimpan data arsip baru ke database
+        $tempPath = $this->fileStorage->upload($file, 'temp');
+
+        $filePath = $file->getRealPath();
+        $rawText = $this->ocrService->scanDocument($filePath);
+        $ocrData = $this->ocrService->extractDataPrestasi($rawText);
+
+        $siswa = \App\Models\User::findOrFail($request->student_id);
+
+        return view('prestasi.konfirmasi', [
+            'ocrData'  => $ocrData,
+            'siswa'    => $siswa,
+            'file_prestasi' => $tempPath,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        if (!auth()->user()->hasRole('admin')) {
+            abort(403);
+        }
+
+        $request->validate([
+            'user_id'           => 'required|exists:users,id',
+            'nama_prestasi'     => 'required|string',
+            'tingkat'           => 'required|in:Kecamatan,Kabupaten,Provinsi,Nasional,Internasional',
+            'kategori'          => 'required|in:Akademik,Non-Akademik',
+            'tanggal_diperoleh' => 'required|date',
+            'tahun_ajaran'      => 'required|string',
+            'file_prestasi'     => 'required|string',
+        ]);
+
+        $path = $this->pindahkanFileTemp($request->file_prestasi);
+
         $prestasi = Prestasi::create([
-            'user_id'           => $request->user_id, // ID Siswa pemilik dokumen
+            'user_id'           => $request->user_id,
             'nama_prestasi'     => $request->nama_prestasi,
             'tingkat'           => $request->tingkat,
             'kategori'          => $request->kategori,
             'tanggal_diperoleh' => $request->tanggal_diperoleh,
+            'tahun_ajaran'      => $request->tahun_ajaran,
             'file_path'         => $path,
-            'created_by'        => auth()->id() // ID Admin selaku operator entri data
+            'created_by'        => auth()->id()
         ]);
 
-        // Mencatat jejak audit aktivitas penambahan data dokumen
         LogAktivitas::record(
             'TAMBAH_PRESTASI', 
             "Berhasil mencatat prestasi baru: '{$prestasi->nama_prestasi}' untuk siswa ID: {$request->user_id}"
@@ -121,26 +121,18 @@ class PrestasiController extends Controller
         return redirect()->route('prestasi.index')->with('success', 'Data prestasi berhasil disimpan.');
     }
 
-    /**
-     * Method: show()
-     * Fungsi: Mengambil data lengkap prestasi berdasarkan id untuk ditampilkan pada DetailPrestasiPage.
-     */
     public function show($id)
     {
         $prestasi = Prestasi::findOrFail($id);
+        $user = auth()->user();
 
-        // Menjamin keamanan data agar siswa tidak bisa melihat detail dokumen siswa lain
-        if (auth()->user()->hasRole('siswa') && $prestasi->user_id !== auth()->id()) {
+        if ($user->hasRole('siswa') && $prestasi->user_id !== $user->id) {
             abort(403, 'Akses ditolak.');
         }
 
         return view('prestasi.show', compact('prestasi'));
     }
 
-    /**
-     * Method: edit()
-     * Fungsi: Mencari data lama berdasarkan id dan menampilkannya pada EditPrestasiPage untuk diupdate oleh admin.
-     */
     public function edit($id)
     {
         if (!auth()->user()->hasRole('admin')) {
@@ -151,10 +143,6 @@ class PrestasiController extends Controller
         return view('prestasi.edit', compact('prestasi'));
     }
 
-    /**
-     * Method: update()
-     * Fungsi: Memperbarui data lama, memperbarui kolom updated_by & updated_at, serta mencatat aktivitas ke LogAktivitas.
-     */
     public function update(Request $request, $id)
     {
         if (!auth()->user()->hasRole('admin')) {
@@ -164,30 +152,28 @@ class PrestasiController extends Controller
         $prestasi = Prestasi::findOrFail($id);
 
         $request->validate([
-            'nama_prestasi' => 'required|string',
-            'tingkat'       => 'required|string',
-            'kategori'      => 'required|string',
+            'nama_prestasi'     => 'required|string',
+            'tingkat'           => 'required|in:Kecamatan,Kabupaten,Provinsi,Nasional,Internasional',
+            'kategori'          => 'required|in:Akademik,Non-Akademik',
+            'tanggal_diperoleh' => 'required|date',
+            'tahun_ajaran'      => 'required|string',
         ]);
 
-        // Jika admin memilih atau mengunggah berkas dokumen prestasi baru
         if ($request->hasFile('file_prestasi')) {
             $this->validasiRequest($request);
-            
-            // Mengganti berkas fisik lama dengan yang baru melalui FileStorage Service
             $newPath = $this->fileStorage->replace($prestasi->file_path, $request->file('file_prestasi'), 'prestasi');
             $prestasi->file_path = $newPath;
         }
 
-        // Menyimpan riwayat pembaruan teks dan pelacakan perubahan data
         $prestasi->update([
             'nama_prestasi'     => $request->nama_prestasi,
             'tingkat'           => $request->tingkat,
             'kategori'          => $request->kategori,
             'tanggal_diperoleh' => $request->tanggal_diperoleh,
-            'updated_by'        => auth()->id() // Menyimpan ID Admin yang melakukan manipulasi data
+            'tahun_ajaran'      => $request->tahun_ajaran,
+            'updated_by'        => auth()->id()
         ]);
 
-        // Mencatat aktivitas pembaruan data arsip ke log audit trail
         LogAktivitas::record(
             'UPDATE_PRESTASI', 
             "Memperbarui data prestasi dengan ID Dokumen: {$prestasi->id}"
@@ -196,49 +182,105 @@ class PrestasiController extends Controller
         return redirect()->route('prestasi.index')->with('success', 'Data prestasi berhasil diperbarui.');
     }
 
-    /**
-     * Method: download()
-     * Fungsi: Mengambil path berkas dari database dan memberikan respon unduhan file fisik privat kepada user.
-     */
     public function download($id): BinaryFileResponse
     {
         $prestasi = Prestasi::findOrFail($id);
-        
-        // Pengecekan keamanan kepemilikan dokumen jika user yang meminta unduhan adalah siswa
-        if (auth()->user()->hasRole('siswa') && $prestasi->user_id !== auth()->id()) {
+        $user = auth()->user();
+
+        if ($user->hasRole('siswa') && $prestasi->user_id !== $user->id) {
             abort(403, 'Anda tidak berhak mengunduh dokumen ini.');
         }
 
-        // Mendapatkan path lengkap/absolut file fisik yang berada di direktori private storage lokal
-        $absolutePath = storage_path('app/' . $prestasi->file_path);
-
-        if (!file_exists($absolutePath)) {
-            abort(404, 'File fisik tidak ditemukan pada server.');
-        }
-
-        return response()->download($absolutePath);
-    }
-
-    /**
-     * Method: cetak()
-     * Fungsi: Mengambil path berkas dan menampilkan halaman pratinjau khusus yang memicu dialog cetak browser.
-     */
-    public function cetak($id)
-    {
-        $prestasi = Prestasi::findOrFail($id);
-
-        if (auth()->user()->hasRole('siswa') && $prestasi->user_id !== auth()->id()) {
+        if (! $user->hasRole(['admin', 'siswa'])) {
             abort(403);
         }
 
-        // View cetak ini mengarah ke file blade yang menyertakan fungsi Javascript window.print()
+        $absolutePath = Storage::disk('local')->path($prestasi->file_path);
+
+        if (!file_exists($absolutePath)) {
+            return redirect()->route('prestasi.index')
+                ->with('error', 'File prestasi fisik tidak ditemukan. Unggah ulang file terlebih dahulu.');
+        }
+
+        return response()->download($absolutePath, $prestasi->getNama() . '_prestasi.' . pathinfo($absolutePath, PATHINFO_EXTENSION));
+    }
+
+    public function cetak($id)
+    {
+        $prestasi = Prestasi::findOrFail($id);
+        $user = auth()->user();
+
+        if ($user->hasRole('siswa') && $prestasi->user_id !== $user->id) {
+            abort(403);
+        }
+
+        if (! $user->hasRole(['admin', 'siswa'])) {
+            abort(403);
+        }
+
         return view('prestasi.cetak', compact('prestasi'));
     }
 
-    /**
-     * Method: validasiRequest()
-     * Fungsi: Untuk mengecek apakah file input sudah sesuai format (PDF, JPG, PNG) dan ukuran maksimal sebelum diproses.
-     */
+    public function file($id)
+    {
+        $prestasi = Prestasi::findOrFail($id);
+        $user = auth()->user();
+
+        if ($user->hasRole('siswa') && $prestasi->user_id !== $user->id) {
+            abort(403);
+        }
+
+        $absolutePath = Storage::disk('local')->path($prestasi->file_path);
+
+        if (!file_exists($absolutePath)) {
+            return response('<div style="display:flex;align-items:center;justify-content:center;height:400px;font-family:Poppins,sans-serif;flex-direction:column;gap:12px;color:#6B7280;"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p style="font-size:14px;font-weight:500;margin:0;">File prestasi belum tersedia</p><p style="font-size:12px;margin:0;">Unggah ulang file untuk melihat pratinjau.</p></div>', 200)
+                ->header('Content-Type', 'text/html');
+        }
+
+        $mime = mime_content_type($absolutePath);
+
+        return response()->file($absolutePath, ['Content-Type' => $mime]);
+    }
+
+    public function destroy($id)
+    {
+        if (!auth()->user()->hasRole('admin')) {
+            abort(403);
+        }
+
+        $prestasi = Prestasi::findOrFail($id);
+        $this->fileStorage->delete($prestasi->file_path);
+        $prestasi->delete();
+
+        LogAktivitas::record('HAPUS_PRESTASI', "Menghapus data prestasi ID: {$prestasi->id}");
+
+        return redirect()->route('prestasi.index')->with('success', 'Data prestasi berhasil dihapus.');
+    }
+
+    private function pindahkanFileTemp(string $tempPath): string
+    {
+        $ext = pathinfo($tempPath, PATHINFO_EXTENSION) ?: 'jpg';
+        $filename = 'prestasi_' . time() . '_' . \Illuminate\Support\Str::random(8) . '.' . $ext;
+        $finalPath = 'prestasi/' . $filename;
+
+        $fullTemp = Storage::disk('local')->path($tempPath);
+        $fullDest = Storage::disk('local')->path($finalPath);
+
+        $dir = dirname($fullDest);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        if (!file_exists($fullTemp)) {
+            return $finalPath;
+        }
+
+        copy($fullTemp, $fullDest);
+        $this->fileStorage->delete($tempPath);
+
+        return $finalPath;
+    }
+
     private function validasiRequest(Request $request): void
     {
         $request->validate([

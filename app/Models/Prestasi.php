@@ -19,7 +19,7 @@ class Prestasi extends Model
         'kategori',
         'tanggal_diperoleh',
         'tahun_ajaran',
-        'prestasi_path',
+        'file_path',
         'created_by',
         'updated_by',
     ];
@@ -81,9 +81,9 @@ class Prestasi extends Model
         return $this->tahun_ajaran;
     }
 
-    public function getPrestasiPath(): string
+    public function getFilePath(): string
     {
-        return $this->prestasi_path;
+        return $this->file_path;
     }
 
     public function getCreatedBy(): string
