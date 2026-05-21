@@ -141,61 +141,7 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
 </head>
 <body>
 <div class="overlay" id="ov"></div>
-<aside class="sb" id="sb">
-    <div class="sb-logo">
-        <img src="{{ asset('images/logo-sd.png') }}" alt="Logo">
-        <div class="sb-logo-txt">SIMAPIS<small>SD NEGERI 2 BENGKAK</small></div>
-    </div>
-    <nav class="sb-nav">
-        <div class="ng">
-            <button class="ng-btn" onclick="tog(this)">
-                <span class="L"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Beranda</span><svg class="ch" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div class="nc">
-                <a href="{{ route('admin.dashboard') }}">Statistik</a>
-                <a href="{{ route('profil') }}">Profil</a>
-            </div>
-        </div>
-        <div class="ng">
-            <button class="ng-btn open" onclick="tog(this)">
-                <span class="L"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Arsip</span><svg class="ch" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div class="nc open">
-                <a href="{{ route('prestasi.index') }}" class="act">Prestasi</a>
-                <a href="{{ route('ijazah.index') }}">Ijazah</a>
-                <a href="{{ route('rapor.index') }}">Rapor</a>
-            </div>
-        </div>
-        <div class="ng">
-            <button class="ng-btn" onclick="tog(this)">
-                <span class="L"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>Akademik</span><svg class="ch" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div class="nc"><a href="#">Kurikulum</a><a href="#">Jadwal</a></div>
-        </div>
-        <div class="ng">
-            <button class="ng-btn" onclick="tog(this)">
-                <span class="L"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>Akun</span><svg class="ch" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div class="nc">
-                <a href="{{ route('users.index',['role'=>'admin']) }}">Admin</a>
-                <a href="{{ route('users.index',['role'=>'guru']) }}">Guru</a>
-                <a href="{{ route('users.index',['role'=>'siswa']) }}">Siswa</a>
-                <a href="{{ route('users.index',['role'=>'kepsek']) }}">Kepala Sekolah</a>
-            </div>
-        </div>
-        <form method="POST" action="{{ route('logout') }}">@csrf
-            <button type="submit" class="nl out"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Keluar</button>
-        </form>
-    </nav>
-    <div class="sb-user">
-        <div class="av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div>
-        <div class="info">
-            <div class="un">{{ Auth::user()->nama }}</div>
-            <div class="ue">{{ Auth::user()->email }}</div>
-        </div>
-        <button class="dt"><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
-    </div>
-</aside>
+@include('partials.sidebar-dispatcher')
 <div class="main">
     <header class="tb">
         <div class="tb-L">
@@ -214,68 +160,18 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
             <h1 class="pg-title" style="margin-bottom:0;">Cetak Prestasi</h1>
         </div>
 
-        <div class="cetak-grid">
-            <div class="cetak-card">
-                <div class="card-title">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    Data Pemilik
-                </div>
-                <div class="profile-header">
-                    <div class="profile-av">{{ strtoupper(substr($prestasi->getNama(),0,1)) }}</div>
-                    <div>
-                        <div class="profile-name">{{ $prestasi->getNama() }}</div>
-                        <div class="profile-meta">NISN: {{ $prestasi->getNisn() }}</div>
-                    </div>
-                </div>
-                <div style="font-size:12px;color:var(--sub);">
-                    <div>Prestasi: <strong style="color:var(--navy);">{{ $prestasi->nama_prestasi }}</strong></div>
-                    <div>Tingkat: <strong style="color:var(--navy);">{{ $prestasi->tingkat }}</strong></div>
-                    <div>Kategori: <strong style="color:var(--navy);">{{ $prestasi->kategori }}</strong></div>
-                    <div>Tanggal: <strong style="color:var(--navy);">{{ \Carbon\Carbon::parse($prestasi->tanggal_diperoleh)->format('d/m/Y') }}</strong></div>
-                </div>
-            </div>
-
-            <div class="cetak-card">
-                <div class="card-title">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    Pengaturan Cetak
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Jumlah Salinan</label>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <button type="button" class="btn btn-back" style="padding:6px 12px;font-size:15px;" onclick="ubahSalinan(-1)">−</button>
-                        <input type="number" class="form-input" id="jmlSalinan" value="1" min="1" max="99" style="width:64px;text-align:center;">
-                        <button type="button" class="btn btn-back" style="padding:6px 12px;font-size:15px;" onclick="ubahSalinan(1)">+</button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Nama Printer</label>
-                    <input type="text" class="form-input" id="namaPrinter" value="Microsoft Print to PDF" placeholder="Nama printer tujuan">
-                </div>
-
-                <div class="setting-item">
-                    <div>
-                        <div class="setting-label">Cetak Warna</div>
-                        <div class="setting-desc">Gunakan tinta warna jika tersedia</div>
-                    </div>
-                    <div class="toggle on" id="toggleWarna" onclick="this.classList.toggle('on')"></div>
-                </div>
-
-                <div class="setting-item">
-                    <div>
-                        <div class="setting-label">Kertas Legal/F4</div>
-                        <div class="setting-desc">Gunakan ukuran kertas F4 untuk hasil lebih baik</div>
-                    </div>
-                    <div class="toggle" id="toggleKertas" onclick="this.classList.toggle('on')"></div>
-                </div>
-            </div>
-
+        <div class="cetak-grid" style="max-width:700px;margin:0 auto;">
             <div class="cetak-card cetak-card-full">
                 <div class="card-title">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     Pratinjau Dokumen
+                </div>
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--tb-c);">
+                    <div style="width:48px;height:48px;border-radius:12px;background:var(--sbg);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--navy);flex-shrink:0;">{{ strtoupper(substr($prestasi->getNama(),0,1)) }}</div>
+                    <div>
+                        <div style="font-size:16px;font-weight:700;color:var(--navy);">{{ $prestasi->getNama() }}</div>
+                        <div style="font-size:11px;color:var(--sub);margin-top:2px;">NISN: {{ $prestasi->getNisn() }}</div>
+                    </div>
                 </div>
                 <div class="preview-frame" id="previewDoc">
                     <iframe src="{{ route('prestasi.file', $prestasi->id) }}" frameborder="0"></iframe>
@@ -290,6 +186,38 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                         Cetak ({{ $prestasi->getNama() }})
                     </button>
+                </div>
+            </div>
+            <div class="cetak-card cetak-card-full">
+                <div class="card-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    Pengaturan Cetak
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Jumlah Salinan</label>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <button type="button" class="btn btn-back" style="padding:6px 12px;font-size:15px;" onclick="ubahSalinan(-1)">−</button>
+                        <input type="number" class="form-input" id="jmlSalinan" value="1" min="1" max="99" style="width:64px;text-align:center;">
+                        <button type="button" class="btn btn-back" style="padding:6px 12px;font-size:15px;" onclick="ubahSalinan(1)">+</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nama Printer</label>
+                    <input type="text" class="form-input" id="namaPrinter" value="Microsoft Print to PDF" placeholder="Nama printer tujuan">
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Cetak Warna</div>
+                        <div class="setting-desc">Gunakan tinta warna jika tersedia</div>
+                    </div>
+                    <div class="toggle on" id="toggleWarna" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Kertas Legal/F4</div>
+                        <div class="setting-desc">Gunakan ukuran kertas F4 untuk hasil lebih baik</div>
+                    </div>
+                    <div class="toggle" id="toggleKertas" onclick="this.classList.toggle('on')"></div>
                 </div>
             </div>
         </div>

@@ -19,9 +19,26 @@ class Rapor extends Model
         'tahun_ajaran',
         'rata_rata_nilai',
         'file_path',
+        'rapor_path',
         'created_by',
         'updated_by',
     ];
+
+    /**
+     * Accessor: file_path dibaca dari kolom rapor_path
+     */
+    public function getFilePathAttribute($value): string
+    {
+        return $this->attributes['rapor_path'] ?? $value ?? '';
+    }
+
+    /**
+     * Mutator: file_path ditulis ke kolom rapor_path
+     */
+    public function setFilePathAttribute($value): void
+    {
+        $this->attributes['rapor_path'] = $value;
+    }
 
     /**
      * Relasi ke user (Siswa pemilik rapor)
@@ -32,7 +49,7 @@ class Rapor extends Model
     }
 
     /**
-     * Relasi ke pembuat data (Admin/Guru)
+     * Relasi ke pembuat data (Guru)
      */
     public function creator(): BelongsTo
     {

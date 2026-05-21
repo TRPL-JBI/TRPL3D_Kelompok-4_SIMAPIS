@@ -44,7 +44,18 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
 .pg-title{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:28px;}
 /* Kepsek: stat 2 kartu besar */
 .sg2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:24px;}
-.sc{background:var(--w);border-radius:var(--r);padding:22px 24px;box-shadow:var(--sh);}
+.sc{
+    background:var(--w);
+    border-radius:var(--r);
+    padding:24px;
+    min-height:200px;
+    box-shadow:6px 6px 16px 0px rgba(3,0,71,.50);
+    width:384px;
+    height:200px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
 .sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
 .sc-lbl{font-size:12.5px;font-weight:500;color:var(--sub);}
 .sc-ico{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
@@ -75,57 +86,7 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
 </head>
 <body>
 <div class="overlay" id="ov"></div>
-<aside class="sb" id="sb">
-    <div class="sb-logo">
-        <img src="{{ asset('images/logo-sd.png') }}" alt="">
-        <div class="sb-logo-txt">SIMAPIS<small>SD NEGERI 2 BENGKAK</small></div>
-    </div>
-    <nav class="sb-nav">
-        <!-- Beranda -->
-        <div class="ng">
-            <button class="ng-btn open" onclick="tog(this)">
-                <span class="L"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Beranda</span>
-                <svg class="ch" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div class="nc open">
-                <a href="{{ route('kepsek.dashboard') }}" class="act">Statistik</a>
-                <a href="{{ route('profil') }}">Profil</a>
-            </div>
-        </div>
-        <!-- Monitoring -->
-        <div class="ng">
-            <button class="ng-btn" onclick="tog(this)">
-                <span class="L"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Monitoring</span>
-                <svg class="ch" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div class="nc">
-                <a href="{{ route('monitoring.prestasi') }}">Grafik Prestasi</a>
-                <a href="{{ route('monitoring.nilai') }}">Grafik Nilai</a>
-            </div>
-        </div>
-        <!-- Arsip -->
-        <div class="ng">
-            <button class="ng-btn" onclick="tog(this)">
-                <span class="L"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Arsip</span>
-                <svg class="ch" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div class="nc">
-                <a href="{{ route('prestasi.index') }}">Prestasi</a>
-                <a href="{{ route('ijazah.index') }}">Ijazah</a>
-                <a href="{{ route('rapor.index') }}">Rapor</a>
-            </div>
-        </div>
-        <!-- Keluar -->
-        <form method="POST" action="{{ route('logout') }}">@csrf
-            <button type="submit" class="nl out"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Keluar</button>
-        </form>
-    </nav>
-    <div class="sb-user">
-        <div class="av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div>
-        <div><div class="un">{{ Auth::user()->nama }}</div><div class="ue">{{ Auth::user()->email }}</div></div>
-        <button class="dt"><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
-    </div>
-</aside>
+@include('partials.sidebar-dispatcher')
 
 <div class="main">
     <header class="tb">
@@ -149,7 +110,7 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
                 <div class="sc-tr dn"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg><b>4.3%</b><span class="tr-t">Down from yesterday</span></div>
             </div>
             <div class="sc">
-                <div class="sc-top"><span class="sc-lbl">Total Raport</span>
+                <div class="sc-top"><span class="sc-lbl">Total Rapor</span>
                 <div class="sc-ico" style="background:#FEF9C3;"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#F59E0B" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div></div>
                 <div class="sc-val">{{ \App\Models\Rapor::count() }}</div>
                 <div class="sc-tr up"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg><b>1.3%</b><span class="tr-t">Up from past week</span></div>

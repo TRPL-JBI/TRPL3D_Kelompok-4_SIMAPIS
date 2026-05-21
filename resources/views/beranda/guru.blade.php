@@ -80,43 +80,7 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
 <body>
 <div class="overlay" id="ov"></div>
 
-<aside class="sb" id="sb">
-    <div class="sb-logo">
-        <img src="{{ asset('images/logo-sd.png') }}" alt="">
-        <div class="sb-logo-txt">SIMAPIS<small>SD NEGERI 2 BENGKAK</small></div>
-    </div>
-    <nav class="sb-nav">
-        <div class="ng">
-            <button class="ng-btn open" onclick="tog(this)">
-                <span class="L"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Beranda</span>
-                <svg class="ch" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div class="nc open">
-                <a href="{{ route('guru.dashboard') }}" class="act">Statistik</a>
-                <a href="{{ route('profil') }}">Profil</a>
-            </div>
-        </div>
-        <div class="ng">
-            <button class="ng-btn" onclick="tog(this)">
-                <span class="L"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Arsip</span>
-                <svg class="ch" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div class="nc">
-                <a href="{{ route('prestasi.index') }}">Prestasi</a>
-                <a href="{{ route('ijazah.index') }}">Ijazah</a>
-                <a href="{{ route('rapor.index') }}">Rapor</a>
-            </div>
-        </div>
-        <form method="POST" action="{{ route('logout') }}">@csrf
-            <button type="submit" class="nl out"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Keluar</button>
-        </form>
-    </nav>
-    <div class="sb-user">
-        <div class="av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div>
-        <div><div class="un">{{ Auth::user()->nama }}</div><div class="ue">{{ Auth::user()->email }}</div></div>
-        <button class="dt"><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
-    </div>
-</aside>
+@include('partials.sidebar-dispatcher')
 
 <div class="main">
     <header class="tb">

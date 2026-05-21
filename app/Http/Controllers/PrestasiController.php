@@ -79,6 +79,7 @@ class PrestasiController extends Controller
 
         return view('prestasi.konfirmasi', [
             'ocrData'  => $ocrData,
+            'rawText'  => $rawText,
             'siswa'    => $siswa,
             'file_prestasi' => $tempPath,
         ]);

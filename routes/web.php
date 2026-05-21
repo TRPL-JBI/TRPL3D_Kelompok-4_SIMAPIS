@@ -121,11 +121,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/ijazah/upload/{siswaId}', [IjazahController::class, 'upload'])->name('ijazah.upload');
     Route::resource('ijazah', IjazahController::class)->except(['upload']);
 
+    // ── TEMP FILE — pratinjau gambar sementara saat konfirmasi ──
+    Route::get('/temp/{filename}', function ($filename) {
+        $path = \Illuminate\Support\Facades\Storage::disk('local')->path('temp/' . $filename);
+        if (!file_exists($path)) {
+            abort(404);
+        }
+        return response()->file($path);
+    })->name('temp.file');
+
     // ── RAPOR ──────────────────────────────────────────────
     Route::post('/rapor/extract-ocr', [RaporController::class, 'extractOCR'])->name('rapor.ocr');
     Route::get('/rapor/{id}/download', [RaporController::class, 'download'])->name('rapor.download');
     Route::get('/rapor/{id}/cetak',    [RaporController::class, 'cetak'])->name('rapor.cetak');
-    Route::resource('rapor', RaporController::class);
+    Route::get('/rapor/{id}/file',     [RaporController::class, 'file'])->name('rapor.file');
+    Route::get('/rapor/upload/{siswaId}', [RaporController::class, 'upload'])->name('rapor.upload');
+    Route::resource('rapor', RaporController::class)->except(['upload']);
 
     // ── MONITORING (kepala sekolah) ────────────────────────
     Route::middleware('role:kepala sekolah')->group(function () {

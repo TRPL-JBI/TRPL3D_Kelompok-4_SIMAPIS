@@ -3,130 +3,138 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Rapor;
 use App\Models\LogAktivitas;
 use App\Services\OCRService;
 use App\Services\FileStorage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
+require_once base_path('vendor/setasign/fpdf/fpdf.php');
+
 class RaporController extends Controller
 {
-    /**
-     * Objek layanan OCR.
-     * Visibilitas: Protected (#) sesuai laporan class diagram.
-     */
     protected OCRService $ocrService;
 
-    /**
-     * Objek layanan penyimpanan berkas.
-     * Visibilitas: Protected (#) sesuai laporan class diagram.
-     */
     protected FileStorage $fileStorage;
 
-    /**
-     * Method: __construct()
-     * Visibilitas: Public (+)
-     * Fungsi: Menyuntikkan dependensi OCRService dan FileStorage melalui dependency injection.
-     */
     public function __construct(OCRService $ocrService, FileStorage $fileStorage)
     {
         $this->ocrService = $ocrService;
         $this->fileStorage = $fileStorage;
     }
 
-    /**
-     * Method: index()
-     * Visibilitas: Public (+)
-     * Return type: View (Boundary DaftarRaporPage)
-     * Fungsi: Menampilkan semua rapor. Filter hak akses menggunakan hasRole(), siswa hanya melihat miliknya sendiri.
-     */
     public function index()
     {
         $user = auth()->user();
+        $search = request('search');
+
+        $query = Rapor::with('user');
 
         if ($user->hasRole('siswa')) {
-            // Siswa hanya diperbolehkan melihat rekaman lembar rapor miliknya sendiri
-            $rapor = Rapor::where('user_id', $user->id)->get();
-        } else {
-            // Admin, Guru, dan Kepala Sekolah dapat melihat seluruh data rapor siswa
-            $rapor = Rapor::all();
+            $query->where('user_id', $user->id);
         }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('tahun_ajaran', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('nama', 'like', "%{$search}%")
+                         ->orWhere('nomor_identitas', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $rapor = $query->latest()->get();
 
         return view('rapor.index', compact('rapor'));
     }
 
-    /**
-     * Method: create()
-     * Visibilitas: Public (+)
-     * Return type: View (Boundary UploadRaporPage)
-     * Fungsi: Menampilkan form upload khusus untuk user Admin dan Guru.
-     */
     public function create()
     {
-        // Memastikan hanya Admin atau Guru yang dapat mengakses halaman unggah rapor
-        if (!auth()->user()->hasRole(['admin', 'guru'])) {
+        if (!auth()->user()->hasRole('guru')) {
             abort(403, 'Anda tidak memiliki hak akses untuk mengunggah dokumen rapor.');
         }
 
-        return view('rapor.create');
+        $siswa = \App\Models\User::where('role', 'siswa')->orderBy('nama')->get();
+        return view('rapor.create', compact('siswa'));
     }
 
-    /**
-     * Method: extractOCR()
-     * Visibilitas: Public (+)
-     * Return type: View
-     * Fungsi: Menerima file, mengekstraksi data rapor via OCRService, lalu menampilkan form konfirmasi auto-fill.
-     */
+    public function upload($siswaId)
+    {
+        if (!auth()->user()->hasRole('guru')) {
+            abort(403);
+        }
+
+        $siswa = \App\Models\User::findOrFail($siswaId);
+        if ($siswa->role !== 'siswa') {
+            abort(400, 'User terpilih bukan siswa.');
+        }
+
+        return view('rapor.upload', compact('siswa'));
+    }
+
     public function extractOCR(Request $request)
     {
-        // Menjalankan kriteria pengecekan format awal berkas
-        $this->validasiRequest($request);
-
-        $fileSatu = $request->file('halaman_satu');
-
-        // Mengambil path temporer file fisik halaman utama untuk dibaca oleh mesin Tesseract OCR
-        $tempPath = $fileSatu->getRealPath();
-        $rawText = $this->ocrService->scanDocument($tempPath);
-        
-        // Ekstraksi teks mentah menjadi array data terstruktur (semester, kelas, tahun_ajaran)
-        $ocrData = $this->ocrService->extractDataRapor($rawText);
-
-        // Menampilkan halaman konfirmasi (auto-fill hasil scan sebelum disimpan permanen)
-        return view('rapor.konfirmasi', compact('ocrData', $request->all()));
-    }
-
-    /**
-     * Method: store()
-     * Visibilitas: Public (+)
-     * Return type: Redirect
-     * Fungsi: Memproses penyimpanan file fisik ke FileStorage, menyimpan data ke model rapor, dan mencatat ke LogAktivitas.
-     */
-    public function store(Request $request)
-    {
-        if (!auth()->user()->hasRole(['admin', 'guru'])) {
+        if (!auth()->user()->hasRole('guru')) {
             abort(403);
         }
 
         $this->validasiRequest($request);
 
-        // 1. Menggabungkan 3 file foto rapor menjadi satu file PDF tunggal via internal method
-        $pdfPath = $this->generatePDF(
-            $request->file('halaman_satu'), 
-            $request->file('halaman_dua'), 
-            $request->file('halaman_tiga')
-        );
+        $tempSatu = $this->fileStorage->upload($request->file('halaman_satu'), 'temp');
+        $tempDua = $this->fileStorage->upload($request->file('halaman_dua'), 'temp');
+        $tempTiga = $this->fileStorage->upload($request->file('halaman_tiga'), 'temp');
 
-        // 2. Menyimpan entitas data ke dalam model Rapor
-        $rapor = Rapor::create([
-            'user_id'      => $request->user_id, // ID Siswa pemilik dokumen
-            'semester'     => $request->semester,
-            'kelas'        => $request->kelas,
-            'tahun_ajaran' => $request->tahun_ajaran,
-            'file_path'    => $pdfPath,
-            'created_by'   => auth()->id() // Menyimpan aktor pembuat data (Admin/Guru)
+        $filePath = $request->file('halaman_satu')->getRealPath();
+        $rawText = $this->ocrService->scanDocument($filePath);
+        $ocrData = $this->ocrService->extractDataRapor($rawText);
+
+        $siswa = \App\Models\User::findOrFail($request->student_id);
+
+        return view('rapor.konfirmasi', [
+            'ocrData'       => $ocrData,
+            'rawText'       => $rawText,
+            'siswa'         => $siswa,
+            'file_satu'     => $tempSatu,
+            'file_dua'      => $tempDua,
+            'file_tiga'     => $tempTiga,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        if (!auth()->user()->hasRole('guru')) {
+            abort(403);
+        }
+
+        $request->validate([
+            'user_id'       => 'required|exists:users,id',
+            'semester'      => 'required|in:Ganjil,Genap',
+            'kelas'         => 'required|string',
+            'tahun_ajaran'  => 'required|string',
+            'rata_rata_nilai' => 'nullable|numeric|min:0|max:100',
+            'file_satu'     => 'required|string',
+            'file_dua'      => 'required|string',
+            'file_tiga'     => 'required|string',
         ]);
 
-        // 3. Mencatat jejak audit penambahan data arsip rapor siswa
+        $pdfPath = $this->generatePDFFromPath(
+            $request->file_satu,
+            $request->file_dua,
+            $request->file_tiga
+        );
+
+        $rapor = Rapor::create([
+            'user_id'         => $request->user_id,
+            'semester'        => $request->semester,
+            'kelas'           => $request->kelas,
+            'tahun_ajaran'    => $request->tahun_ajaran,
+            'rata_rata_nilai' => $request->rata_rata_nilai ?? 0,
+            'file_path'       => $pdfPath,
+            'created_by'      => auth()->id()
+        ]);
+
         LogAktivitas::record(
             'TAMBAH_RAPOR', 
             "Berhasil mengarsipkan rapor Kelas: {$rapor->kelas} Semester: {$rapor->semester} untuk siswa ID: {$request->user_id}"
@@ -135,33 +143,21 @@ class RaporController extends Controller
         return redirect()->route('rapor.index')->with('success', 'Data rapor siswa berhasil disimpan.');
     }
 
-    /**
-     * Method: show()
-     * Visibilitas: Public (+)
-     * Return type: View (Boundary DetailRaporPage)
-     * Fungsi: Mengambil data lengkap rapor berdasarkan id untuk ditampilkan (preview dokumen).
-     */
     public function show($id)
     {
         $rapor = Rapor::findOrFail($id);
+        $user = auth()->user();
 
-        // Menjamin aspek privasi agar siswa tidak bisa mengintip lembar rapor milik siswa lain
-        if (auth()->user()->hasRole('siswa') && $rapor->user_id !== auth()->id()) {
+        if ($user->hasRole('siswa') && $rapor->user_id !== $user->id) {
             abort(403, 'Akses ditolak.');
         }
 
         return view('rapor.show', compact('rapor'));
     }
 
-    /**
-     * Method: edit()
-     * Visibilitas: Public (+)
-     * Return type: View (Boundary EditRaporPage)
-     * Fungsi: Mencari data lama berdasarkan id untuk diupdate oleh admin atau guru.
-     */
     public function edit($id)
     {
-        if (!auth()->user()->hasRole(['admin', 'guru'])) {
+        if (!auth()->user()->hasRole('guru')) {
             abort(403);
         }
 
@@ -169,52 +165,42 @@ class RaporController extends Controller
         return view('rapor.edit', compact('rapor'));
     }
 
-    /**
-     * Method: update()
-     * Visibilitas: Public (+)
-     * Return type: Redirect
-     * Fungsi: Memperbarui data lama berdasarkan id, memperbarui kolom updated_by & updated_at, serta mencatat aktivitas ke LogAktivitas.
-     */
-    public function update($id, Request $request) // Parameter disesuaikan dengan deklarasi tanda tanda tanda kodingan Anda
+    public function update(Request $request, $id)
     {
-        if (!auth()->user()->hasRole(['admin', 'guru'])) {
+        if (!auth()->user()->hasRole('guru')) {
             abort(403);
         }
 
         $rapor = Rapor::findOrFail($id);
 
         $request->validate([
-            'semester'     => 'required|string',
-            'kelas'        => 'required|string',
-            'tahun_ajaran' => 'required|string',
+            'semester'      => 'required|in:Ganjil,Genap',
+            'kelas'         => 'required|string',
+            'tahun_ajaran'  => 'required|string',
+            'rata_rata_nilai' => 'nullable|numeric|min:0|max:100',
         ]);
 
-        // Jika admin atau guru mengganti atau mengunggah ulang 3 file lembar rapor baru
         if ($request->hasFile('halaman_satu') && $request->hasFile('halaman_dua') && $request->hasFile('halaman_tiga')) {
             $this->validasiRequest($request);
 
-            // Generate ulang berkas PDF gabungan baru
             $newPdfPath = $this->generatePDF(
-                $request->file('halaman_satu'), 
-                $request->file('halaman_dua'), 
+                $request->file('halaman_satu'),
+                $request->file('halaman_dua'),
                 $request->file('halaman_tiga')
             );
-            
-            // Hapus berkas fisik lama yang tersimpan privat di direktori server
+
             $this->fileStorage->delete($rapor->file_path);
-            
             $rapor->file_path = $newPdfPath;
         }
 
-        // Jalankan pembaruan data tekstual pada model database
         $rapor->update([
-            'semester'     => $request->semester,
-            'kelas'        => $request->kelas,
-            'tahun_ajaran' => $request->tahun_ajaran,
-            'updated_by'   => auth()->id() // ID Pengubah (Admin/Guru)
+            'semester'        => $request->semester,
+            'kelas'           => $request->kelas,
+            'tahun_ajaran'    => $request->tahun_ajaran,
+            'rata_rata_nilai' => $request->rata_rata_nilai ?? 0,
+            'updated_by'      => auth()->id()
         ]);
 
-        // Merekam log manipulasi data arsip rapor
         LogAktivitas::record(
             'UPDATE_RAPOR', 
             "Memperbarui data dokumen rapor dengan ID: {$rapor->id}"
@@ -223,51 +209,166 @@ class RaporController extends Controller
         return redirect()->route('rapor.index')->with('success', 'Data rapor berhasil diperbarui.');
     }
 
-    /**
-     * Method: download()
-     * Visibilitas: Public (+)
-     * Return type: BinaryFileResponse (Mengembalikan respon unduhan file fisik privat kepada user)
-     */
     public function download($id): BinaryFileResponse
     {
         $rapor = Rapor::findOrFail($id);
-        
-        if (auth()->user()->hasRole('siswa') && $rapor->user_id !== auth()->id()) {
-            abort(403, 'Anda tidak berhak mengunduh berkas dokumen ini.');
+        $user = auth()->user();
+
+        if ($user->hasRole('siswa') && $rapor->user_id !== $user->id) {
+            abort(403, 'Anda tidak berhak mengunduh dokumen ini.');
         }
 
-        $absolutePath = storage_path('app/' . $rapor->file_path);
+        if (! $user->hasRole(['guru', 'siswa'])) {
+            abort(403);
+        }
+
+        $absolutePath = Storage::disk('local')->path($rapor->file_path);
 
         if (!file_exists($absolutePath)) {
-            abort(404, 'File rapor fisik tidak ditemukan di dalam direktori server.');
+            return redirect()->route('rapor.index')
+                ->with('error', 'File rapor fisik tidak ditemukan. Unggah ulang file terlebih dahulu.');
         }
 
-        return response()->download($absolutePath);
+        return response()->download($absolutePath, $rapor->getNama() . '_rapor.pdf');
     }
 
-    /**
-     * Method: cetak()
-     * Visibilitas: Public (+)
-     * Return type: View
-     * Fungsi: Mengambil path file dan merender view pratinjau cetak printer bawaan browser.
-     */
     public function cetak($id)
     {
         $rapor = Rapor::findOrFail($id);
+        $user = auth()->user();
 
-        if (auth()->user()->hasRole('siswa') && $rapor->user_id !== auth()->id()) {
+        if ($user->hasRole('siswa') && $rapor->user_id !== $user->id) {
+            abort(403);
+        }
+
+        if (! $user->hasRole(['guru', 'siswa'])) {
             abort(403);
         }
 
         return view('rapor.cetak', compact('rapor'));
     }
 
-    /**
-     * Method: validasiRequest()
-     * Visibilitas: Private (-)
-     * Return type: Void
-     * Fungsi: Mengecek ketersediaan data masukan wajib serta batasan ekstensi gambar/PDF maksimal 2MB.
-     */
+    public function file($id)
+    {
+        $rapor = Rapor::findOrFail($id);
+        $user = auth()->user();
+
+        if ($user->hasRole('siswa') && $rapor->user_id !== $user->id) {
+            abort(403);
+        }
+
+        $absolutePath = Storage::disk('local')->path($rapor->file_path);
+
+        if (!file_exists($absolutePath)) {
+            return response('<div style="display:flex;align-items:center;justify-content:center;height:400px;font-family:Poppins,sans-serif;flex-direction:column;gap:12px;color:#6B7280;"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><p style="font-size:14px;font-weight:500;margin:0;">File rapor belum tersedia</p><p style="font-size:12px;margin:0;">Unggah ulang file untuk melihat pratinjau.</p></div>', 200)
+                ->header('Content-Type', 'text/html');
+        }
+
+        $mime = mime_content_type($absolutePath);
+
+        return response()->file($absolutePath, ['Content-Type' => $mime]);
+    }
+
+    public function destroy($id)
+    {
+        if (!auth()->user()->hasRole('guru')) {
+            abort(403);
+        }
+
+        $rapor = Rapor::findOrFail($id);
+        $this->fileStorage->delete($rapor->file_path);
+        $rapor->delete();
+
+        LogAktivitas::record('HAPUS_RAPOR', "Menghapus data rapor ID: {$rapor->id}");
+
+        return redirect()->route('rapor.index')->with('success', 'Data rapor berhasil dihapus.');
+    }
+
+    private function generatePDF($halaman_satu, $halaman_dua, $halaman_tiga): string
+    {
+        $path1 = $this->fileStorage->upload($halaman_satu, 'temp');
+        $path2 = $this->fileStorage->upload($halaman_dua, 'temp');
+        $path3 = $this->fileStorage->upload($halaman_tiga, 'temp');
+
+        $result = $this->buatPDFdariGambar([
+            Storage::disk('local')->path($path1),
+            Storage::disk('local')->path($path2),
+            Storage::disk('local')->path($path3),
+        ]);
+
+        $this->fileStorage->delete($path1);
+        $this->fileStorage->delete($path2);
+        $this->fileStorage->delete($path3);
+
+        return $result;
+    }
+
+    private function generatePDFFromPath(string $path1, string $path2, string $path3): string
+    {
+        $result = $this->buatPDFdariGambar([
+            Storage::disk('local')->path($path1),
+            Storage::disk('local')->path($path2),
+            Storage::disk('local')->path($path3),
+        ]);
+
+        $this->fileStorage->delete($path1);
+        $this->fileStorage->delete($path2);
+        $this->fileStorage->delete($path3);
+
+        return $result;
+    }
+
+    private function buatPDFdariGambar(array $gambarPaths): string
+    {
+        $filename = 'rapor_gabungan_' . time() . '.pdf';
+        $finalPath = 'rapor/' . $filename;
+        $destPath = Storage::disk('local')->path($finalPath);
+
+        $dir = dirname($destPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $gambarPaths = array_values(array_filter($gambarPaths, 'file_exists'));
+
+        if (empty($gambarPaths)) {
+            return $finalPath;
+        }
+
+        $pdf = new \FPDF('P', 'mm', 'A4');
+        $pdf->SetAutoPageBreak(false);
+
+        foreach ($gambarPaths as $path) {
+            $pdf->AddPage();
+            $this->tempelGambarKePDF($pdf, $path);
+        }
+
+        $pdf->Output('F', $destPath);
+
+        return $finalPath;
+    }
+
+    private function tempelGambarKePDF(\FPDF $pdf, string $pathGambar): void
+    {
+        $info = @getimagesize($pathGambar);
+        if (!$info) {
+            return;
+        }
+
+        $w = $info[0];
+        $h = $info[1];
+
+        $maxW = 190;
+        $maxH = 277;
+        $ratio = min($maxW / $w, $maxH / $h);
+        $imgW = $w * $ratio;
+        $imgH = $h * $ratio;
+        $x = (210 - $imgW) / 2;
+        $y = (297 - $imgH) / 2;
+
+        $pdf->Image($pathGambar, $x, $y, $imgW, $imgH);
+    }
+
     private function validasiRequest(Request $request): void
     {
         $request->validate([
@@ -285,32 +386,5 @@ class RaporController extends Controller
             'halaman_dua.max'        => 'Ukuran file halaman 2 tidak boleh melebihi batas 2MB.',
             'halaman_tiga.max'       => 'Ukuran file halaman 3 tidak boleh melebihi batas 2MB.',
         ]);
-    }
-
-    /**
-     * Method: generatePDF()
-     * Visibilitas: Private (-)
-     * Return type: String (Mengembalikan nama file/path internal)
-     * Fungsi: Menggabungkan 3 foto halaman input upload rapor siswa ke dalam struktur dokumen PDF tunggal.
-     */
-    private function generatePDF($halaman_satu, $halaman_dua, $halaman_tiga): string
-    {
-        // Menyimpan gambar berkas temporer memanfaatkan komponen internal FileStorage Service
-        $path1 = $this->fileStorage->upload($halaman_satu, 'temp');
-        $path2 = $this->fileStorage->upload($halaman_dua, 'temp');
-        $path3 = $this->fileStorage->upload($halaman_tiga, 'temp');
-
-        $filename = 'rapor_gabungan_' . time() . '.pdf';
-        $finalPath = 'rapor/' . $filename;
-
-        // Simulasi logika perakitan/komposisi lembar gambar fisik ke bentuk berkas PDF lokal
-        // Contoh nyata: PDF::loadView('pdf.rapor', compact('path1', 'path2', 'path3'))->save(storage_path('app/'.$finalPath));
-        
-        // Bersihkan berkas temporary gambar asal demi menjaga kapasitas server lokal
-        $this->fileStorage->delete($path1);
-        $this->fileStorage->delete($path2);
-        $this->fileStorage->delete($path3);
-
-        return $finalPath;
     }
 }

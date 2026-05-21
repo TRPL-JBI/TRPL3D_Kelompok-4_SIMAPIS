@@ -7,30 +7,19 @@ use Exception;
 
 class OCRService
 {
-    /**
-     * Jalur lokasi file tesseract.exe di windows.
-     */
     private string $executableTesseractPath;
 
-    /**
-     * Method: __construct()
-     * Fungsi: Melakukan inisialisasi awal path executable tesseract.
-     */
     public function __construct()
     {
         $this->executableTesseractPath = 'C:\Program Files\Tesseract-OCR\tesseract.exe';
     }
 
-    /**
-     * Method: scanDocument()
-     * Fungsi: Mengirim file ke mesin OCR dan menerima teks mentah (raw text).
-     */
     public function scanDocument(string $filePath): string
     {
         try {
             $ocr = new TesseractOCR($filePath);
             $ocr->executable($this->executableTesseractPath);
-            $ocr->lang('ind', 'eng'); // Menggunakan bahasa Indonesia dan Inggris
+            $ocr->lang('ind', 'eng');
 
             $rawText = $ocr->run();
             return $this->cleanText($rawText);
@@ -39,65 +28,110 @@ class OCRService
         }
     }
 
-    /**
-     * Method: cleanText()
-     * Fungsi: Membersihkan simbol-simbol aneh hasil pembacaan OCR.
-     */
     private function cleanText(string $rawText): string
     {
-        // Menghapus karakter aneh namun tetap mempertahankan struktur dasar teks
-        return trim(preg_replace('/[^\w\s\.\-\/]/', '', $rawText));
+        return trim(preg_replace('/[^\w\s\.\-\/\:\,\(\)]/', '', $rawText));
     }
 
-    /**
-     * Method: extractDataPrestasi()
-     * Fungsi: Mencari pola teks spesifik dari sertifikat prestasi.
-     */
     public function extractDataPrestasi(string $text): array
     {
-        return [
-            'nama_prestasi' => $this->parseRegex($text, '/Lomba\s+(.*)/i'),
-            'tingkat'       => $this->parseRegex($text, '/Tingkat\s+(Nasional|Provinsi|Kabupaten)/i'),
-            'kategori'      => $this->parseRegex($text, '/Kategori\s+(Akademik|Non-Akademik)/i'),
-            'tanggal'       => $this->parseRegex($text, '/Tanggal\s+(\d{2}-\d{2}-\d{4})/i'),
+        $data = [
+            'nama_prestasi' => 'Data tidak ditemukan',
+            'tingkat'       => 'Data tidak ditemukan',
+            'kategori'      => 'Data tidak ditemukan',
+            'tanggal'       => 'Data tidak ditemukan',
         ];
+
+        if ($found = $this->parseRegex($text, '/(?:Lomba|Juara|Prestasi|Kejuaraan)\s+([^\n]{3,80})/i')) {
+            $data['nama_prestasi'] = $found;
+        }
+
+        if ($found = $this->parseRegex($text, '/(?:Tingkat|Level)\s+(Nasional|Provinsi|Kabupaten|Kecamatan|Internasional)/i')) {
+            $data['tingkat'] = $found;
+        }
+
+        if ($found = $this->parseRegex($text, '/(?:Kategori)\s+(Akademik|Non.?Akademik)/i')) {
+            $data['kategori'] = $found;
+        }
+
+        if ($found = $this->parseRegex($text, '/(\d{1,2}\s+\w+\s+\d{4})/i')) {
+            $data['tanggal'] = $found;
+        }
+
+        return $data;
     }
 
-    /**
-     * Method: extractDataIjazah()
-     * Fungsi: Mencari pola teks spesifik dari ijazah.
-     */
     public function extractDataIjazah(string $text): array
     {
-        return [
-            'nis'           => $this->parseRegex($text, '/NIS\s+:\s+(\d+)/i'),
-            'npsn'          => $this->parseRegex($text, '/NPSN\s+:\s+(\d+)/i'),
-            'nomor_ijazah'  => $this->parseRegex($text, '/No\.\s+Ijazah\s+:\s+([\w\d\/]+)/i'),
+        $data = [
+            'nis'           => 'Data tidak ditemukan',
+            'npsn'          => 'Data tidak ditemukan',
+            'nomor_ijazah'  => 'Data tidak ditemukan',
+            'tahun_lulus'   => 'Data tidak ditemukan',
         ];
+
+        if ($found = $this->parseRegex($text, '/(?:NIS|Nomor Induk Siswa)\s*:?\s*(\d{4,})/i')) {
+            $data['nis'] = $found;
+        }
+
+        if ($found = $this->parseRegex($text, '/(?:NPSN|Nomor Pokok Sekolah Nasional)\s*:?\s*(\d+)/i')) {
+            $data['npsn'] = $found;
+        }
+
+        if ($found = $this->parseRegex($text, '/No\.?\s*Ijazah\s*:?\s*([\w\d\/\-\.]+)/i')) {
+            $data['nomor_ijazah'] = $found;
+        }
+
+        if ($found = $this->parseRegex($text, '/(?:TAHUN PELAJARAN|Tahun Ajaran|Tahun Lulus)\s+(\d{4})\/?(\d{4})?/i')) {
+            $data['tahun_lulus'] = $found;
+        }
+
+        return $data;
     }
 
-    /**
-     * Method: extractDataRapor()
-     * Fungsi: Mencari pola teks spesifik dari rapor.
-     */
     public function extractDataRapor(string $text): array
     {
-        return [
-            'semester'     => $this->parseRegex($text, '/Semester\s+:\s+(Ganjil|Genap)/i'),
-            'kelas'        => $this->parseRegex($text, '/Kelas\s+:\s+([\w\d]+)/i'),
-            'tahun_ajaran' => $this->parseRegex($text, '/Tahun\s+Ajaran\s+:\s+(\d{4}\/\d{4})/i'),
+        $data = [
+            'semester'       => 'Data tidak ditemukan',
+            'kelas'          => 'Data tidak ditemukan',
+            'tahun_ajaran'   => 'Data tidak ditemukan',
+            'rata_rata_nilai' => '',
         ];
+
+        if ($found = $this->parseRegex($text, '/(?:Semester)\s*:?\s*(Ganjil|Genap|I|II|1|2)/i')) {
+            $map = ['I'=>'Ganjil', 'II'=>'Genap', '1'=>'Ganjil', '2'=>'Genap'];
+            $data['semester'] = $map[strtoupper($found)] ?? $found;
+        }
+
+        if ($found = $this->parseRegex($text, '/(?:Kelas|KELAS)\s*:?\s*([\w\d\s]+?)(?:\s+\d{4}|$)/i')) {
+            $data['kelas'] = trim($found);
+        }
+
+        if ($found = $this->parseRegex($text, '/(?:TAHUN PELAJARAN|Tahun Ajaran|Tahun Pelajaran)\s+(\d{4}\/\d{4})/i')) {
+            $data['tahun_ajaran'] = $found;
+        }
+
+        if ($found = $this->parseRegex($text, '/Rata[-\s]?rata\s*:?\s*(\d+[\.\,]?\d*)/i')) {
+            $data['rata_rata_nilai'] = str_replace(',', '.', $found);
+        }
+
+        return $data;
     }
 
-    /**
-     * Method: parseRegex()
-     * Fungsi: Mencocokkan pola teks tertentu dan menangani error jika tidak ditemukan.
-     */
     private function parseRegex(string $text, string $pattern): string
     {
         if (preg_match($pattern, $text, $matches)) {
             return trim($matches[1]);
         }
-        return 'Data tidak ditemukan';
+        return '';
+    }
+
+    /**
+     * Mengembalikan teks mentah untuk debugging / ditampilkan ke user
+     */
+    public function getTextPreview(string $text, int $maxLength = 500): string
+    {
+        $cleaned = preg_replace('/\s+/', ' ', $text);
+        return substr($cleaned, 0, $maxLength);
     }
 }

@@ -123,6 +123,7 @@ class IjazahController extends Controller
             'siswa'         => $siswa,
             'file_depan'    => $tempDepan,
             'file_belakang' => $tempBelakang,
+            'rawText'       => $rawText,
         ]);
     }
 
