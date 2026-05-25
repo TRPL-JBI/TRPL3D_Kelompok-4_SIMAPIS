@@ -1,0 +1,306 @@
+/* ============================================================
+   TYPOGRAPHY — SIMAPIS
+   Bergantung pada token di _variables.css.
+   Konvensi penamaan class: .text-[konteks]-[elemen]
+   ============================================================ */
+
+/* == Base Reset == */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-paragraph);
+  font-size: var(--text-md);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-text-primary);
+  line-height: 1.5;
+}
+
+/* == Heading == */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  color: var(--color-neutral-text-primary);
+}
+
+/* ============================================================
+   HALAMAN ARSIP PRESTASI SISWA
+   ============================================================ */
+
+/* Heading utama halaman */
+.text-page-heading {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);          /* desktop: 32px | mobile: 24px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Nama siswa pada card */
+.text-card-student-name {
+  font-size: var(--text-lg);           /* desktop: 18px | mobile: 16px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* NISN bawah nama siswa */
+.text-card-nisn {
+  font-size: var(--text-base);         /* desktop: 14px | mobile: 14px */
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-text-tertiary);
+}
+
+/* Label info card (Tahun, dll.) */
+.text-card-label {
+  font-size: var(--text-sm);           /* 12px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Isi info card (2026, dll.) */
+.text-card-value {
+  font-size: var(--text-md);           /* desktop: 16px | mobile: 14px */
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-text-primary);
+  line-height: 1.5;
+}
+
+/* Placeholder kolom pencarian */
+.text-search-placeholder,
+::placeholder {
+  font-size: var(--text-md);           /* 16px */
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-placeholder);
+}
+
+/* ============================================================
+   FORM UPDATE / TAMBAH ARSIP
+   ============================================================ */
+
+/* Judul form card (kolom input) */
+.text-form-heading {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);          /* desktop: 24px | mobile: 18px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Label input */
+.text-form-label {
+  font-size: var(--text-base);         /* desktop: 14px → override mobile: 14px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Isi input */
+.text-form-input {
+  font-size: var(--text-md);           /* 16px */
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-text-primary);
+}
+
+/* ============================================================
+   ADMIN — SETTING TAHUN AJARAN
+   ============================================================ */
+
+/* Label card atas (set thn. ajaran) */
+.text-setting-card-label {
+  font-size: var(--text-sm);           /* 12px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Value card tahun ajaran */
+.text-setting-card-value {
+  font-size: var(--text-xl);           /* desktop: 20px | mobile: 18px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Judul "Daftar Penugasan Kelas" */
+.text-section-heading {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);          /* desktop: 24px | mobile: 18px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* ============================================================
+   Sidebar
+   ============================================================ */
+
+/* Label "SIMAPIS" di atas */
+.text-nav-brand {
+  font-size: var(--text-xs);           /* desktop: 12px | mobile: 10px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-inverse);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Nama sekolah */
+.text-nav-school-name {
+  font-size: var(--text-base);         /* desktop: 16px | mobile: 14px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-inverse);
+}
+
+/* Menu utama */
+.text-nav-menu {
+  font-size: var(--text-md);           /* 16px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Sub-menu (anak dari menu utama) */
+.text-nav-submenu {
+  font-size: var(--text-base);         /* 14px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-secondary);
+  padding-left: var(--sp-4);           /* indent anak menu */
+}
+
+/* Navbar semester (2025/2026 Semester Genap) */
+.text-nav-semester {
+  font-size: var(--text-base);         /* desktop: 14px | mobile: 12px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-secondary);
+}
+
+/* Username profil */
+.text-nav-username {
+  font-size: var(--text-base);         /* desktop: 16px → pakai --text-base */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Email profil */
+.text-nav-email {
+  font-size: var(--text-base-sm);      /* desktop: 13px | mobile: 12px */
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-text-tertiary);
+}
+
+/* ============================================================
+   FORM UNGGAH FILE
+   ============================================================ */
+
+/* Judul utama form */
+.text-upload-heading {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);          /* desktop: 32px | mobile: 24px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Label "Unggah file" */
+.text-upload-label {
+  font-size: var(--text-base);         /* desktop: 16px → pakai --text-md | mobile: 14px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Nama file pada card */
+.text-upload-filename {
+  font-size: var(--text-base);         /* desktop: 16px | mobile: 14px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Ukuran file */
+.text-upload-filesize {
+  font-size: var(--text-base-sm);      /* desktop: 13px | mobile: 12px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-text-tertiary);
+}
+
+/* Status "Terunggah" */
+.text-upload-status {
+  font-size: var(--text-base-sm);      /* desktop: 13px | mobile: 12px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-semantic-success);
+}
+
+/* Tombol aksi upload / tambah file */
+.text-upload-action {
+  font-size: var(--text-md);           /* 16px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-button-label);
+}
+
+/* ============================================================
+   HALAMAN LOGIN
+   ============================================================ */
+
+/* Judul utama "SIMAPIS Login" */
+.text-login-heading {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);          /* desktop: 32px | mobile: 24px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary);
+}
+
+/* Sub-judul "SD Negeri 2 Bengkak" */
+.text-login-subtitle {
+  font-size: var(--text-lg);           /* desktop: 18px | mobile: 14px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-secondary);
+}
+
+/* Teks kecil (forgot password, inbox, dst.) */
+.text-login-helper {
+  font-size: var(--text-base);         /* desktop: 16px | mobile: 14px */
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-text-tertiary);
+  line-height: 1.5;
+}
+
+/* Input placeholder login */
+.text-login-input::placeholder {
+  font-size: var(--text-md);           /* 16px */
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-placeholder);
+}
+
+/* ============================================================
+   BUTTON — TEKS GLOBAL
+   ============================================================ */
+
+.text-button {
+  font-size: var(--text-base);         /* desktop: 16px → pakai --text-md | mobile: 14px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-button-label);
+}
+
+/* ============================================================
+   MOBILE OVERRIDES
+   Catatan: Sebagian besar token font-size sudah responsive
+   via CSS custom properties di _variables.css.
+   Override di sini hanya untuk perbedaan weight/spesifik.
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  /* Desktop --text-base untuk nama sekolah navbar = 16px,
+     mobile turun ke 14px menggunakan --text-base */
+  .text-nav-school-name {
+    font-size: var(--text-base);       /* 14px */
+  }
+
+  /* Desktop --text-lg untuk sub-judul login = 18px,
+     mobile = 14px */
+  .text-login-subtitle {
+    font-size: var(--text-base);       /* 14px */
+  }
+
+  /* Desktop label form input = 16px (--text-md),
+     mobile = 14px (--text-base) */
+  .text-form-label {
+    font-size: var(--text-base);       /* 14px */
+  }
+}

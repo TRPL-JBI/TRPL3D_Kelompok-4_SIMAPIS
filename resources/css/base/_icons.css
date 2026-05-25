@@ -1,0 +1,194 @@
+/* ============================================================
+   ICONS — SIMAPIS
+   Bergantung pada token di _variables.css.
+   Asumsi: menggunakan icon font atau inline SVG.
+   Class dasar: .icon — selalu disertai modifier ukuran & warna.
+   ============================================================ */
+
+/* == Base == */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* ============================================================
+   UKURAN
+   ============================================================ */
+
+.icon-xs  { width: 12px; height: 12px; font-size: 12px; } /* label kecil, badge */
+.icon-sm  { width: 16px; height: 16px; font-size: 16px; } /* inline teks, sub-menu */
+.icon-md  { width: 20px; height: 20px; font-size: 20px; } /* card info, default */
+.icon-lg  { width: 24px; height: 24px; font-size: 24px; } /* button, card file */
+.icon-xl  { width: 32px; height: 32px; font-size: 32px; } /* card total kelas */
+.icon-2xl { width: 40px; height: 40px; font-size: 40px; } /* avatar / ilustrasi besar */
+
+/* ============================================================
+   WARNA
+   ============================================================ */
+
+/* Primary — icon card info (kalender, buku, dll.) */
+.icon-primary   { color: var(--color-brand-primary-default); }
+
+/* Secondary — icon avatar/user kuning */
+.icon-secondary { color: var(--color-brand-secondary-default); }
+
+/* Inverse — icon di dalam button (putih) */
+.icon-inverse   { color: var(--color-neutral-icon-primary-inverse); }
+
+/* Muted — icon abu-abu netral */
+.icon-muted     { color: var(--color-neutral-icon-secondary-subtle); }
+
+/* Semantic */
+.icon-success { color: var(--color-semantic-success); }
+.icon-danger  { color: var(--color-semantic-danger); }
+.icon-warning { color: var(--color-semantic-warning); }
+.icon-info    { color: var(--color-semantic-info); }
+
+/* ============================================================
+   ICON DENGAN BACKGROUND (wrapper)
+   Dipakai untuk: avatar card, icon card info
+   ============================================================ */
+
+.icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+}
+
+/* Avatar / user icon — background krem, icon kuning (Image 1) */
+.icon-wrap-avatar {
+  width: 56px;
+  height: 56px;
+  background-color: var(--color-brand-secondary-subtle);
+  border-radius: var(--radius-lg);
+  color: var(--color-brand-secondary-default);
+}
+
+/* Icon card info kecil — background subtle, icon navy (Image 4) */
+.icon-wrap-card {
+  width: 36px;
+  height: 36px;
+  background-color: var(--color-neutral-background-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-brand-primary-default);
+}
+
+/* Icon card total kelas — lebih besar (Image 4 bawah) */
+.icon-wrap-card-lg {
+  width: 48px;
+  height: 48px;
+  background-color: var(--color-neutral-background-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-brand-primary-default);
+}
+
+/* ============================================================
+   ICON DALAM BUTTON
+   Dipakai untuk: Simpan, Tambah Arsip, Upload, dll. (Image 2)
+   ============================================================ */
+
+/* Icon selalu inline kiri teks, gap diatur di button */
+.icon-btn {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: var(--color-neutral-icon-primary-inverse); /* putih */
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+/* Jarak icon ke teks label button */
+.btn > .icon-btn {
+  margin-right: var(--sp-2); /* 8px */
+}
+
+/* ============================================================
+   ICON CARD FILE UPLOAD (Image 3)
+   ============================================================ */
+
+/* Icon preview file (gambar/dokumen) — biru */
+.icon-file-preview {
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+  color: var(--color-neutral-icon-secondary-default); /* biru #436EFF */
+  background-color: var(--color-neutral-background-subtle);
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Icon hapus file — merah (trash) */
+.icon-file-delete {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  color: var(--color-semantic-danger);
+  background-color: transparent;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.icon-file-delete:hover {
+  opacity: 0.75;
+}
+
+/* Icon status "Terunggah" — centang hijau inline */
+.icon-status-success {
+  width: 16px;
+  height: 16px;
+  font-size: 14px;
+  color: var(--color-semantic-success);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   ICON CARD INFO — DETAIL (Image 4)
+   Label kecil di atas, nilai besar di bawah
+   ============================================================ */
+
+.icon-info-card {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  color: var(--color-brand-primary-default);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   MOBILE OVERRIDES
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  /* Avatar sedikit dikecilkan */
+  .icon-wrap-avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Icon card lg menyesuaikan */
+  .icon-wrap-card-lg {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Icon button sedikit dikecilkan */
+  .icon-btn {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
