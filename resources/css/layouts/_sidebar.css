@@ -1,0 +1,411 @@
+/* ============================================================
+   SIDEBAR — SIMAPIS
+   Bergantung pada token di _variables.css dan _typography.css.
+   Urutan load: _variables.css → _typography.css → _icons.css
+                → _cards.css → _sidebar.css
+   ============================================================ */
+
+/* ============================================================
+   WRAPPER UTAMA SIDEBAR
+   ============================================================ */
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-index-sidebar);          /* 100 */
+
+  width: var(--layout-sidebar-width);       /* 180px */
+  height: 100vh;
+
+  background-color: var(--color-neutral-background-subtle); /* #E1E5F4 */
+  border-right: 1px solid var(--color-neutral-stroke);      /* #E5E7EB */
+  box-shadow: var(--shadow-sm);
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width var(--transition-normal),
+              transform var(--transition-normal);
+}
+
+/* Sidebar tersembunyi (off-canvas mobile) */
+.sidebar.is-hidden {
+  transform: translateX(-100%);
+}
+
+/* ============================================================
+   BAGIAN ATAS — Close button (mobile)
+   ============================================================ */
+
+.sidebar__topbar {
+  display: none;                            /* hanya tampil di mobile */
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--sp-4) var(--sp-5);        /* 16px 20px */
+}
+
+.sidebar__close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-brand-secondary-default); /* #FFCC3E */
+  color: var(--color-neutral-icon-primary-default);       /* #030047 */
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast),
+              transform var(--transition-fast);
+}
+
+.sidebar__close-btn:hover  { background-color: #e6b800; }
+.sidebar__close-btn:active { transform: scale(0.95); }
+
+.sidebar__close-btn svg {
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+/* ============================================================
+   BRAND — Logo + Nama Sekolah
+   ============================================================ */
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);                         /* 12px */
+  padding: var(--sp-8) var(--sp-5) var(--sp-6); /* top 32px | h 20px | bottom 24px */
+  flex-shrink: 0;
+}
+
+/* Logo / lambang sekolah */
+.sidebar__brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Wrapper teks brand */
+.sidebar__brand-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Label "SIMAPIS" kecil di atas */
+.sidebar__brand-label {
+  font-family: var(--font-paragraph);
+  font-size: var(--text-xs);               /* 12px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-secondary); /* #8180A3 */
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* Nama sekolah */
+.sidebar__brand-name {
+  font-family: var(--font-paragraph);
+  font-size: var(--text-base);             /* 14px */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary); /* #030047 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Divider bawah brand */
+.sidebar__brand-divider {
+  height: 1px;
+  background-color: var(--color-neutral-stroke);
+  margin: 0 var(--sp-5);                   /* 20px kiri-kanan */
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   AREA NAVIGASI — scrollable jika menu banyak
+   ============================================================ */
+
+.sidebar__nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--sp-6) 0 var(--sp-4);     /* top 24px | bottom 16px */
+  scrollbar-width: none;                   /* Firefox */
+}
+
+.sidebar__nav::-webkit-scrollbar {
+  display: none;                           /* Chrome/Safari */
+}
+
+/* ============================================================
+   MENU LIST
+   ============================================================ */
+
+.sidebar__menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ============================================================
+   MENU ITEM — wrapper <li>
+   ============================================================ */
+
+.sidebar__menu-item {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   MENU LINK — <a> atau <button> utama
+   ============================================================ */
+
+.sidebar__menu-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);                         /* 12px — icon ke teks */
+  padding: var(--sp-3) var(--sp-5);        /* 12px 20px */
+  border: none;
+  background-color: transparent;
+  width: 100%;
+  text-decoration: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+              color var(--transition-fast);
+
+  font-family: var(--font-paragraph);
+  font-size: var(--text-md);               /* 16px */
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-neutral-text-primary); /* #030047 */
+}
+
+/* Chevron / arrow — elemen terakhir di link yang punya sub-menu */
+.sidebar__menu-link .sidebar__chevron {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--color-neutral-text-tertiary);
+  transition: transform var(--transition-fast);
+}
+
+/* Icon menu kiri */
+.sidebar__menu-link .icon {
+  flex-shrink: 0;
+  color: var(--color-neutral-icon-secondary-subtle); /* #6B7280 */
+  transition: color var(--transition-fast);
+}
+
+/* == Hover == */
+.sidebar__menu-link:hover {
+  background-color: rgba(13, 85, 152, 0.07);
+  color: var(--color-brand-primary-default);
+}
+
+.sidebar__menu-link:hover .icon {
+  color: var(--color-brand-primary-default);
+}
+
+/* == Aktif == */
+.sidebar__menu-link.is-active {
+  background-color: rgba(13, 85, 152, 0.12);
+  color: var(--color-brand-primary-default);
+  font-weight: var(--font-weight-bold);
+  border-right: 3px solid var(--color-brand-primary-default);
+}
+
+.sidebar__menu-link.is-active .icon {
+  color: var(--color-brand-primary-default);
+}
+
+/* == Sub-menu terbuka — chevron berputar == */
+.sidebar__menu-item.is-open > .sidebar__menu-link .sidebar__chevron {
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+   SUB-MENU LIST
+   ============================================================ */
+
+.sidebar__submenu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height var(--transition-normal);
+}
+
+/* Terbuka — JS toggle class .is-open pada parent .sidebar__menu-item */
+.sidebar__menu-item.is-open > .sidebar__submenu {
+  max-height: 400px;                       /* nilai besar agar animasi smooth */
+}
+
+/* Sub-menu link */
+.sidebar__submenu-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);                         /* 8px */
+  padding: var(--sp-3) var(--sp-5);        /* 12px 20px */
+  padding-left: var(--sp-8);              /* 32px — indent anak menu */
+  text-decoration: none;
+  border: none;
+  background-color: transparent;
+  width: 100%;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+              color var(--transition-fast);
+
+  font-family: var(--font-paragraph);
+  font-size: var(--text-base);             /* 14px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-secondary); /* #8180A3 */
+}
+
+.sidebar__submenu-link .icon {
+  flex-shrink: 0;
+  color: var(--color-neutral-icon-secondary-subtle);
+  transition: color var(--transition-fast);
+}
+
+/* Hover sub-menu */
+.sidebar__submenu-link:hover {
+  background-color: rgba(13, 85, 152, 0.05);
+  color: var(--color-brand-primary-default);
+}
+
+.sidebar__submenu-link:hover .icon {
+  color: var(--color-brand-primary-default);
+}
+
+/* Aktif sub-menu */
+.sidebar__submenu-link.is-active {
+  color: var(--color-brand-primary-default);
+  font-weight: var(--font-weight-semibold);
+  background-color: rgba(13, 85, 152, 0.08);
+  border-right: 3px solid var(--color-brand-primary-default);
+}
+
+.sidebar__submenu-link.is-active .icon {
+  color: var(--color-brand-primary-default);
+}
+
+/* ============================================================
+   MENU KELUAR — item terakhir, warna merah
+   ============================================================ */
+
+.sidebar__menu-link--logout {
+  color: var(--color-semantic-danger);
+}
+
+.sidebar__menu-link--logout .icon {
+  color: var(--color-semantic-danger);
+}
+
+.sidebar__menu-link--logout:hover {
+  background-color: rgba(181, 30, 37, 0.07);
+  color: var(--color-semantic-danger);
+}
+
+.sidebar__menu-link--logout:hover .icon {
+  color: var(--color-semantic-danger);
+}
+
+/* ============================================================
+   BAGIAN BAWAH — Card profil user
+   ============================================================ */
+
+.sidebar__footer {
+  flex-shrink: 0;
+  padding: var(--sp-4) var(--sp-5);        /* 16px 20px */
+  border-top: 1px solid var(--color-neutral-stroke);
+}
+
+/* card-sidebar-profile dipakai di sini — lihat _cards.css #14 */
+
+/* ============================================================
+   OVERLAY — backdrop gelap saat sidebar terbuka di mobile
+   ============================================================ */
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-index-sidebar) - 1); /* tepat di bawah sidebar */
+  background-color: rgba(0, 0, 0, 0.40);
+  transition: opacity var(--transition-normal);
+}
+
+.sidebar-overlay.is-visible {
+  display: block;
+}
+
+/* ============================================================
+   MOBILE OVERRIDES
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  /* Sidebar tampil sebagai drawer off-canvas */
+  .sidebar {
+    width: 240px;                          /* lebih lebar agar nyaman di sentuh */
+    transform: translateX(-100%);
+    transition: transform var(--transition-normal);
+  }
+
+  /* Terbuka */
+  .sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  /* Tampilkan tombol close */
+  .sidebar__topbar {
+    display: flex;
+    padding: var(--sp-4) var(--sp-4);     /* 16px */
+  }
+
+  /* Brand padding lebih compact */
+  .sidebar__brand {
+    padding: var(--sp-6) var(--sp-4) var(--sp-4); /* top 24px | h 16px | bottom 16px */
+  }
+
+  /* Divider mengikuti padding mobile */
+  .sidebar__brand-divider {
+    margin: 0 var(--sp-4);                /* 16px */
+  }
+
+  /* Nav padding top lebih kecil */
+  .sidebar__nav {
+    padding-top: var(--sp-4);             /* 16px */
+  }
+
+  /* Menu link padding 8px vertikal, 16px horizontal */
+  .sidebar__menu-link {
+    padding: var(--sp-2) var(--sp-4);    /* 8px 16px */
+    font-size: var(--text-base);          /* 14px */
+  }
+
+  /* Sub-menu indent mobile */
+  .sidebar__submenu-link {
+    padding: var(--sp-2) var(--sp-4);    /* 8px 16px */
+    padding-left: var(--sp-8);           /* 32px — tetap indent */
+    font-size: var(--text-base);
+  }
+
+  /* Footer card */
+  .sidebar__footer {
+    padding: var(--sp-3) var(--sp-4);    /* 12px 16px */
+  }
+}

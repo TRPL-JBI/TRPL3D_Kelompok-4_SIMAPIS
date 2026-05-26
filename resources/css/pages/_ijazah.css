@@ -1,0 +1,222 @@
+/* ============================================================
+   PAGE — ARSIP IJAZAH SISWA
+   Bergantung pada: _variables.css, _reset.css, _typography.css,
+   _icons.css, _buttons.css, _forms.css, _cards.css
+   Urutan load: base → components → layouts → pages/_ijazah.css
+   ============================================================ */
+
+/* ============================================================
+   LAYOUT UTAMA HALAMAN
+   ============================================================ */
+
+.page-ijazah {
+  padding: var(--sp-6) var(--layout-content-padding-x);
+  max-width: var(--layout-content-max-width);
+  margin: 0 auto;
+}
+
+/* ============================================================
+   PAGE HEADER — Judul + Tombol Tambah (hanya admin)
+   ============================================================ */
+
+.page-ijazah__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-6);
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.page-ijazah__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);              /* 32px desktop */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary);
+  line-height: 1.2;
+}
+
+/* ============================================================
+   TOOLBAR — Pencarian + Reset (+ Tambah untuk admin)
+   ============================================================ */
+
+.page-ijazah__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+  flex-wrap: wrap;
+}
+
+/* Search input wrapper */
+.page-ijazah__search-wrap {
+  flex: 1;
+  min-width: 200px;
+  max-width: 400px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.page-ijazah__search-input {
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  padding-right: 48px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-neutral-stroke);
+  background-color: var(--color-neutral-background-surface);
+  font-family: var(--font-paragraph);
+  font-size: var(--text-md);
+  color: var(--color-neutral-text-primary);
+  outline: none;
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+.page-ijazah__search-input::placeholder {
+  color: var(--color-neutral-placeholder);
+}
+
+.page-ijazah__search-input:focus {
+  border-color: var(--color-brand-primary-default);
+  box-shadow: 0 0 0 3px rgba(13, 85, 152, 0.12);
+}
+
+/* Tombol search (ikon kaca, biru) */
+.page-ijazah__search-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-button-primary-default);
+  border: none;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--color-button-label);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.page-ijazah__search-btn:hover {
+  background-color: var(--color-button-primary-hover);
+}
+
+.page-ijazah__search-btn svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+/* Tombol Reset */
+.page-ijazah__reset-btn {
+  flex-shrink: 0;
+}
+
+/* Tombol Tambah Arsip — hanya admin */
+.page-ijazah__add-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   CARD LIST — daftar arsip ijazah
+   ============================================================ */
+
+.page-ijazah__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* ============================================================
+   VARIAN CARD IJAZAH — spesifik halaman
+   (Struktur dasar di _cards.css)
+   ============================================================ */
+
+/* Card ijazah admin — border biru */
+.card-ijazah-admin .card-header {
+  border-left: 3px solid var(--color-brand-primary-default);
+}
+
+/* Field TTL dan NPSN selalu full-width */
+.card-ijazah-admin .card-body__field--ttl,
+.card-ijazah-admin .card-body__field--npsn,
+.card-ijazah-siswa .card-body__field--ttl,
+.card-ijazah-siswa .card-body__field--npsn {
+  grid-column: 1 / -1;
+}
+
+/* Card ijazah siswa — 3 tombol, border kuning */
+.card-ijazah-siswa .card-header {
+  border-left: 3px solid var(--color-brand-secondary-default);
+}
+
+.card-ijazah-siswa .card-footer {
+  gap: var(--sp-2);
+}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+
+.page-ijazah__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-12) var(--sp-6);
+  text-align: center;
+}
+
+.page-ijazah__empty svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.4;
+}
+
+.page-ijazah__empty-text {
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-tertiary);
+}
+
+/* ============================================================
+   MOBILE OVERRIDES
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  .page-ijazah {
+    padding: var(--sp-4) var(--layout-content-padding-x);
+  }
+
+  .page-ijazah__title {
+    font-size: var(--text-3xl);
+  }
+
+  .page-ijazah__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .page-ijazah__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-ijazah__search-wrap {
+    max-width: 100%;
+    min-width: unset;
+  }
+
+  .page-ijazah__reset-btn,
+  .page-ijazah__add-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

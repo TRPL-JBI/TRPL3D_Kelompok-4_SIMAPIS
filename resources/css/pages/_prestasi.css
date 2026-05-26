@@ -1,0 +1,234 @@
+/* ============================================================
+   PAGE — ARSIP PRESTASI SISWA
+   Bergantung pada: _variables.css, _reset.css, _typography.css,
+   _icons.css, _buttons.css, _forms.css, _cards.css
+   Urutan load: base → components → layouts → pages/_prestasi.css
+   ============================================================ */
+
+/* ============================================================
+   LAYOUT UTAMA HALAMAN
+   ============================================================ */
+
+.page-prestasi {
+  padding: var(--sp-6) var(--layout-content-padding-x);
+  max-width: var(--layout-content-max-width);
+  margin: 0 auto;
+}
+
+/* ============================================================
+   PAGE HEADER — Judul + Tombol Tambah (hanya admin)
+   ============================================================ */
+
+.page-prestasi__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-6);              /* 24px */
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.page-prestasi__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);              /* 32px desktop */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-text-primary);
+  line-height: 1.2;
+}
+
+/* ============================================================
+   TOOLBAR — Pencarian + Reset (+ Tambah untuk admin)
+   ============================================================ */
+
+.page-prestasi__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);                        /* 12px */
+  margin-bottom: var(--sp-6);
+  flex-wrap: wrap;
+}
+
+/* Search input wrapper — menggunakan .form-input-wrap dari _forms.css */
+.page-prestasi__search-wrap {
+  flex: 1;
+  min-width: 200px;
+  max-width: 400px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.page-prestasi__search-input {
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  padding-right: 48px;                     /* ruang untuk tombol search */
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-neutral-stroke);
+  background-color: var(--color-neutral-background-surface);
+  font-family: var(--font-paragraph);
+  font-size: var(--text-md);
+  color: var(--color-neutral-text-primary);
+  outline: none;
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+.page-prestasi__search-input::placeholder {
+  color: var(--color-neutral-placeholder);
+}
+
+.page-prestasi__search-input:focus {
+  border-color: var(--color-brand-primary-default);
+  box-shadow: 0 0 0 3px rgba(13, 85, 152, 0.12);
+}
+
+/* Tombol search (ikon kaca, biru) */
+.page-prestasi__search-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-button-primary-default);
+  border: none;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--color-button-label);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.page-prestasi__search-btn:hover {
+  background-color: var(--color-button-primary-hover);
+}
+
+.page-prestasi__search-btn svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+/* Tombol Reset — merah, full-width pada mobile */
+.page-prestasi__reset-btn {
+  flex-shrink: 0;
+}
+
+/* Tombol Tambah — hanya tampil untuk admin */
+.page-prestasi__add-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   CARD LIST — daftar arsip prestasi
+   ============================================================ */
+
+.page-prestasi__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);                        /* 16px antar card */
+}
+
+/* ============================================================
+   VARIAN CARD PRESTASI — tambahan spesifik halaman
+   (Struktur dasar di _cards.css)
+   ============================================================ */
+
+/* Semua varian card prestasi */
+.card-prestasi-admin,
+.card-prestasi-siswa,
+.card-prestasi-kepsek,
+.card-prestasi-guru {
+  /* Inherits .card dari _cards.css */
+}
+
+/* Card prestasi admin — border oranye */
+.card-prestasi-admin .card-header {
+  border-left: 3px solid var(--color-semantic-warning);
+}
+
+/* Card prestasi guru — border biru */
+.card-prestasi-guru .card-header {
+  border-left: 3px solid var(--color-brand-primary-default);
+}
+
+/* Card prestasi kepsek — border biru */
+.card-prestasi-kepsek .card-header {
+  border-left: 3px solid var(--color-brand-primary-default);
+}
+
+/* Card prestasi siswa — border kuning */
+.card-prestasi-siswa .card-header {
+  border-left: 3px solid var(--color-brand-secondary-default);
+}
+
+/* Footer 3 tombol (siswa: Baca | Unduh | Cetak) */
+.card-prestasi-siswa .card-footer {
+  gap: var(--sp-2);
+}
+
+/* ============================================================
+   EMPTY STATE — jika tidak ada data
+   ============================================================ */
+
+.page-prestasi__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-12) var(--sp-6);
+  text-align: center;
+  color: var(--color-neutral-text-tertiary);
+}
+
+.page-prestasi__empty svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.4;
+}
+
+.page-prestasi__empty-text {
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-tertiary);
+}
+
+/* ============================================================
+   MOBILE OVERRIDES
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  .page-prestasi {
+    padding: var(--sp-4) var(--layout-content-padding-x);
+  }
+
+  .page-prestasi__title {
+    font-size: var(--text-3xl);            /* 24px mobile via token */
+  }
+
+  .page-prestasi__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-prestasi__search-wrap {
+    max-width: 100%;
+    min-width: unset;
+  }
+
+  .page-prestasi__reset-btn,
+  .page-prestasi__add-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .page-prestasi__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

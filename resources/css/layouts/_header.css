@@ -1,0 +1,218 @@
+/* ============================================================
+   HEADER / TOPBAR — SIMAPIS
+   Bergantung pada token di _variables.css dan _typography.css.
+   Mencakup: topbar utama, label halaman, avatar profil,
+   tombol hamburger, dan varian per halaman.
+   ============================================================ */
+
+/* ============================================================
+   BASE TOPBAR
+   ============================================================ */
+
+.header-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-index-topbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: var(--layout-topbar-height);          /* 64px */
+  padding: 0 var(--layout-content-padding-x);   /* 0 32px desktop */
+  background-color: var(--color-neutral-background-default); /* #F8FBFF */
+  border-bottom: 1px solid var(--color-neutral-stroke);      /* #E5E7EB */
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-normal);
+}
+
+/* Saat di-scroll — tambahkan shadow lebih dalam */
+.header-topbar.is-scrolled {
+  box-shadow: var(--shadow-md);
+}
+
+/* ============================================================
+   BAGIAN KIRI — Hamburger + Label Halaman
+   ============================================================ */
+
+.header-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);   /* 12px */
+}
+
+/* Tombol hamburger / menu toggle */
+.header-topbar__menu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);               /* 8px */
+  background-color: var(--color-brand-secondary-default); /* #FFCC3E */
+  color: var(--color-neutral-icon-primary-default);       /* #030047 */
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast),
+              transform var(--transition-fast);
+}
+
+.header-topbar__menu-btn:hover {
+  background-color: #e6b800; /* sedikit lebih gelap dari --color-brand-secondary-default */
+}
+
+.header-topbar__menu-btn:active {
+  transform: scale(0.95);
+}
+
+.header-topbar__menu-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Label nama halaman / breadcrumb */
+.header-topbar__page-label {
+  /* Menggunakan class tipografi dari _typography.css */
+  font-size: var(--text-base);                   /* 14px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-secondary);    /* #8180A3 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+/* ============================================================
+   BAGIAN KANAN — Semester + Avatar
+   ============================================================ */
+
+.header-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);   /* 12px */
+}
+
+/* Teks semester aktif — "2025/2026 Semester Genap" */
+.header-topbar__semester {
+  font-size: var(--text-base);                   /* 14px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-text-secondary);    /* #8180A3 */
+  white-space: nowrap;
+}
+
+/* Avatar foto profil */
+.header-topbar__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);             /* 9999px — lingkaran penuh */
+  object-fit: cover;
+  border: 2px solid var(--color-neutral-stroke); /* #E5E7EB */
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+
+.header-topbar__avatar:hover {
+  border-color: var(--color-brand-primary-default); /* #0D5598 */
+  box-shadow: 0 0 0 3px rgba(13, 85, 152, 0.15);
+}
+
+/* Wrapper avatar (jika menggunakan <button> atau <div> sebagai kontainer) */
+.header-topbar__avatar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-full);
+}
+
+/* ============================================================
+   VARIAN HALAMAN — warna latar topbar berubah
+   ============================================================ */
+
+/* Halaman Arsip Ijazah / arsip umum — latar default */
+.header-topbar--default {
+  background-color: var(--color-neutral-background-default); /* #F8FBFF */
+}
+
+/* Halaman login — tidak menampilkan topbar (hidden) */
+.header-topbar--login {
+  display: none;
+}
+
+/* Halaman baca arsip / dokumen — latar putih */
+.header-topbar--reader {
+  background-color: var(--color-neutral-background-surface); /* #FFFFFF */
+}
+
+/* ============================================================
+   BACK BUTTON — Halaman detail / baca arsip (Image 5)
+   Tampil menggantikan posisi hamburger
+   ============================================================ */
+
+.header-topbar__back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background-color: var(--color-brand-secondary-default); /* #FFCC3E */
+  color: var(--color-neutral-icon-primary-default);       /* #030047 */
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast),
+              transform var(--transition-fast);
+}
+
+.header-topbar__back-btn:hover {
+  background-color: #e6b800;
+}
+
+.header-topbar__back-btn:active {
+  transform: scale(0.95);
+}
+
+.header-topbar__back-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ============================================================
+   MOBILE OVERRIDES
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  .header-topbar {
+    padding: 0 var(--layout-content-padding-x);  /* 0 16px — mobile override */
+    height: 52px;                                /* lebih compact di mobile */
+  }
+
+  /* Label halaman lebih pendek di mobile */
+  .header-topbar__page-label {
+    font-size: var(--text-base);                 /* tetap 14px */
+    max-width: 140px;
+  }
+
+  /* Semester label disembunyikan di layar sangat sempit */
+  @media (max-width: 360px) {
+    .header-topbar__semester {
+      display: none;
+    }
+  }
+
+  /* Avatar sedikit lebih kecil */
+  .header-topbar__avatar {
+    width: 32px;
+    height: 32px;
+  }
+}

@@ -1,0 +1,243 @@
+/* ============================================================
+   BUTTONS — SIMAPIS
+   Bergantung pada token di _variables.css, _typography.css, _reset.css.
+   Urutan load: _variables.css → _reset.css → _typography.css → _buttons.css
+   ============================================================ */
+
+/* ============================================================
+   BASE BUTTON
+   Semua varian mewarisi dari .btn
+   ============================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);                        /* 8px — jarak icon ke teks */
+
+  padding: var(--sp-2) var(--sp-4);        /* 8px 16px */
+  border-radius: var(--radius-md);         /* 8px */
+  border: 2px solid transparent;
+
+  font-family: var(--font-paragraph);
+  font-size: var(--text-base);             /* desktop: 14px */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-button-label);
+  line-height: 1;
+  white-space: nowrap;
+
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color     var(--transition-fast),
+    opacity          var(--transition-fast),
+    box-shadow       var(--transition-fast);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ============================================================
+   VARIAN SOLID
+   ============================================================ */
+
+/* Primary — Simpan, Tambah Arsip, Upload, Tambah Akun, Tambah Data, Update */
+.btn-primary {
+  background-color: var(--color-button-primary-default);
+  border-color: var(--color-button-primary-default);
+  color: var(--color-button-label);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-button-primary-hover);
+  border-color: var(--color-button-primary-hover);
+}
+
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] {
+  background-color: var(--color-button-primary-disabled);
+  border-color: var(--color-button-primary-disabled);
+}
+
+/* Secondary — Baca, Unduh, Cetak, Lihat Detail */
+.btn-secondary {
+  background-color: var(--color-button-secondary-default);
+  border-color: var(--color-button-secondary-default);
+  color: var(--color-button-label);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-button-secondary-hover);
+  border-color: var(--color-button-secondary-hover);
+}
+
+.btn-secondary:disabled,
+.btn-secondary[aria-disabled="true"] {
+  background-color: var(--color-button-secondary-disabled);
+  border-color: var(--color-button-secondary-disabled);
+}
+
+/* Danger Orange — Reset */
+.btn-danger {
+  background-color: var(--color-button-danger-default);
+  border-color: var(--color-button-danger-default);
+  color: var(--color-button-label);
+}
+
+.btn-danger:hover {
+  background-color: var(--color-button-danger-hover);
+  border-color: var(--color-button-danger-hover);
+}
+
+/* Danger Red — Hapus */
+.btn-danger-red {
+  background-color: var(--color-semantic-danger);
+  border-color: var(--color-semantic-danger);
+  color: var(--color-button-label);
+}
+
+.btn-danger-red:hover {
+  background-color: #961019;             /* satu shade lebih gelap dari #B51E25 */
+  border-color: #961019;
+}
+
+/* Neutral — Tidak */
+.btn-neutral {
+  background-color: var(--color-neutral-button-default);
+  border-color: var(--color-neutral-button-default);
+  color: var(--color-button-label);
+}
+
+.btn-neutral:hover {
+  background-color: #7d8694;             /* satu shade lebih gelap dari #99A1AF */
+  border-color: #7d8694;
+}
+
+/* ============================================================
+   VARIAN GHOST — Tambah File Lainnya
+   Transparan, border dashed, teks & icon biru navy
+   ============================================================ */
+
+.btn-ghost {
+  background-color: transparent;
+  border: 2px dashed var(--color-button-secondary-default);
+  color: var(--color-button-secondary-default);
+}
+
+.btn-ghost:hover {
+  background-color: var(--color-neutral-background-subtle);
+}
+
+/* ============================================================
+   VARIAN TEXT — Oke
+   Tidak ada background, tidak ada border
+   ============================================================ */
+
+.btn-text {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-neutral-text-primary);
+  font-weight: var(--font-weight-regular);
+  padding: var(--sp-1) var(--sp-2);      /* lebih compact karena tanpa visual */
+}
+
+.btn-text:hover {
+  color: var(--color-button-primary-default);
+}
+
+/* ============================================================
+   UKURAN
+   Default .btn sudah setara size medium (md).
+   ============================================================ */
+
+/* sm — untuk button di dalam card kecil atau toolbar */
+.btn-sm {
+  padding: var(--sp-1) var(--sp-3);      /* 4px 12px */
+  font-size: var(--text-sm);             /* 12px */
+  gap: var(--sp-1);
+}
+
+/* md — default, tidak perlu class tambahan */
+
+/* lg — untuk CTA utama halaman */
+.btn-lg {
+  padding: var(--sp-3) var(--sp-6);      /* 12px 24px */
+  font-size: var(--text-md);             /* 16px */
+  gap: var(--sp-2);
+}
+
+/* full width — button memenuhi lebar container */
+.btn-block {
+  width: 100%;
+}
+
+/* ============================================================
+   ICON DALAM BUTTON
+   Icon selalu di kiri teks, ukuran mengikuti .btn
+   ============================================================ */
+
+.btn > svg,
+.btn > .icon-btn {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.btn-sm > svg,
+.btn-sm > .icon-btn {
+  width: 14px;
+  height: 14px;
+}
+
+.btn-lg > svg,
+.btn-lg > .icon-btn {
+  width: 20px;
+  height: 20px;
+}
+
+/* Icon-only button (tanpa teks) — bentuk persegi */
+.btn-icon {
+  padding: var(--sp-2);
+  width: 36px;
+  height: 36px;
+}
+
+.btn-icon.btn-sm {
+  width: 28px;
+  height: 28px;
+  padding: var(--sp-1);
+}
+
+.btn-icon.btn-lg {
+  width: 44px;
+  height: 44px;
+  padding: var(--sp-3);
+}
+
+/* ============================================================
+   MOBILE OVERRIDES
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  .btn {
+    font-size: var(--text-base);         /* 14px — sama, sudah sesuai */
+    padding: var(--sp-2) var(--sp-3);    /* sedikit lebih compact */
+  }
+
+  .btn-lg {
+    padding: var(--sp-2) var(--sp-4);
+    font-size: var(--text-base);
+  }
+
+  /* Di mobile, button cenderung full-width dalam form */
+  .btn-block-mobile {
+    width: 100%;
+  }
+}
