@@ -4,115 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Pilih Siswa – SIMAPIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-:root{
-    --navy:#080A3C; --navy2:#1a1d6e;
-    --sbg:#E8EAF6; --sw:200px;
-    --gold:#F5C518; --hbg-c:#FFCC3E;
-    --w:#fff; --pbg:#F0F2FA; --sub:#6B7280;
-    --green:#10B981; --red:#EF4444;
-    --font:'Poppins',sans-serif; --ease:.22s ease;
-    --r:16px; --sh:6px 6px 16px 0px rgba(3,0,71,.50);
-    --bd:#D5D8F0; --tb-c:#E1E5F4;
-}
-html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
-.overlay{display:none;position:fixed;inset:0;background:rgba(8,10,60,.4);z-index:199;}
-.overlay.show{display:block;}
-.sb{position:fixed;top:0;left:0;width:var(--sw);height:100vh;
-    background:var(--sbg);display:flex;flex-direction:column;
-    z-index:200;transition:transform var(--ease);overflow-y:auto;border-right:1px solid var(--bd);}
-.sb-logo{padding:16px 14px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);flex-shrink:0;}
-.sb-logo img{width:48px;height:48px;border-radius:50%;object-fit:cover;}
-.sb-logo-txt{font-size:10px;font-weight:700;color:var(--navy);line-height:1.4;}
-.sb-logo-txt small{display:block;font-size:9px;font-weight:500;color:var(--sub);}
-.sb-nav{flex:1;padding:8px;}
-.ng{margin-bottom:2px;}
-.ng-btn{width:100%;display:flex;align-items:center;justify-content:space-between;
-    padding:8px 12px;border-radius:8px;background:none;border:none;cursor:pointer;
-    font-family:var(--font);font-size:12.5px;font-weight:600;color:var(--navy);
-    text-align:left;transition:background var(--ease);}
-.ng-btn:hover{background:rgba(8,10,60,.06);}
-.ng-btn .L{display:flex;align-items:center;gap:8px;}
-.ng-btn .L svg{width:15px;height:15px;flex-shrink:0;}
-.ng-btn .ch{width:13px;height:13px;flex-shrink:0;transition:transform .2s;color:var(--sub);}
-.ng-btn.open .ch{transform:rotate(180deg);}
-.nc{display:none;padding:2px 0 2px 35px;}
-.nc.open{display:block;}
-.nc a{display:block;padding:6px 10px;border-radius:7px;
-    font-size:12px;font-weight:500;color:var(--sub);text-decoration:none;transition:background var(--ease),color var(--ease);}
-.nc a:hover{background:rgba(8,10,60,.06);color:var(--navy);}
-.nc a.act{background:var(--navy);color:var(--w);font-weight:600;}
-.nl{display:flex;align-items:center;gap:8px;padding:8px 12px;
-    border-radius:8px;font-size:12.5px;font-weight:600;color:var(--navy);
-    text-decoration:none;cursor:pointer;border:none;background:none;
-    width:100%;font-family:var(--font);transition:background var(--ease);}
-.nl:hover{background:rgba(8,10,60,.06);}
-.nl svg{width:15px;height:15px;flex-shrink:0;}
-.nl.out{color:var(--red);}
-.sb-nav form{margin:0;}
-.sb-user{margin:8px;padding:10px 12px;border-radius:8%;display:flex;align-items:center;gap:8px;
-    flex-shrink:0;background:var(--navy);}
-.sb-user .av{width:36px;height:36px;border-radius:50%;
-    background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;
-    font-size:13px;font-weight:800;flex-shrink:0;border:2px solid rgba(255,255,255,.15);}
-.sb-user .info{min-width:0;flex:1;}
-.sb-user .un{font-size:12px;font-weight:700;color:var(--w);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.sb-user .ue{font-size:9.5px;color:rgba(255,255,255,.55);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.main{margin-left:var(--sw);min-height:100vh;display:flex;flex-direction:column;}
-.tb{display:none;background:var(--tb-c);padding:12px 16px;align-items:center;justify-content:space-between;
-    position:sticky;top:0;z-index:50;box-shadow:0 1px 8px rgba(8,10,60,.08);}
-.tb-L{display:flex;align-items:center;gap:12px;}
-.tb-L img{width:28px;height:28px;border-radius:50%;}
-.tb-sem{font-size:11px;font-weight:600;color:var(--navy);}
-.hbg{background:var(--hbg-c);border:none;cursor:pointer;width:40px;height:40px;
-    border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.hbg svg{width:20px;height:20px;color:var(--navy);}
-.tb-av{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);
-    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
-.pc{flex:1;padding:32px 32px 40px;position:relative;z-index:1;}
-.pg-title{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:28px;}
-
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;
-    border-radius:10px;font-family:var(--font);font-size:13px;font-weight:600;
-    border:none;cursor:pointer;text-decoration:none;transition:all var(--ease);}
-.btn-primary{background:var(--navy);color:var(--w);}
-.btn-primary:hover{background:var(--navy2);}
-.btn-back{background:transparent;color:var(--navy);border:1.5px solid var(--bd);padding:8px 16px;border-radius:10px;
-    font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
-
+.btn-back{background:transparent;color:var(--navy);border:1.5px solid var(--bd);padding:8px 16px;border-radius:10px;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
 .search-box{display:flex;flex:1;max-width:100%;background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
 .search-box input{flex:1;border:none;padding:10px 14px;outline:none;font-family:var(--font);font-size:13px;}
 .search-box button{background:#1D4ED8;color:var(--w);border:none;padding:0 14px;cursor:pointer;display:flex;align-items:center;}
 .search-box button svg{width:18px;height:18px;}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font);text-decoration:none;cursor:pointer;border:none;}
 .btn-reset{background:#EA580C;color:var(--w);}
 .tb-cari{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;align-items:center;}
-
 .siswa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
-.siswa-card{background:var(--w);border-radius:var(--r);padding:18px;
-    box-shadow:var(--sh);cursor:pointer;transition:transform var(--ease),box-shadow var(--ease);
-    display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
-    border:2px solid transparent;}
+.siswa-card{background:var(--w);border-radius:var(--r);padding:18px;box-shadow:var(--sh);cursor:pointer;transition:transform var(--ease),box-shadow var(--ease);display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;border:2px solid transparent;}
 .siswa-card:hover{transform:translateY(-2px);box-shadow:8px 8px 20px 0px rgba(3,0,71,.4);border-color:var(--navy);}
-.siswa-av{width:44px;height:44px;border-radius:12px;background:var(--sbg);
-    display:flex;align-items:center;justify-content:center;
-    font-size:17px;font-weight:700;color:var(--navy);flex-shrink:0;}
+.siswa-av{width:44px;height:44px;border-radius:12px;background:var(--sbg);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--navy);flex-shrink:0;}
 .siswa-info{min-width:0;flex:1;}
 .siswa-name{font-size:14px;font-weight:700;color:var(--navy);}
 .siswa-nisn{font-size:11px;color:var(--sub);margin-top:1px;}
 .siswa-arrow{color:var(--bd);flex-shrink:0;}
 .empty-state{text-align:center;padding:40px 20px;color:var(--sub);}
 .empty-state p{font-size:13px;}
-
 @media(max-width:900px){
-    .sb{transform:translateX(-100%);}
-    .sb.open{transform:translateX(0);box-shadow:4px 0 24px rgba(8,10,60,.15);}
-    .main{margin-left:0;}
-    .tb{display:flex;}
-    .pc{padding:20px 20px 32px;}
-    .pg-title{font-size:18px;}
     .siswa-grid{grid-template-columns:1fr;}
 }
 </style>
@@ -166,19 +80,6 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
         @endif
     </main>
 </div>
-<script>
-function tog(b){b.classList.toggle('open');b.nextElementSibling.classList.toggle('open');}
-const hbg=document.getElementById('hbg'),sb=document.getElementById('sb'),ov=document.getElementById('ov');
-if(hbg){hbg.addEventListener('click',()=>{sb.classList.toggle('open');ov.classList.toggle('show');});}
-if(ov){ov.addEventListener('click',()=>{sb.classList.remove('open');ov.classList.remove('show');});}
 
-function filterSiswa(){
-    const q=document.getElementById('searchSiswa').value.toLowerCase();
-    document.querySelectorAll('.siswa-card').forEach(c=>{
-        const name=c.dataset.name,nisn=c.dataset.nisn;
-        c.style.display=(name.includes(q)||nisn.includes(q))?'flex':'none';
-    });
-}
-</script>
 </body>
 </html>
