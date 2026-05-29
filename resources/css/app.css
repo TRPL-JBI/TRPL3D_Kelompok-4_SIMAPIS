@@ -1,3 +1,22 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* ═══════════════════════════════════════════════
+   SIMAPIS — Main Stylesheet
+   ═══════════════════════════════════════════════ */
+
+/* Tailwind (via postcss-import) */
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* Base */
+@import "./base/_variables.css";
+@import "./base/_typography.css";
+
+/* Layouts */
+@import "./layouts/_app.css";
+
+/* Components */
+@import "./components/_sidebar.css";
+@import "./components/_card.css";
+@import "./components/_button.css";
+@import "./components/_form.css";
+@import "./components/_table.css";
