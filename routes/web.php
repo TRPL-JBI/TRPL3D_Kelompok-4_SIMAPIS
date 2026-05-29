@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\TahunAjaranController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PrestasiController;
 use App\Http\Controllers\IjazahController;
@@ -103,6 +104,16 @@ Route::middleware('auth')->group(function () {
     // ── KELOLA AKUN (admin only) ───────────────────────────
     Route::middleware('role:admin')->group(function () {
         Route::resource('users', UserController::class);
+        Route::get('/tahun-ajaran', [TahunAjaranController::class, 'index'])->name('tahun-ajaran.index');
+        Route::get('/tahun-ajaran/create', [TahunAjaranController::class, 'create'])->name('tahun-ajaran.create');
+        Route::post('/tahun-ajaran', [TahunAjaranController::class, 'store'])->name('tahun-ajaran.store');
+        Route::get('/tahun-ajaran/{id}/edit', [TahunAjaranController::class, 'edit'])->name('tahun-ajaran.edit');
+        Route::put('/tahun-ajaran/{id}', [TahunAjaranController::class, 'update'])->name('tahun-ajaran.update');
+        Route::delete('/tahun-ajaran/{id}', [TahunAjaranController::class, 'destroy'])->name('tahun-ajaran.destroy');
+        // Redirect old /tahun-ajaran/wali-kelas (no ID) to index (before {id} routes)
+        Route::get('/tahun-ajaran/wali-kelas', fn() => redirect()->route('tahun-ajaran.index'));
+        Route::get('/tahun-ajaran/{id}/wali-kelas', [TahunAjaranController::class, 'waliKelas'])->name('tahun-ajaran.wali-kelas');
+        Route::post('/tahun-ajaran/{id}/wali-kelas', [TahunAjaranController::class, 'updateWaliKelas'])->name('tahun-ajaran.wali-kelas.update');
     });
 
     // ── PRESTASI ───────────────────────────────────────────

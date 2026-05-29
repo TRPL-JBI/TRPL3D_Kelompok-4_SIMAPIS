@@ -132,8 +132,8 @@ html,body{font-family:var(--font);background:var(--pbg);min-height:100vh;}
             <div class="cc">
                 <div class="cc-head"><span class="cc-title">Nilai Raport Siswa</span></div>
                 <div class="cc-leg">
-                    <span class="leg"><span class="dot" style="background:#EF4444;"></span>UTS</span>
-                    <span class="leg"><span class="dot" style="background:#7C3AED;"></span>UAS</span>
+                    <span class="leg"><span class="dot" style="background:#EF4444;"></span>Ganjil</span>
+                    <span class="leg"><span class="dot" style="background:#7C3AED;"></span>Genap</span>
                 </div>
                 <canvas id="lineChart"></canvas>
             </div>

@@ -1,0 +1,122 @@
+// =============================================
+// SIMAPIS — Physical Data Model (Revisi 2026)
+// =============================================
+
+// ── ENTITAS UTAMA ────────────────────────────
+
+users [icon: user-check, color: green] {
+  id bigint pk
+  nomor_identitas varchar unique not null
+  nama varchar not null
+  tempat_lahir varchar
+  tanggal_lahir date
+  agama enum not null
+  jenis_kelamin enum
+  email varchar unique not null
+  password varchar not null
+  role enum not null
+  remember_token varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+// ── ENTITAS ARSIP ────────────────────────────
+
+prestasis [icon: award, color: red] {
+  id bigint pk
+  user_id bigint fk
+  nama_prestasi varchar not null
+  tingkat enum not null
+  kategori enum not null
+  tanggal_diperoleh date not null
+  tahun_ajaran varchar not null
+  file_path varchar not null
+  created_by bigint fk
+  updated_by bigint fk
+  created_at timestamp
+  updated_at timestamp
+}
+
+ijazahs [icon: file-text, color: yellow] {
+  id bigint pk
+  user_id bigint fk
+  nis varchar unique not null
+  nomor_ijazah varchar unique not null
+  tahun_lulus smallint not null
+  npsn varchar not null
+  file_path varchar not null
+  created_by bigint fk
+  updated_by bigint fk
+  created_at timestamp
+  updated_at timestamp
+}
+
+rapors [icon: book-open, color: teal] {
+  id bigint pk
+  user_id bigint fk
+  kelas enum not null
+  semester enum not null
+  tahun_ajaran varchar not null
+  rata_rata_nilai decimal(5,2) not null
+  rapor_path varchar not null
+  created_by bigint fk
+  updated_by bigint fk
+  created_at timestamp
+  updated_at timestamp
+}
+
+// ── ENTITAS LOG ──────────────────────────────
+
+log_aktivitas [icon: activity, color: orange] {
+  id bigint pk
+  user_id bigint fk
+  aktivitas varchar not null
+  deskripsi text
+  ip_address varchar(45)
+  user_agent text
+  created_at timestamp
+  updated_at timestamp
+}
+
+// ── ENTITAS MANAJEMEN TAHUN AJARAN ───────────
+
+tahun_ajarans [icon: calendar, color: purple] {
+  id bigint pk
+  tahun varchar unique not null
+  status enum not null
+  created_at timestamp
+  updated_at timestamp
+}
+
+kelas [icon: school, color: blue] {
+  id bigint pk
+  tahun_ajaran_id bigint fk
+  kelas enum not null
+  guru_id bigint fk
+  created_at timestamp
+  updated_at timestamp
+}
+
+// ── RELASI ───────────────────────────────────
+
+// Siswa
+users.id < prestasis.user_id
+users.id < ijazahs.user_id
+users.id < rapors.user_id
+
+// Guru sebagai wali kelas
+users.id < kelas.guru_id
+
+// Audit trail (pembuat/pengubah)
+users.id < prestasis.created_by
+users.id < prestasis.updated_by
+users.id < ijazahs.created_by
+users.id < ijazahs.updated_by
+users.id < rapors.created_by
+users.id < rapors.updated_by
+
+// Aktivitas
+users.id < log_aktivitas.user_id
+
+// Tahun Ajaran
+tahun_ajarans.id < kelas.tahun_ajaran_id
