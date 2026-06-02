@@ -22,6 +22,7 @@ class User extends Authenticatable
         'tanggal_lahir',
         'agama',
         'jenis_kelamin',
+        'kelas',
         'email',
         'password',
         'role',
