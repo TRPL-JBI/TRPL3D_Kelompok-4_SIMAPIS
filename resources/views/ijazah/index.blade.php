@@ -17,11 +17,7 @@
 .tb-rapor-left{display:flex;gap:10px;flex:1;min-width:250px;}
 .search-box{display:flex;flex:1;max-width:100%;background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
 .search-box input{flex:1;border:none;padding:10px 14px;outline:none;font-family:var(--font);font-size:13px;}
-.search-box button{background:#1D4ED8;color:var(--w);border:none;padding:0 14px;cursor:pointer;}
-.search-box button svg{width:18px;height:18px;}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font);text-decoration:none;cursor:pointer;border:none;}
-.btn-reset{background:#EA580C;color:var(--w);}
-.btn-add{background:#1D4ED8;color:var(--w);}
+
 .arsip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;}
 .arsip-card{background:var(--w);border-radius:12px;padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;}
 .arsip-card-top{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px dashed var(--bd);margin-bottom:16px;}
