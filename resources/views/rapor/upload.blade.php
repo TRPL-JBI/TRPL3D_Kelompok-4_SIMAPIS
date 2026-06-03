@@ -10,7 +10,6 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <style>
-.btn-back{background:transparent;color:var(--navy);border:1.5px solid var(--bd);padding:8px 16px;border-radius:10px;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
 .btn-primary{background:var(--navy);color:var(--w);}
 .btn-primary:hover{background:var(--navy2);}
 .btn-primary:disabled{opacity:.5;cursor:not-allowed;}
@@ -54,8 +53,7 @@
     <main class="pc">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
             <a href="{{ route('rapor.create') }}" class="btn-back">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                Kembali
+                < Kembali
             </a>
             <h1 class="pg-title" style="margin-bottom:0;">Upload Rapor</h1>
         </div>
@@ -128,6 +126,23 @@
         </div>
     </main>
 </div>
-
+<script>
+function previewFile(input,zoneId,nameId){
+    const zone=document.getElementById(zoneId);
+    const nameEl=document.getElementById(nameId);
+    if(input.files&&input.files[0]){
+        zone.classList.add('has-file');
+        nameEl.textContent=input.files[0].name+' ('+Math.round(input.files[0].size/1024)+'KB)';
+    }else{
+        zone.classList.remove('has-file');
+        nameEl.textContent='';
+    }
+}
+document.getElementById('uploadForm')?.addEventListener('submit',function(){
+    const btn=document.getElementById('btnUpload');
+    btn.disabled=true;
+    btn.innerHTML='Memproses OCR...';
+});
+</script>
 </body>
 </html>

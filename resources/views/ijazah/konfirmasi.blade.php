@@ -31,8 +31,6 @@
 .btn-primary:disabled{opacity:.5;cursor:not-allowed;}
 .btn-success{background:var(--green);color:var(--w);}
 .btn-success:hover{background:#059669;}
-.btn-back{background:transparent;color:var(--navy);border:1.5px solid var(--bd);padding:8px 16px;border-radius:10px;
-    font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
 
 .konfirmasi-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
 .preview-col{position:sticky;top:32px;display:flex;flex-direction:column;}
@@ -97,8 +95,7 @@
     <main class="pc">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
             <a href="{{ route('ijazah.index') }}" class="btn-back">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                Kembali
+                < Kembali
             </a>
             <h1 class="pg-title" style="margin-bottom:0;">Konfirmasi Data</h1>
         </div>
@@ -195,6 +192,14 @@
                     </button>
                 </div>
             </form>
+
+            <details style="margin-top:16px;background:#F9FAFB;border-radius:12px;padding:12px 16px;cursor:pointer;">
+                <summary style="font-size:11px;font-weight:600;color:var(--sub);display:flex;align-items:center;gap:6px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 21h7a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v11m0 5l4.879-4.879m0 0a3 3 0 104.243-4.242 3 3 0 00-4.243 4.242z"/></svg>
+                    Debug — Hasil Mentah OCR
+                </summary>
+                <pre style="margin:10px 0 0;padding:12px;background:#1F2937;color:#E5E7EB;border-radius:8px;font-size:11px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow-y:auto;">{{ $rawText ?? 'Tidak ada teks hasil scan.' }}</pre>
+            </details>
         </div>
     </div>
     </main>

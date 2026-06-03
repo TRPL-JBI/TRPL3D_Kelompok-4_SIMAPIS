@@ -14,24 +14,6 @@
 .tb-rapor-left{display:flex;gap:10px;flex:1;min-width:250px;}
 .search-box{display:flex;flex:1;max-width:100%;background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
 .search-box input{flex:1;border:none;padding:10px 14px;outline:none;font-family:var(--font);font-size:13px;}
-
-.arsip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;}
-.arsip-card{background:var(--w);border-radius:12px;padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;}
-.arsip-card-top{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px dashed var(--bd);margin-bottom:16px;}
-.arsip-card-num{background:#EEF2FF;color:var(--navy);font-size:14px;font-weight:700;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;flex-shrink:0;}
-.arsip-card-name{font-size:15px;font-weight:700;color:var(--navy);line-height:1.3;}
-.arsip-card-nisn{font-size:11.5px;color:var(--sub);margin-top:2px;}
-.arsip-card-body{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;margin-bottom:20px;}
-.arsip-card-body-item{display:flex;flex-direction:column;gap:4px;}
-.arsip-card-body-item span{font-size:10px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:0.5px;}
-.arsip-card-body-item strong{font-size:13px;font-weight:600;color:var(--navy);}
-.arsip-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;}
-.btn-baca{background:#0EA5E9;color:var(--w);justify-content:center;}
-.btn-update{background:#1D4ED8;color:var(--w);justify-content:center;}
-.empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;background:var(--w);border-radius:12px;color:var(--sub);}
-@media(max-width:900px){
-    .arsip-grid{grid-template-columns:1fr;}
-}
 </style>
 </head>
 <body>
@@ -84,24 +66,24 @@
             @endif
         </div>
 
-        <div class="arsip-grid">
+        <div class="card-grid">
             @forelse($prestasi as $item)
-            <div class="arsip-card">
-                <div class="arsip-card-top">
-                    <div class="arsip-card-num">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>
-                    <div>
-                        <div class="arsip-card-name">{{ $item->getNama() }}</div>
-                        <div class="arsip-card-nisn">NISN: {{ $item->getNisn() }}</div>
+            <div class="card card--arsip">
+                <div class="card-top">
+                    <div class="card-num">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>
+                    <div class="card-info">
+                        <div class="nm">{{ $item->getNama() }}</div>
+                        <div class="sub">NISN: {{ $item->getNisn() }}</div>
                     </div>
                 </div>
-                <div class="arsip-card-body">
-                    <div class="arsip-card-body-item" style="grid-column:1/-1;"><span>Prestasi</span><strong>{{ $item->nama_prestasi }}</strong></div>
-                    <div class="arsip-card-body-item"><span>Tingkat</span><strong>{{ $item->tingkat }}</strong></div>
-                    <div class="arsip-card-body-item"><span>Kategori</span><strong>{{ $item->kategori }}</strong></div>
-                    <div class="arsip-card-body-item"><span>Tgl. Diperoleh</span><strong>{{ \Carbon\Carbon::parse($item->tanggal_diperoleh)->format('d/m/Y') }}</strong></div>
-                    <div class="arsip-card-body-item"><span>Dibuat Oleh</span><strong>{{ $item->getCreatedBy() }}</strong></div>
+                <div class="card-arsip-body">
+                    <div class="card-arsip-item" style="grid-column:1/-1;"><span>Prestasi</span><strong>{{ $item->nama_prestasi }}</strong></div>
+                    <div class="card-arsip-item"><span>Tingkat</span><strong>{{ $item->tingkat }}</strong></div>
+                    <div class="card-arsip-item"><span>Kategori</span><strong>{{ $item->kategori }}</strong></div>
+                    <div class="card-arsip-item"><span>Tgl. Diperoleh</span><strong>{{ \Carbon\Carbon::parse($item->tanggal_diperoleh)->format('d/m/Y') }}</strong></div>
+                    <div class="card-arsip-item"><span>Dibuat Oleh</span><strong>{{ $item->getCreatedBy() }}</strong></div>
                 </div>
-                <div class="arsip-card-actions">
+                <div class="card-actions">
                     <a href="{{ route('prestasi.show', $item->id) }}" class="btn btn-baca">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.156 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.596 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/></svg>
                         Baca
@@ -115,7 +97,7 @@
                 </div>
             </div>
             @empty
-            <div class="empty-state">Belum ada data prestasi yang diarsipkan.</div>
+            <div class="card-empty">Belum ada data prestasi yang diarsipkan.</div>
             @endforelse
         </div>
 

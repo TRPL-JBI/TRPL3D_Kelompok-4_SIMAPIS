@@ -9,33 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <style>
-:root{
-    --navy:#080A3C; --navy2:#1a1d6e;
-    --sbg:#E8EAF6; --sw:200px;
-    --gold:#F5C518; --hbg-c:#FFCC3E;
-    --w:#fff; --pbg:#F0F2FA; --sub:#6B7280;
-    --green:#10B981; --red:#EF4444;
-    --font:'Poppins',sans-serif; --ease:.22s ease;
-    --r:16px; --sh:6px 6px 16px 0px rgba(3,0,71,.50);
-    --bd:#D5D8F0; --tb-c:#E1E5F4;
-}
-
-
-/* ── CUSTOM ── */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;
-    border-radius:10px;font-family:var(--font);font-size:13px;font-weight:600;
-    border:none;cursor:pointer;text-decoration:none;transition:all var(--ease);}
-.btn-primary{background:var(--navy);color:var(--w);}
-.btn-primary:hover{background:var(--navy2);}
-.btn-back{background:transparent;color:var(--navy);border:1.5px solid var(--bd);padding:8px 16px;border-radius:10px;
-    font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
-
 .search-box{display:flex;flex:1;max-width:100%;background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
 .search-box input{flex:1;border:none;padding:10px 14px;outline:none;font-family:var(--font);font-size:13px;}
-.search-box button{background:#1D4ED8;color:var(--w);border:none;padding:0 14px;cursor:pointer;display:flex;align-items:center;}
-.search-box button svg{width:18px;height:18px;}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font);text-decoration:none;cursor:pointer;border:none;}
-.btn-reset{background:#EA580C;color:var(--w);}
 .tb-cari{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;align-items:center;}
 
 .siswa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
@@ -74,8 +49,7 @@
     <main class="pc">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
             <a href="{{ route('ijazah.index') }}" class="btn-back">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                Kembali
+                < Kembali
             </a>
             <h1 class="pg-title" style="margin-bottom:0;">Pilih Siswa</h1>
         </div>

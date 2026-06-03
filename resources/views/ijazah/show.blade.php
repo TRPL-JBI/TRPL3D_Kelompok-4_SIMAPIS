@@ -31,8 +31,6 @@
 .btn-outline:hover{background:var(--sbg);}
 .btn-success{background:var(--green);color:var(--w);}
 .btn-success:hover{background:#059669;}
-.btn-back{background:transparent;color:var(--navy);border:1.5px solid var(--bd);padding:8px 16px;border-radius:10px;
-    font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
 
 .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
 .detail-card{background:var(--w);border-radius:var(--r);padding:24px;box-shadow:var(--sh);}
@@ -85,8 +83,7 @@
     <main class="pc">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
             <a href="{{ route('ijazah.index') }}" class="btn-back">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                Kembali
+                < Kembali
             </a>
             <h1 class="pg-title" style="margin-bottom:0;">Detail Ijazah</h1>
         </div>
