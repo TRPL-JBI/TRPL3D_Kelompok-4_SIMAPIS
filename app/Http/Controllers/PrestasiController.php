@@ -67,13 +67,13 @@ class PrestasiController extends Controller
 
         $this->validasiRequest($request);
 
+        // OCR via Tesseract — SEBELUM file dipindah
         $file = $request->file('file_prestasi');
-
-        $tempPath = $this->fileStorage->upload($file, 'temp');
-
         $filePath = $file->getRealPath();
         $rawText = $this->ocrService->scanDocument($filePath);
         $ocrData = $this->ocrService->extractDataPrestasi($rawText);
+
+        $tempPath = $this->fileStorage->upload($file, 'temp');
 
         $siswa = \App\Models\User::findOrFail($request->student_id);
 

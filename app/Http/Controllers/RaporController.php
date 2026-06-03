@@ -82,13 +82,14 @@ class RaporController extends Controller
 
         $this->validasiRequest($request);
 
-        $tempSatu = $this->fileStorage->upload($request->file('halaman_satu'), 'temp');
-        $tempDua = $this->fileStorage->upload($request->file('halaman_dua'), 'temp');
-        $tempTiga = $this->fileStorage->upload($request->file('halaman_tiga'), 'temp');
-
+        // OCR via Tesseract — SEBELUM file dipindah
         $filePath = $request->file('halaman_satu')->getRealPath();
         $rawText = $this->ocrService->scanDocument($filePath);
         $ocrData = $this->ocrService->extractDataRapor($rawText);
+
+        $tempSatu = $this->fileStorage->upload($request->file('halaman_satu'), 'temp');
+        $tempDua = $this->fileStorage->upload($request->file('halaman_dua'), 'temp');
+        $tempTiga = $this->fileStorage->upload($request->file('halaman_tiga'), 'temp');
 
         $siswa = \App\Models\User::findOrFail($request->student_id);
 

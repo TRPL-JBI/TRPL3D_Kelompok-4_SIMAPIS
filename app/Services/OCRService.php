@@ -70,11 +70,11 @@ class OCRService
             'tahun_lulus'   => 'Data tidak ditemukan',
         ];
 
-        if ($found = $this->parseRegex($text, '/(?:NIS|Nomor Induk Siswa)\s*:?\s*(\d{4,})/i')) {
+        if ($found = $this->parseRegex($text, '/(?:Nomor Induk Siswa)\s*:?\s*(\d{4,})/i')) {
             $data['nis'] = $found;
         }
 
-        if ($found = $this->parseRegex($text, '/(?:NPSN|Nomor Pokok Sekolah Nasional)\s*:?\s*(\d+)/i')) {
+        if ($found = $this->parseRegex($text, '/(?:Nomor Pokok Sekolah Nasional)\s*:?\s*(\d+)/i')) {
             $data['npsn'] = $found;
         }
 

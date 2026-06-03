@@ -104,16 +104,21 @@ class IjazahController extends Controller
     {
         $this->validasiRequest($request);
 
+        // OCR via Tesseract — SEBELUM file dipindah
         $fileDepan = $request->file('halaman_depan');
+        $tempPathDepan = $fileDepan->getRealPath();
+        $rawTextDepan = $this->ocrService->scanDocument($tempPathDepan);
 
-        // Simpan sementara file upload untuk diproses OCR
+        $fileBelakang = $request->file('halaman_belakang');
+        $tempPathBelakang = $fileBelakang->getRealPath();
+        $rawTextBelakang = $this->ocrService->scanDocument($tempPathBelakang);
+
+        $rawText = $rawTextDepan . "\n--- HALAMAN BELAKANG ---\n" . $rawTextBelakang;
+        $ocrData = $this->ocrService->extractDataIjazah($rawText);
+
+        // Simpan sementara file upload (setelah OCR)
         $tempDepan = $this->fileStorage->upload($fileDepan, 'temp');
         $tempBelakang = $this->fileStorage->upload($request->file('halaman_belakang'), 'temp');
-
-        // OCR via Tesseract
-        $tempPath = $fileDepan->getRealPath();
-        $rawText = $this->ocrService->scanDocument($tempPath);
-        $ocrData = $this->ocrService->extractDataIjazah($rawText);
 
         // Ambil data siswa dari student_id
         $siswa = \App\Models\User::findOrFail($request->student_id);
