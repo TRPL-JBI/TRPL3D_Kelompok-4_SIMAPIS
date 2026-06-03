@@ -1,7 +1,7 @@
 /* ── Sidebar ── */
 .sb{position:fixed;top:0;left:0;width:var(--sw);height:100vh;
     background:var(--sbg);display:flex;flex-direction:column;
-    z-index:200;transition:transform var(--ease);overflow-y:auto;border-right:1px solid var(--bd);}
+    z-index:200;transition:transform var(--ease);overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--bd);}
 
 /* Logo */
 .sb-logo{padding:18px 14px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);flex-shrink:0;}
@@ -10,7 +10,7 @@
 .sb-logo-txt small{display:block;font-size:9px;font-weight:500;color:var(--sub);}
 
 /* Navigation */
-.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;overflow-x:hidden;}
 .sb-nav form{margin:0;}
 
 /* Accordion group */

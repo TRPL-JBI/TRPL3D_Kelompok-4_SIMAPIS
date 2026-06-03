@@ -21,5 +21,6 @@ tr:hover td{background:#F8FAFC;}
 
 /* ── Responsive ── */
 @media(max-width:900px){
+    .card-table{overflow-x:auto;overflow-y:hidden;}
     th,td{padding:10px 12px;}
 }

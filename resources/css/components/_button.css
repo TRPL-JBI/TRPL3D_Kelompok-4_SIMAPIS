@@ -14,8 +14,8 @@
 
 /* ── Small action buttons ── */
 .btn-sm{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;border:none;cursor:pointer;font-family:var(--font);transition:all .2s;}
-.btn-wali{background:#E8EAF6;color:var(--navy);}
-.btn-wali:hover{background:#C7CAE6;}
+.btn-wali{background:#FEF3C7;color:#92400E;}
+.btn-wali:hover{background:#FDE68A;}
 .btn-edit{background:#E8EAF6;color:var(--navy);}
 .btn-edit:hover{background:#C7CAE6;}
 .btn-delete{background:#FEE2E2;color:var(--red);}
@@ -26,10 +26,16 @@
 .btn-submit:hover{opacity:.9;}
 .btn-cancel{background:var(--w);color:var(--sub);padding:10px 24px;border-radius:8px;border:1px solid var(--bd);cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;}
 .btn-cancel:hover{border-color:var(--navy);color:var(--navy);}
-.btn-back{background:var(--w);color:var(--sub);padding:10px 24px;border-radius:8px;border:1px solid var(--bd);cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;}
+.btn-back{background:var(--w);color:var(--sub);padding:8px 16px;border-radius:10px;border:1px solid var(--bd);cursor:pointer;font-family:var(--font);font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;}
 .btn-back:hover{border-color:var(--navy);color:var(--navy);}
 .btn-save{background:var(--navy);color:var(--w);padding:10px 24px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;transition:opacity .2s;}
 .btn-save:hover{opacity:.9;}
+
+/* ── Archive action buttons ── */
+.btn-baca{background:#0EA5E9;color:var(--w);justify-content:center;}
+.btn-baca:hover{opacity:.9;}
+.btn-update{background:#1D4ED8;color:var(--w);justify-content:center;}
+.btn-update:hover{opacity:.9;}
 
 /* ── Action bar ── */
 .action-bar{display:flex;gap:12px;margin-top:24px;justify-content:flex-end;}
