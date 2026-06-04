@@ -266,8 +266,13 @@ class RaporController extends Controller
         }
 
         $mime = mime_content_type($absolutePath);
+        $filename = $rapor->getNama() . '_rapor.' . pathinfo($rapor->file_path, PATHINFO_EXTENSION);
 
-        return response()->file($absolutePath, ['Content-Type' => $mime]);
+        return response()->file($absolutePath, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function destroy($id)

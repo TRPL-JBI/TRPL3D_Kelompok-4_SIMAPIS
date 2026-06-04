@@ -457,10 +457,14 @@ class IjazahController extends Controller
                 ->header('Content-Type', 'text/html');
         }
 
-        // Deteksi MIME asli agar file gambar (JPEG) tetap tampil walau ekstensi .pdf
         $mime = mime_content_type($absolutePath);
+        $filename = $ijazah->getNama() . '_ijazah.' . pathinfo($ijazah->file_path, PATHINFO_EXTENSION);
 
-        return response()->file($absolutePath, ['Content-Type' => $mime]);
+        return response()->file($absolutePath, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /**
