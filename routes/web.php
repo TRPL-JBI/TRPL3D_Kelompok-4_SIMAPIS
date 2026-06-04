@@ -134,6 +134,10 @@ Route::middleware('auth')->group(function () {
 
     // ── TEMP FILE — pratinjau gambar sementara saat konfirmasi ──
     Route::get('/temp/{filename}', function ($filename) {
+        $filename = basename($filename);
+        if (!preg_match('/^[a-zA-Z0-9_.\-]+$/', $filename)) {
+            abort(404);
+        }
         $path = \Illuminate\Support\Facades\Storage::disk('local')->path('temp/' . $filename);
         if (!file_exists($path)) {
             abort(404);
