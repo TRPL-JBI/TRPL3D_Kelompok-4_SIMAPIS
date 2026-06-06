@@ -94,12 +94,15 @@ Route::middleware('auth')->group(function () {
     })->middleware('role:kepala sekolah')->name('kepsek.dashboard');
 
     // ── PROFILE ────────────────────────────────────────────
-    Route::get('/profil',    [ProfileController::class, 'show'])->name('profil');
-    Route::patch('/profil',    [ProfileController::class, 'update'])->name('profil.update');
+    Route::get('/profil',       [ProfileController::class, 'show'])->name('profil');
+    Route::patch('/profil',     [ProfileController::class, 'update'])->name('profil.update');
 
-    // Route::get('/profile',    [ProfileController::class, 'edit'])->name('profile.edit');
-    // Route::patch('/profile',  [ProfileController::class, 'update'])->name('profile.update');
-    // Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile',      [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile',    [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile',   [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // ── PASSWORD (dipindah dari auth.php yang tidak diload) ─
+    Route::put('/password', [\App\Http\Controllers\Auth\PasswordController::class, 'update'])->name('password.update');
 
     // ── KELOLA AKUN (admin only) ───────────────────────────
     Route::middleware('role:admin')->group(function () {
