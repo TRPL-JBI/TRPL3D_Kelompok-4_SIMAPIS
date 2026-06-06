@@ -19,8 +19,12 @@ class FileStorage
     public function validateFile(UploadedFile $file): bool
     {
         $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+        $allowedMimes = ['application/pdf', 'image/jpeg', 'image/png'];
         $extension = strtolower($file->getClientOriginalExtension());
-        return in_array($extension, $allowedExtensions) && $file->getSize() <= 2048 * 1024;
+        $mime = strtolower($file->getMimeType());
+        return in_array($extension, $allowedExtensions)
+            && in_array($mime, $allowedMimes)
+            && $file->getSize() <= 2048 * 1024;
     }
 
     public function replace(string $oldPath, UploadedFile $newFile, string $folder): string
