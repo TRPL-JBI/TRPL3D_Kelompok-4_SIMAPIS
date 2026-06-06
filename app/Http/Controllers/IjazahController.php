@@ -362,10 +362,12 @@ class IjazahController extends Controller
 
     private function generatePDFFromPath(string $pathDepan, string $pathBelakang): string
     {
-        $result = $this->buatPDFdariGambar(
-            Storage::disk('local')->path($pathDepan),
-            Storage::disk('local')->path($pathBelakang)
-        );
+        $pathDepan = $this->fileStorage->sanitizeTempPath($pathDepan);
+        $pathBelakang = $this->fileStorage->sanitizeTempPath($pathBelakang);
+        $fullDepan = $this->fileStorage->resolveSafeTempPath($pathDepan);
+        $fullBelakang = $this->fileStorage->resolveSafeTempPath($pathBelakang);
+
+        $result = $this->buatPDFdariGambar($fullDepan, $fullBelakang);
 
         $this->fileStorage->delete($pathDepan);
         $this->fileStorage->delete($pathBelakang);

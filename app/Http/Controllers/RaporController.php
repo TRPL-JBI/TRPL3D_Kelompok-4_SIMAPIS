@@ -311,11 +311,14 @@ class RaporController extends Controller
 
     private function generatePDFFromPath(string $path1, string $path2, string $path3): string
     {
-        $result = $this->buatPDFdariGambar([
-            Storage::disk('local')->path($path1),
-            Storage::disk('local')->path($path2),
-            Storage::disk('local')->path($path3),
-        ]);
+        $path1 = $this->fileStorage->sanitizeTempPath($path1);
+        $path2 = $this->fileStorage->sanitizeTempPath($path2);
+        $path3 = $this->fileStorage->sanitizeTempPath($path3);
+        $full1 = $this->fileStorage->resolveSafeTempPath($path1);
+        $full2 = $this->fileStorage->resolveSafeTempPath($path2);
+        $full3 = $this->fileStorage->resolveSafeTempPath($path3);
+
+        $result = $this->buatPDFdariGambar([$full1, $full2, $full3]);
 
         $this->fileStorage->delete($path1);
         $this->fileStorage->delete($path2);

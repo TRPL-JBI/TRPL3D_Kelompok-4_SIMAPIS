@@ -265,20 +265,17 @@ class PrestasiController extends Controller
 
     private function pindahkanFileTemp(string $tempPath): string
     {
+        $tempPath = $this->fileStorage->sanitizeTempPath($tempPath);
+        $fullTemp = $this->fileStorage->resolveSafeTempPath($tempPath);
+
         $ext = pathinfo($tempPath, PATHINFO_EXTENSION) ?: 'jpg';
         $filename = 'prestasi_' . time() . '_' . \Illuminate\Support\Str::random(8) . '.' . $ext;
         $finalPath = 'prestasi/' . $filename;
-
-        $fullTemp = Storage::disk('local')->path($tempPath);
         $fullDest = Storage::disk('local')->path($finalPath);
 
         $dir = dirname($fullDest);
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
-        }
-
-        if (!file_exists($fullTemp)) {
-            return $finalPath;
         }
 
         copy($fullTemp, $fullDest);
