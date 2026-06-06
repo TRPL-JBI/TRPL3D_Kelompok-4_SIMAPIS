@@ -18,6 +18,7 @@ class User extends Authenticatable
     protected $fillable = [
         'nomor_identitas', // NISN atau NIP
         'nama',
+        'name',
         'tempat_lahir',
         'tanggal_lahir',
         'agama',
@@ -71,7 +72,17 @@ class User extends Authenticatable
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    // Getter
+    // Getter / Setter — mapping name ↔ nama (Breeze compatibility)
+
+    public function getNameAttribute(): string
+    {
+        return $this->nama;
+    }
+
+    public function setNameAttribute(string $value): void
+    {
+        $this->attributes['nama'] = $value;
+    }
 
     public function getNisn(): string
     {
