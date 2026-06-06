@@ -22,12 +22,11 @@
             </button>
         </form>
     </nav>
-    <div class="sb-user">
+    <a href="{{ route('profile.edit') }}" class="sb-user">
         <div class="av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div>
         <div class="info">
             <div class="un">{{ Auth::user()->nama }}</div>
             <div class="ue">{{ Auth::user()->email }}</div>
         </div>
-        <button class="dt"><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
-    </div>
+    </a>
 </aside>
