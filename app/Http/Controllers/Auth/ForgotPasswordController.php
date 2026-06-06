@@ -41,7 +41,7 @@ class ForgotPasswordController extends Controller
         // 3. Jika email terdaftar dan token berhasil dikirim ke inbox
         if ($status === Password::RESET_LINK_SENT) {
             // Langsung alihkan user ke halaman verify-email sesuai alur tokomu
-            return redirect()->route('verification.notice')
+            return redirect()->route('password.verify_notice')
                 ->with('status', __($status));
         }
 
