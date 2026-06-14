@@ -30,6 +30,7 @@
 <div class="header"><a href="{{ route('users.index', ['role' => 'kepsek']) }}"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></a></div>
 <div class="card-form">
 <div class="form-title">Edit Data Kepala Sekolah</div>
+<div class="form-desc">Ubah data identitas kepala sekolah.</div>
 <form action="{{ route('users.update', $user->id) }}" method="POST">@csrf @method('PUT')<input type="hidden" name="role" value="{{ $user->role }}">
 <div class="form-grid">
 <div class="form-group"><label class="form-label">NIP</label><input type="text" name="nomor_identitas" class="form-input" value="{{ old('nomor_identitas', $user->nomor_identitas) }}" required>@error('nomor_identitas')<span class="form-error">{{ $message }}</span>@enderror</div>

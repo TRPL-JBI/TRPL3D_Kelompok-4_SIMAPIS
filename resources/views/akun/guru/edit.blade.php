@@ -40,6 +40,7 @@
         </div>
         <div class="card-form">
             <div class="form-title">Edit Data Guru</div>
+            <div class="form-desc">Ubah data identitas guru.</div>
             <form action="{{ route('users.update', $user->id) }}" method="POST">
                 @csrf @method('PUT')<input type="hidden" name="role" value="{{ $user->role }}">
                 <div class="form-grid">

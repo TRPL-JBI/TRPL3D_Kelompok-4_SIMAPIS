@@ -1,6 +1,8 @@
 /* ── Form group ── */
 .form-group{margin-bottom:20px;}
 .form-label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px;}
+.form-title{font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.form-desc{font-size:13px;color:var(--sub);margin-bottom:20px;}
 .form-input,.form-select{width:100%;padding:10px 14px;border:1px solid var(--bd);border-radius:8px;font-size:13px;color:var(--navy);outline:none;background:var(--w);font-family:var(--font);}
 .form-input:focus,.form-select:focus{border-color:var(--navy);}
 .form-error{display:block;font-size:11px;color:var(--red);margin-top:4px;}
