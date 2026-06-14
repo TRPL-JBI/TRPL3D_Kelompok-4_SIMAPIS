@@ -17,7 +17,6 @@
 .student-name{font-size:14px;font-weight:700;color:var(--navy);}
 .student-nisn{font-size:11px;color:var(--sub);}
 .edit-footer{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);}
-.edit-footer .btn{flex:1;justify-content:center;}
 .upload-optional{border:2px dashed var(--bd);border-radius:12px;padding:20px;text-align:center;cursor:pointer;
     transition:all var(--ease);position:relative;background:var(--pbg);margin-top:6px;}
 .upload-optional:hover{border-color:var(--navy);background:var(--sbg);}

@@ -9,10 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <style>
-.btn-primary{background:var(--navy);color:var(--w);}
-.btn-primary:hover{background:var(--navy2);}
-.btn-success{background:var(--green);color:var(--w);}
-.btn-success:hover{background:#059669;}
 .cetak-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
 .cetak-card{background:var(--w);border-radius:var(--r);padding:24px;box-shadow:var(--sh);}
 .cetak-card-full{grid-column:1/-1;}
@@ -32,7 +28,6 @@
 .toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--w);transition:transform var(--ease);}
 .toggle.on::after{transform:translateX(18px);}
 .action-print{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
-.action-print .btn{flex:1;justify-content:center;}
 @media(max-width:900px){
     .cetak-grid{grid-template-columns:1fr;}
     .action-print{flex-direction:column;}

@@ -10,9 +10,6 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <style>
-.btn-primary{background:var(--navy);color:var(--w);}
-.btn-primary:hover{background:var(--navy2);}
-.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
 .upload-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);max-width:600px;margin:0 auto;}
 .upload-head{display:flex;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid var(--tb-c);margin-bottom:24px;}
 .upload-av{width:48px;height:48px;border-radius:12px;background:var(--sbg);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--navy);flex-shrink:0;}
@@ -29,7 +26,6 @@
 .file-zone.has-file .file-name{display:block;}
 .file-zone.has-file .file-zone-text{display:none;}
 .upload-footer{margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);display:flex;gap:12px;justify-content:flex-end;}
-.upload-footer .btn{flex:1;justify-content:center;}
 .alert{background:#FEF9C3;border-radius:12px;padding:14px 18px;font-size:12px;font-weight:500;color:var(--navy);margin-bottom:20px;display:flex;align-items:flex-start;gap:10px;}
 .alert svg{width:18px;height:18px;flex-shrink:0;margin-top:1px;}
 @media(max-width:900px){

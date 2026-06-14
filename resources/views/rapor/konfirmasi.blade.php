@@ -10,11 +10,6 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <style>
-.btn-primary{background:var(--navy);color:var(--w);}
-.btn-primary:hover{background:var(--navy2);}
-.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
-.btn-success{background:var(--green);color:var(--w);}
-.btn-success:hover{background:#059669;}
 .preview-col{position:sticky;top:32px;display:flex;flex-direction:column;}
 .confirm-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);}
 .steps{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:28px;}
@@ -33,7 +28,6 @@
 .form-input.ocr:focus{border-color:#f59e0b;}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 .confirm-footer{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);}
-.confirm-footer .btn{flex:1;justify-content:center;}
 @media(max-width:900px){
     .preview-col{position:static;}
     .confirm-card{padding:20px;}

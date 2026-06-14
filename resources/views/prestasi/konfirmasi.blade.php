@@ -31,7 +31,6 @@
 .form-input.ocr{background:#fffbeb;border-color:#fcd34d;}
 .form-input.ocr:focus{border-color:#f59e0b;}
 .confirm-footer{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);}
-.confirm-footer .btn{flex:1;justify-content:center;}
 @media(max-width:900px){
     .konfirmasi-grid{grid-template-columns:1fr;}
     .preview-col{position:static;}
