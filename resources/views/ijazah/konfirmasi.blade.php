@@ -22,16 +22,6 @@
 }
 
 
-/* ── CUSTOM ── */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;
-    border-radius:10px;font-family:var(--font);font-size:13px;font-weight:600;
-    border:none;cursor:pointer;text-decoration:none;transition:all var(--ease);}
-.btn-primary{background:var(--navy);color:var(--w);}
-.btn-primary:hover{background:var(--navy2);}
-.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
-.btn-success{background:var(--green);color:var(--w);}
-.btn-success:hover{background:#059669;}
-
 .konfirmasi-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
 .preview-col{position:sticky;top:32px;display:flex;flex-direction:column;}
 .preview-card,.confirm-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);}
@@ -67,7 +57,6 @@
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 
 .confirm-footer{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);}
-.confirm-footer .btn{flex:1;justify-content:center;}
 
 @media(max-width:900px){
     .konfirmasi-grid{grid-template-columns:1fr;}

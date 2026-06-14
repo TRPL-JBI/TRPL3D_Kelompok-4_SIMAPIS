@@ -3,7 +3,7 @@
 .search-box button svg{width:18px;height:18px;}
 
 /* ── Generic button base ── */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font);text-decoration:none;cursor:pointer;border:none;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font);text-decoration:none;cursor:pointer;border:none;transition:all .2s;}
 .btn-reset{background:#F59E0B;color:var(--w);}
 .btn-reset:hover{opacity:.9;}
 
@@ -20,6 +20,17 @@
 .btn-edit:hover{background:#C7CAE6;}
 .btn-delete{background:#FEE2E2;color:var(--red);}
 .btn-delete:hover{background:#FECACA;}
+
+/* ── Button variants (shared across archive features) ── */
+.btn-primary{background:var(--navy);color:var(--w);}
+.btn-primary:hover{background:var(--navy2);}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+.btn-outline{background:transparent;border:1.5px solid var(--bd);color:var(--navy);}
+.btn-outline:hover{background:var(--sbg);}
+.btn-success{background:var(--green);color:var(--w);}
+.btn-success:hover{background:#059669;}
+.btn-danger{background:var(--red);color:var(--w);}
+.btn-danger:hover{background:#dc2626;}
 
 /* ── Form buttons ── */
 .btn-submit{background:var(--navy);color:var(--w);padding:10px 24px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;transition:opacity .2s;}
@@ -39,4 +50,9 @@
 
 /* ── Action bar ── */
 .action-bar{display:flex;gap:12px;margin-top:24px;justify-content:flex-end;}
+.action-bar .btn,
+.action-print .btn,
+.upload-footer .btn,
+.confirm-footer .btn,
+.edit-footer .btn{flex:1;justify-content:center;}
 .form-actions{display:flex;gap:12px;margin-top:24px;}

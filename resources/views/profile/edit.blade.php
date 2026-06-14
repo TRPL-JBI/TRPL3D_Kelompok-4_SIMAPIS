@@ -100,6 +100,16 @@
                             <span class="info-sep">:</span>
                             <span class="info-val" style="color:var(--green);font-weight:700;">Aktif</span>
                         </div>
+                        <div class="info-row">
+                            <span class="info-key">No. Telepon</span>
+                            <span class="info-sep">:</span>
+                            <span class="info-val">{{ $user->no_telepon ?? '-' }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-key">Alamat</span>
+                            <span class="info-sep">:</span>
+                            <span class="info-val">{{ $user->alamat ?? '-' }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -107,24 +117,40 @@
             {{-- ── FORM: UPDATE INFORMASI PROFIL ── --}}
             <div class="form-card">
                 <div class="form-card-title">Informasi Profil</div>
-                <div class="form-card-desc">Perbarui nama dan email akun Anda.</div>
+                <div class="form-card-desc">Perbarui data diri akun Anda (agama, no. telepon, alamat).</div>
 
                 <form method="post" action="{{ route('profile.update') }}">
                     @csrf
                     @method('patch')
 
                     <div class="form-group">
-                        <label class="form-label" for="name">Nama</label>
-                        <input type="text" class="form-input" id="name" name="name" value="{{ old('name', $user->name) }}" required autofocus>
-                        @error('name')
+                        <label class="form-label" for="agama">Agama</label>
+                        <select class="form-select" id="agama" name="agama">
+                            <option value="">— Pilih —</option>
+                            <option value="Islam" @if(old('agama', $user->agama) === 'Islam') selected @endif>Islam</option>
+                            <option value="Kristen" @if(old('agama', $user->agama) === 'Kristen') selected @endif>Kristen</option>
+                            <option value="Katolik" @if(old('agama', $user->agama) === 'Katolik') selected @endif>Katolik</option>
+                            <option value="Hindu" @if(old('agama', $user->agama) === 'Hindu') selected @endif>Hindu</option>
+                            <option value="Buddha" @if(old('agama', $user->agama) === 'Buddha') selected @endif>Buddha</option>
+                            <option value="Konghucu" @if(old('agama', $user->agama) === 'Konghucu') selected @endif>Konghucu</option>
+                        </select>
+                        @error('agama')
                             <span class="form-error">{{ $message }}</span>
                         @enderror
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" for="email">Email</label>
-                        <input type="email" class="form-input" id="email" name="email" value="{{ old('email', $user->email) }}" required>
-                        @error('email')
+                        <label class="form-label" for="no_telepon">No. Telepon/HP</label>
+                        <input type="text" class="form-input" id="no_telepon" name="no_telepon" value="{{ old('no_telepon', $user->no_telepon) }}" placeholder="08xxxxxxxxxx">
+                        @error('no_telepon')
+                            <span class="form-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="alamat">Alamat</label>
+                        <textarea class="form-input" id="alamat" name="alamat" rows="3" placeholder="Jl. ...">{{ old('alamat', $user->alamat) }}</textarea>
+                        @error('alamat')
                             <span class="form-error">{{ $message }}</span>
                         @enderror
                     </div>
@@ -174,28 +200,7 @@
                 </form>
             </div>
 
-            {{-- ── FORM: HAPUS AKUN ── --}}
-            <div class="form-card form-card--danger">
-                <div class="form-card-title">Hapus Akun</div>
-                <div class="form-card-desc">Setelah akun dihapus, semua data akan terhapus permanen.</div>
 
-                <form method="post" action="{{ route('profile.destroy') }}">
-                    @csrf
-                    @method('delete')
-
-                    <div class="form-group">
-                        <label class="form-label" for="delete_password">Masukkan password untuk konfirmasi</label>
-                        <input type="password" class="form-input" id="delete_password" name="password" placeholder="Password" required>
-                        @error('password', 'userDeletion')
-                            <span class="form-error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-delete" style="padding:10px 24px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;">Hapus Akun</button>
-                    </div>
-                </form>
-            </div>
         </div>
     </main>
 </div>

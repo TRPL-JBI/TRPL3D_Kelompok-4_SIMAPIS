@@ -21,15 +21,6 @@
 }
 
 
-/* ── CUSTOM ── */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;
-    border-radius:10px;font-family:var(--font);font-size:13px;font-weight:600;
-    border:none;cursor:pointer;text-decoration:none;transition:all var(--ease);}
-.btn-primary{background:var(--navy);color:var(--w);}
-.btn-primary:hover{background:var(--navy2);}
-.btn-success{background:var(--green);color:var(--w);}
-.btn-success:hover{background:#059669;}
-
 .cetak-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
 .cetak-card{background:var(--w);border-radius:var(--r);padding:24px;box-shadow:var(--sh);}
 .cetak-card-full{grid-column:1/-1;}
@@ -64,7 +55,6 @@
 .toggle.on::after{transform:translateX(18px);}
 
 .action-print{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
-.action-print .btn{flex:1;justify-content:center;}
 
 @media(max-width:900px){
     .cetak-grid{grid-template-columns:1fr;}

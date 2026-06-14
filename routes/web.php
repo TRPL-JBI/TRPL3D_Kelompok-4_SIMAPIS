@@ -113,6 +113,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/tahun-ajaran/{id}/edit', [TahunAjaranController::class, 'edit'])->name('tahun-ajaran.edit');
         Route::put('/tahun-ajaran/{id}', [TahunAjaranController::class, 'update'])->name('tahun-ajaran.update');
         Route::delete('/tahun-ajaran/{id}', [TahunAjaranController::class, 'destroy'])->name('tahun-ajaran.destroy');
+
+        // ── WAF MONITORING ─────────────────────────────────
+        Route::get('/waf',        [\App\Http\Controllers\Admin\WafController::class, 'index'])->name('waf.index');
+        Route::get('/waf/{id}',   [\App\Http\Controllers\Admin\WafController::class, 'show'])->name('waf.show');
+        Route::delete('/waf/{id}',[\App\Http\Controllers\Admin\WafController::class, 'destroy'])->name('waf.destroy');
+        Route::delete('/waf-clear',[\App\Http\Controllers\Admin\WafController::class, 'clear'])->name('waf.clear');
         // Redirect old /tahun-ajaran/wali-kelas (no ID) to index (before {id} routes)
         Route::get('/tahun-ajaran/wali-kelas', fn() => redirect()->route('tahun-ajaran.index'));
         Route::get('/tahun-ajaran/{id}/wali-kelas', [TahunAjaranController::class, 'waliKelas'])->name('tahun-ajaran.wali-kelas');

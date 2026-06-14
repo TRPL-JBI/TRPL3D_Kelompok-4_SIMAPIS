@@ -30,7 +30,6 @@
 .file-zone.has-file .file-name{display:block;}
 .file-zone.has-file .file-zone-text{display:none;}
 .upload-footer{margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);display:flex;gap:12px;justify-content:flex-end;}
-.upload-footer .btn{flex:1;justify-content:center;}
 .alert{background:#FEF9C3;border-radius:12px;padding:14px 18px;font-size:12px;font-weight:500;color:var(--navy);margin-bottom:20px;display:flex;align-items:flex-start;gap:10px;}
 .alert svg{width:18px;height:18px;flex-shrink:0;margin-top:1px;}
 @media(max-width:900px){

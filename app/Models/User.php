@@ -24,6 +24,8 @@ class User extends Authenticatable
         'agama',
         'jenis_kelamin',
         'kelas',
+        'no_telepon',
+        'alamat',
         'email',
         'password',
         'role',

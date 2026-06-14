@@ -26,7 +26,6 @@
     border-radius:50%;background:var(--w);transition:transform var(--ease);}
 .toggle.on::after{transform:translateX(18px);}
 .action-print{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
-.action-print .btn{flex:1;justify-content:center;}
 @media(max-width:900px){
     .cetak-grid{grid-template-columns:1fr;}
     .form-row{grid-template-columns:1fr;}

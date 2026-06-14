@@ -13,7 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'waf'  => \App\Http\Middleware\WafMiddleware::class,
         ]);
+
+        // WAF aktif di semua request web (kecuali path yang di-exclude oleh middleware itu sendiri)
+        $middleware->append(\App\Http\Middleware\WafMiddleware::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

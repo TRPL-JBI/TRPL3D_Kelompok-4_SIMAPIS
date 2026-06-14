@@ -131,8 +131,8 @@
 
             <form method="POST" action="{{ route('password.reset.update') }}">
                 @csrf
-                <input type="hidden" name="token" value="{{ $request->route('token') }}">
-                <input type="hidden" name="email" value="{{ $request->email }}">
+                <input type="hidden" name="token" value="{{ $token }}">
+                <input type="hidden" name="email" value="{{ $email }}">
 
                 <div class="field">
                     <label for="password">Masukkan password baru<span class="req">*</span></label>

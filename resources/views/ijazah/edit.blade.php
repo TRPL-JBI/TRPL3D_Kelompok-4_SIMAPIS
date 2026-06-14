@@ -22,14 +22,6 @@
 }
 
 
-/* ── CUSTOM ── */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;
-    border-radius:10px;font-family:var(--font);font-size:13px;font-weight:600;
-    border:none;cursor:pointer;text-decoration:none;transition:all var(--ease);}
-.btn-primary{background:var(--navy);color:var(--w);}
-.btn-primary:hover{background:var(--navy2);}
-.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
-
 .edit-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);max-width:600px;margin:0 auto;}
 .student-info{display:flex;align-items:center;gap:14px;padding:16px;background:var(--sbg);border-radius:12px;margin-bottom:24px;}
 .student-av{width:44px;height:44px;border-radius:12px;background:var(--w);
@@ -46,7 +38,6 @@
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 
 .edit-footer{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);}
-.edit-footer .btn{flex:1;justify-content:center;}
 
 .upload-optional{border:2px dashed var(--bd);border-radius:12px;padding:20px;text-align:center;cursor:pointer;
     transition:all var(--ease);position:relative;background:var(--pbg);margin-top:6px;}
