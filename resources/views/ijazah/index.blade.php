@@ -58,6 +58,7 @@
 
         <h1 class="pg-title">Arsip Ijazah</h1>
 
+        @if(!Auth::user()->hasRole('siswa'))
         <div class="tb-rapor">
             <div class="tb-rapor-left">
                 <form action="{{ route('ijazah.index') }}" method="GET" class="search-box">
@@ -73,6 +74,7 @@
             </a>
             @endif
         </div>
+        @endif
 
         <div class="card-grid">
             @forelse($ijazah as $item)
