@@ -33,16 +33,24 @@ class RaporController extends Controller
 
         if ($user->hasRole('siswa')) {
             $query->where('user_id', $user->id);
-        }
 
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('tahun_ajaran', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($uq) use ($search) {
-                      $uq->where('nama', 'like', "%{$search}%")
-                         ->orWhere('nomor_identitas', 'like', "%{$search}%");
-                  });
-            });
+            if ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('semester', 'like', "%{$search}%")
+                      ->orWhere('tahun_ajaran', 'like', "%{$search}%");
+                });
+            }
+        } else {
+            if ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('tahun_ajaran', 'like', "%{$search}%")
+                      ->orWhere('semester', 'like', "%{$search}%")
+                      ->orWhereHas('user', function ($uq) use ($search) {
+                          $uq->where('nama', 'like', "%{$search}%")
+                             ->orWhere('nomor_identitas', 'like', "%{$search}%");
+                      });
+                });
+            }
         }
 
         $rapor = $query->latest()->get();

@@ -25,14 +25,40 @@ class PrestasiController extends Controller
     public function index()
     {
         $user = auth()->user();
+        $search = request('search');
+        $kategori = request('kategori');
+        $tahun = request('tahun');
+
+        $query = Prestasi::with('user');
 
         if ($user->hasRole('siswa')) {
-            $prestasi = Prestasi::where('user_id', $user->id)->get();
-        } else {
-            $prestasi = Prestasi::all();
+            $query->where('user_id', $user->id);
         }
 
-        return view('prestasi.index', compact('prestasi'));
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_prestasi', 'like', "%{$search}%")
+                  ->orWhere('tahun_ajaran', 'like', "%{$search}%")
+                  ->orWhere('tingkat', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('nama', 'like', "%{$search}%")
+                         ->orWhere('nomor_identitas', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($kategori) {
+            $query->where('kategori', $kategori);
+        }
+
+        if ($tahun) {
+            $query->where('tahun_ajaran', 'like', "%{$tahun}%");
+        }
+
+        $prestasi = $query->latest()->get();
+        $tahunList = Prestasi::select('tahun_ajaran')->distinct()->orderBy('tahun_ajaran', 'desc')->pluck('tahun_ajaran');
+
+        return view('prestasi.index', compact('prestasi', 'tahunList'));
     }
 
     public function create()
