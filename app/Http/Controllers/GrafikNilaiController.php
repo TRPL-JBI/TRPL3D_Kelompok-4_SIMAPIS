@@ -20,21 +20,15 @@ class GrafikNilaiController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk melihat halaman monitoring nilai.');
         }
 
-        /**
-         * Mengambil data rata-rata nilai UTS dan UAS per tahun ajaran.
-         * Catatan: Query disesuaikan dengan asumsi field nilai_uts dan nilai_uas ada di dalam database Anda.
-         */
         $rawNilai = Rapor::select(
             'tahun_ajaran',
-            DB::raw('AVG(nilai_uts) as rata_uts'),
-            DB::raw('AVG(nilai_uas) as rata_uas'),
+            DB::raw('AVG(rata_rata_nilai) as rata_nilai'),
             DB::raw('COUNT(*) as total_data')
         )
         ->groupBy('tahun_ajaran')
         ->orderBy('tahun_ajaran', 'asc')
         ->get();
 
-        // Mengonversi data collection menggunakan method private formatToLineChart()
         $chartData = $this->formatToLineChart($rawNilai);
 
         return view('monitoring.nilai', compact('chartData'));
@@ -48,30 +42,20 @@ class GrafikNilaiController extends Controller
      */
     private function formatToLineChart($collection): array
     {
-        $labels = $collection->pluck('tahun_ajaran')->toArray(); // Sumbu X (Tahun Pelajaran, misal: 2024/2025)
-        
-        // Membulatkan nilai rata-rata menjadi 2 digit di belakang koma untuk akurasi grafik
-        $utsData = $collection->map(function($item) {
-            return round($item->rata_uts, 2);
+        $labels = $collection->pluck('tahun_ajaran')->toArray();
+
+        $nilaiData = $collection->map(function($item) {
+            return round($item->rata_nilai, 2);
         })->toArray();
 
-        $uasData = $collection->map(function($item) {
-            return round($item->rata_uas, 2);
-        })->toArray();
-
-        // Menghitung jumlah keseluruhan data lembar rapor yang terkumpul
         $jumlahKeseluruhan = $collection->sum('total_data');
 
         return [
             'labels' => $labels,
             'datasets' => [
                 [
-                    'label' => 'Rata-rata UTS',
-                    'data'  => $utsData
-                ],
-                [
-                    'label' => 'Rata-rata UAS',
-                    'data'  => $uasData
+                    'label' => 'Rata-rata Nilai',
+                    'data'  => $nilaiData
                 ]
             ],
             'jumlah_keseluruhan' => $jumlahKeseluruhan

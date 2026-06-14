@@ -24,7 +24,7 @@ class GrafikPrestasiController extends Controller
         // Mengambil data mentah prestasi (kategori dan tahun dari tanggal diperoleh)
         $rawPrestasi = Prestasi::select(
             'kategori',
-            DB::raw('YEAR(tanggal_diperoleh) as tahun'),
+            DB::raw("strftime('%Y', tanggal_diperoleh) as tahun"),
             DB::raw('COUNT(*) as total')
         )
         ->groupBy('kategori', 'tahun')
