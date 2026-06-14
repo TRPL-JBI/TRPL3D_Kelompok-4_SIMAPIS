@@ -47,6 +47,8 @@
 .btn-baca:hover{opacity:.9;}
 .btn-update{background:#1D4ED8;color:var(--w);justify-content:center;}
 .btn-update:hover{opacity:.9;}
+.btn-cetak{background:var(--green);color:var(--w);}
+.btn-cetak:hover{background:#059669;}
 
 /* ── Action bar ── */
 .action-bar{display:flex;gap:12px;margin-top:24px;justify-content:flex-end;}
