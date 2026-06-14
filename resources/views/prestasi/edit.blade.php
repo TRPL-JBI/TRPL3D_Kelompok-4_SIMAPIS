@@ -114,7 +114,7 @@
 
                 <div class="edit-footer">
                     <a href="{{ route('prestasi.index') }}" class="btn btn-back" style="text-decoration:none;">Batal</a>
-                    <button type="submit" class="btn btn-primary" id="btnEdit">
+                    <button type="submit" class="btn btn-submit" id="btnEdit">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         Simpan Perubahan
                     </button>

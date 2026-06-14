@@ -20,8 +20,6 @@
 .form-input:focus,.form-select:focus{border-color:var(--navy);}
 .form-select{appearance:none;background:#F8FAFC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23080A3C'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") no-repeat right 14px center;background-size:16px;cursor:pointer;}
 .form-actions{display:flex;gap:12px;margin-top:28px;justify-content:flex-end;}
-.btn-submit{background:#1D4ED8;color:var(--w);border:none;padding:12px 28px;border-radius:8px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;}
-.btn-submit:hover{opacity:.9;}
 </style>
 </head>
 <body>
@@ -29,10 +27,9 @@
 @include('partials.sidebar-dispatcher')
 <div class="main"><header class="tb"><div class="tb-L"><button class="hbg" id="hbg"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="{{ asset('images/logo-sd.png') }}" alt=""><span class="tb-sem">Edit Siswa</span></div><div class="tb-av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div></header>
 <main class="pc">
-<div class="header"><a href="{{ route('users.index', ['role' => 'siswa']) }}"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></a><h1>Edit Siswa</h1></div>
+<div class="header"><a href="{{ route('users.index', ['role' => 'siswa']) }}"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></a></div>
 <div class="card-form">
 <div class="form-title">Edit Data Siswa</div>
-<div class="form-desc">Ubah data identitas atau kelas siswa.</div>
 <form action="{{ route('users.update', $user->id) }}" method="POST">@csrf @method('PUT')<input type="hidden" name="role" value="{{ $user->role }}">
 <div class="form-grid">
 <div class="form-group"><label class="form-label">NISN</label><input type="text" name="nomor_identitas" class="form-input" value="{{ old('nomor_identitas', $user->nomor_identitas) }}" required>@error('nomor_identitas')<span class="form-error">{{ $message }}</span>@enderror</div>
