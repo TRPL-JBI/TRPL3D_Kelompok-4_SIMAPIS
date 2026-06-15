@@ -98,16 +98,25 @@ class OCRService
             'rata_rata_nilai' => '',
         ];
 
-        if ($found = $this->parseRegex($text, '/(?:Semester)\s*:?\s*(Ganjil|Genap|I|II|1|2)/i')) {
+        if ($found = $this->parseRegex($text, '/(?:Semester)\s*:?\s*(I|II|1|2)/i')) {
             $map = ['I'=>'Ganjil', 'II'=>'Genap', '1'=>'Ganjil', '2'=>'Genap'];
             $data['semester'] = $map[strtoupper($found)] ?? $found;
         }
 
-        if ($found = $this->parseRegex($text, '/(?:Kelas|KELAS)\s*:?\s*([\w\d\s]+?)(?:\s+\d{4}|$)/i')) {
-            $data['kelas'] = trim($found);
+        if ($found = $this->parseRegex($text, '/(?:Kelas)\s*:?\s*([\w\d\s]+?)(?:\s+\d{4}|$)/i')) {
+            $kelasMap = [
+                'I'   => 'I (Satu)',
+                'II'  => 'II (Dua)',
+                'III' => 'III (Tiga)',
+                'IV'  => 'IV (Empat)',
+                'V'   => 'V (Lima)',
+                'VI'  => 'VI (Enam)',
+            ];
+            preg_match('/[IVX]+/i', $found, $romawi);
+            $data['kelas'] = $kelasMap[strtoupper($romawi[0] ?? '')] ?? trim($found);
         }
 
-        if ($found = $this->parseRegex($text, '/(?:TAHUN PELAJARAN|Tahun Ajaran|Tahun Pelajaran)\s+(\d{4}\/\d{4})/i')) {
+        if ($found = $this->parseRegex($text, '/(?:Tahun Pelajaran)\s*:?\s*(\d{4}\/\d{4})/i')) {
             $data['tahun_ajaran'] = $found;
         }
 
