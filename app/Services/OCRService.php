@@ -78,11 +78,11 @@ class OCRService
             $data['npsn'] = $found;
         }
 
-        if ($found = $this->parseRegex($text, '/No\.?\s*Ijazah\s*:?\s*([\w\d\/\-\.]+)/i')) {
+        if ($found = $this->parseRegex($text, '/(DN[\-\d]+\/[A-Z\-]+\/\w+\/\d+)/i')) {
             $data['nomor_ijazah'] = $found;
         }
 
-        if ($found = $this->parseRegex($text, '/(?:TAHUN PELAJARAN|Tahun Ajaran|Tahun Lulus)\s+(\d{4})\/?(\d{4})?/i')) {
+        if ($found = $this->parseRegex($text, '/(?:TAHUN PELAJARAN)\s+(\d{4}\/\d{4})/i')) {
             $data['tahun_lulus'] = $found;
         }
 
