@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'tesseract' => [
+        // Biarkan kosong agar path dideteksi otomatis sesuai OS,
+        // atau isi eksplisit (misal TESSERACT_PATH=/opt/homebrew/bin/tesseract di macOS).
+        'path' => env('TESSERACT_PATH'),
+    ],
+
 ];

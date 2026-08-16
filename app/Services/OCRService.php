@@ -11,7 +11,22 @@ class OCRService
 
     public function __construct()
     {
-        $this->executableTesseractPath = 'C:\Program Files\Tesseract-OCR\tesseract.exe';
+        $this->executableTesseractPath = config('services.tesseract.path') ?? $this->defaultExecutablePath();
+    }
+
+    private function defaultExecutablePath(): string
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            return 'C:\Program Files\Tesseract-OCR\tesseract.exe';
+        }
+
+        foreach (['/opt/homebrew/bin/tesseract', '/usr/local/bin/tesseract', '/usr/bin/tesseract'] as $candidate) {
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return 'tesseract';
     }
 
     public function scanDocument(string $filePath): string
