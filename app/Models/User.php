@@ -3,17 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use InvalidArgumentException;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
         'nomor_identitas', // NISN atau NIP
@@ -157,8 +158,8 @@ class User extends Authenticatable
     public function setEmail(string $email): void
     {
         // Validasi format email
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException("Format email tidak valid.");
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Format email tidak valid.');
         }
         $this->attributes['email'] = $email;
         $this->save();
@@ -189,6 +190,7 @@ class User extends Authenticatable
         if (is_array($roles)) {
             return in_array($this->role, $roles);
         }
+
         // Jika yang dimasukkan berupa string tunggal (misal: 'siswa')
         return $this->role === $roles;
     }
