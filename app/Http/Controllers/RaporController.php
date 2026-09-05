@@ -189,7 +189,7 @@ class RaporController extends Controller
             'rata_rata_nilai' => 'nullable|numeric|min:0|max:100',
         ]);
 
-        if ($request->hasFile('halaman_satu') && $request->hasFile('halaman_dua') && $request->hasFile('halaman_tiga')) {
+        if ($request->hasFile('halaman_satu') || $request->hasFile('halaman_dua') || $request->hasFile('halaman_tiga')) {
             $this->validasiRequest($request);
 
             $newPdfPath = $this->generatePDF(
@@ -273,12 +273,15 @@ class RaporController extends Controller
                 ->header('Content-Type', 'text/html');
         }
 
-        $mime = mime_content_type($absolutePath);
-        $filename = $rapor->getNama() . '_rapor.' . pathinfo($rapor->file_path, PATHINFO_EXTENSION);
-
-        return response()->file($absolutePath, [
-            'Content-Type' => $mime,
-            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+        return response()->stream(function () use ($absolutePath) {
+            $handle = fopen($absolutePath, 'rb');
+            if ($handle) {
+                fpassthru($handle);
+                fclose($handle);
+            }
+        }, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

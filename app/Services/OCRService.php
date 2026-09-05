@@ -46,7 +46,7 @@ class OCRService
             $data['nama_prestasi'] = $found;
         }
 
-        if ($found = $this->parseRegex($text, '/(?:Tingkat|Level)\s+(Nasional|Provinsi|Kabupaten|Kecamatan|Internasional)/i')) {
+        if ($found = $this->parseRegex($text, '/(?:Se-|Tingkat|Level)\b[\s\S]*?\b(Kecamatan|Kabupaten|Provinsi|Nasional|Internasional)\b/i')) {
             $data['tingkat'] = $found;
         }
 
@@ -55,7 +55,7 @@ class OCRService
         }
 
         if ($found = $this->parseRegex($text, '/(\d{1,2}\s+\w+\s+\d{4})/i')) {
-            $data['tanggal'] = $found;
+            $data['tanggal'] = $this->parseTanggal($found);
         }
 
         return $data;
@@ -70,20 +70,25 @@ class OCRService
             'tahun_lulus'   => 'Data tidak ditemukan',
         ];
 
-        if ($found = $this->parseRegex($text, '/(?:Nomor Induk Siswa)\s*:?\s*(\d{4,})/i')) {
+        if ($found = $this->parseRegex($text, '/(?:Nomor Induk Siswa|NIS|N\s*I\s*S)\b[\s\S]*?(\d{4,})/i')) {
             $data['nis'] = $found;
         }
 
-        if ($found = $this->parseRegex($text, '/(?:Nomor Pokok Sekolah Nasional)\s*:?\s*(\d+)/i')) {
+        if ($found = $this->parseRegex($text, '/(?:Nomor Pokok Sekolah Nasional|NPSN|N\s*P\s*S\s*N)\b[\s\S]*?(\d+)/i')) {
             $data['npsn'] = $found;
         }
 
-        if ($found = $this->parseRegex($text, '/(DN[\-\d]+\/[A-Z\-]+\/\w+\/\d+)/i')) {
-            $data['nomor_ijazah'] = $found;
+        if ($found = $this->parseRegex($text, '/(?:Nomor\s+Ijazah|No\.?\s*Ijazah)\b[\s\S]*?([\w\d\/\.\-\s]{5,50})/i')) {
+            $data['nomor_ijazah'] = trim($found);
         }
 
-        if ($found = $this->parseRegex($text, '/(?:TAHUN PELAJARAN)\s+(\d{4}\/\d{4})/i')) {
+        if ($found = $this->parseRegex($text, '/(?:TAHUN PELAJARAN|Tahun Lulus)\s*:?\s*(\d{4})/i')) {
             $data['tahun_lulus'] = $found;
+        }
+
+        if ($data['tahun_lulus'] === 'Data tidak ditemukan') {
+            $tahun = date('Y');
+            $data['tahun_lulus'] = $this->parseRegex($text, '/(\d{4})/') ?: $tahun;
         }
 
         return $data;
@@ -125,6 +130,29 @@ class OCRService
         }
 
         return $data;
+    }
+
+    private function parseTanggal(string $tanggal): string
+    {
+        $bulan = [
+            'Januari' => '01', 'Februari' => '02', 'Maret' => '03', 'April' => '04',
+            'Mei' => '05', 'Juni' => '06', 'Juli' => '07', 'Agustus' => '08',
+            'September' => '09', 'Oktober' => '10', 'November' => '11', 'Desember' => '12',
+        ];
+        // Juga support singkatan bahasa Inggris
+        $bulanEng = [
+            'Jan' => '01', 'Feb' => '02', 'Mar' => '03', 'Apr' => '04',
+            'May' => '05', 'Jun' => '06', 'Jul' => '07', 'Aug' => '08',
+            'Sep' => '09', 'Oct' => '10', 'Nov' => '11', 'Dec' => '12',
+        ];
+        $bulan = array_merge($bulan, $bulanEng);
+
+        if (preg_match('/(\d{1,2})\s+(\w+)\s+(\d{4})/', $tanggal, $m)) {
+            $hari = str_pad($m[1], 2, '0', STR_PAD_LEFT);
+            $bln = $bulan[ucfirst(strtolower($m[2]))] ?? '01';
+            return "{$m[3]}-{$bln}-{$hari}";
+        }
+        return $tanggal;
     }
 
     private function parseRegex(string $text, string $pattern): string

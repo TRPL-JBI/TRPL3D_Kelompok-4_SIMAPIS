@@ -16,15 +16,6 @@
 .preview-frame{background:var(--pbg);border-radius:12px;overflow:hidden;
     border:2px solid var(--bd);margin-bottom:16px;height:420px;}
 .preview-frame iframe{width:100%;height:100%;border:none;background:var(--w);}
-.setting-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--tb-c);}
-.setting-item:last-child{border-bottom:none;}
-.setting-label{font-size:13px;font-weight:500;color:var(--navy);}
-.setting-desc{font-size:11px;color:var(--sub);}
-.toggle{position:relative;width:40px;height:22px;background:var(--bd);border-radius:11px;cursor:pointer;transition:background var(--ease);flex-shrink:0;}
-.toggle.on{background:var(--green);}
-.toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;
-    border-radius:50%;background:var(--w);transition:transform var(--ease);}
-.toggle.on::after{transform:translateX(18px);}
 .action-print{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
 @media(max-width:900px){
     .cetak-grid{grid-template-columns:1fr;}
@@ -89,49 +80,9 @@
                     </button>
                 </div>
             </div>
-            <div class="cetak-card cetak-card-full">
-                <div class="card-title">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    Pengaturan Cetak
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Jumlah Salinan</label>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <button type="button" class="btn btn-back" style="padding:6px 12px;font-size:15px;" onclick="ubahSalinan(-1)">−</button>
-                        <input type="number" class="form-input" id="jmlSalinan" value="1" min="1" max="99" style="width:64px;text-align:center;">
-                        <button type="button" class="btn btn-back" style="padding:6px 12px;font-size:15px;" onclick="ubahSalinan(1)">+</button>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Nama Printer</label>
-                    <input type="text" class="form-input" id="namaPrinter" value="Microsoft Print to PDF" placeholder="Nama printer tujuan">
-                </div>
-                <div class="setting-item">
-                    <div>
-                        <div class="setting-label">Cetak Warna</div>
-                        <div class="setting-desc">Gunakan tinta warna jika tersedia</div>
-                    </div>
-                    <div class="toggle on" id="toggleWarna" onclick="this.classList.toggle('on')"></div>
-                </div>
-                <div class="setting-item">
-                    <div>
-                        <div class="setting-label">Kertas Legal/F4</div>
-                        <div class="setting-desc">Gunakan ukuran kertas F4 untuk hasil lebih baik</div>
-                    </div>
-                    <div class="toggle" id="toggleKertas" onclick="this.classList.toggle('on')"></div>
-                </div>
-            </div>
         </div>
     </main>
 </div>
-<script>
-function ubahSalinan(d){
-    const el=document.getElementById('jmlSalinan');
-    let v=parseInt(el.value)||1;
-    v=Math.max(1,Math.min(99,v+d));
-    el.value=v;
-}
-document.querySelectorAll('.btn-cetak').forEach(function(b){b.addEventListener('click',function(){window.open(this.getAttribute('data-url'),'_blank')})})
-</script>
+<script>document.querySelectorAll('.btn-cetak').forEach(function(b){b.addEventListener('click',function(){window.open(this.getAttribute('data-url'),'_blank')})})</script>
 </body>
 </html>

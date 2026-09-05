@@ -34,8 +34,23 @@ class GrafikPrestasiController extends Controller
         // Mengonversi data collection menggunakan method private formatToLineChart()
         $chartData = $this->formatToLineChart($rawPrestasi);
 
+         // Data detail prestasi untuk ditampilkan dalam tabel
+        $detailPrestasi = Prestasi::with('user')
+            ->orderBy('tanggal_diperoleh', 'desc')
+            ->get()
+            ->map(function ($p) {
+                return [
+                    'nama'       => $p->user?->nama ?? '-',
+                    'nisn'       => $p->user?->nomor_identitas ?? '-',
+                    'prestasi'   => $p->prestasi,
+                    'kategori'   => $p->kategori,
+                    'tingkat'    => $p->tingkat,
+                    'tanggal'    => $p->tanggal_diperoleh ? \Carbon\Carbon::parse($p->tanggal_diperoleh)->format('d-m-Y') : '-',
+                ];
+            });
+
         // Mengirimkan data grafik ke halaman view monitoring prestasi
-        return view('monitoring.prestasi', compact('chartData'));
+        return view('monitoring.prestasi', compact('chartData', 'detailPrestasi'));
     }
 
     /**

@@ -218,7 +218,7 @@ class PrestasiController extends Controller
             abort(403, 'Anda tidak berhak mengunduh dokumen ini.');
         }
 
-        if (! $user->hasRole(['admin', 'siswa'])) {
+        if (! $user->hasRole(['admin', 'siswa', 'kepala sekolah'])) {
             abort(403);
         }
 
@@ -241,7 +241,7 @@ class PrestasiController extends Controller
             abort(403);
         }
 
-        if (! $user->hasRole(['admin', 'siswa'])) {
+        if (! $user->hasRole(['admin', 'siswa', 'kepala sekolah'])) {
             abort(403);
         }
 
@@ -264,12 +264,10 @@ class PrestasiController extends Controller
                 ->header('Content-Type', 'text/html');
         }
 
-        $mime = mime_content_type($absolutePath);
-        $filename = $prestasi->getNama() . '_prestasi.' . pathinfo($prestasi->file_path, PATHINFO_EXTENSION);
-
-        return response()->file($absolutePath, [
-            'Content-Type' => $mime,
-            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+        return response(file_get_contents($absolutePath), 200, [
+            'Content-Type' => mime_content_type($absolutePath),
+            'Content-Disposition' => 'inline',
+            'Content-Length' => filesize($absolutePath),
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

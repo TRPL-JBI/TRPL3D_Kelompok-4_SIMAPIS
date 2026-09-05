@@ -51,6 +51,40 @@
             </div>
             <canvas id="lineChart"></canvas>
         </div>
+
+        <div class="cc" style="margin-top:24px;max-width:100%;">
+            <div class="cc-head"><span class="cc-title">Rincian Nilai Rapor</span></div>
+            <div style="overflow-x:auto;margin-top:12px;">
+                <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                    <thead>
+                        <tr style="background:var(--sbg);">
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">No</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Nama</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">NISN</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Kelas</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Semester</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Th. Ajaran</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Rata-rata</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($detailNilai as $i => $d)
+                        <tr style="border-bottom:1px solid var(--tb-c);">
+                            <td style="padding:10px 12px;">{{ $i + 1 }}</td>
+                            <td style="padding:10px 12px;font-weight:600;color:var(--navy);">{{ $d['nama'] }}</td>
+                            <td style="padding:10px 12px;">{{ $d['nisn'] }}</td>
+                            <td style="padding:10px 12px;">{{ $d['kelas'] }}</td>
+                            <td style="padding:10px 12px;">{{ $d['semester'] }}</td>
+                            <td style="padding:10px 12px;">{{ $d['tahun_ajaran'] }}</td>
+                            <td style="padding:10px 12px;font-weight:600;color:var(--gold);">{{ $d['rata_nilai'] }}</td>
+                        </tr>
+                        @empty
+                        <tr><td colspan="7" style="padding:20px;text-align:center;color:var(--sub);">Belum ada data rapor.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
 </div>
 
@@ -69,8 +103,10 @@ new Chart(document.getElementById('lineChart').getContext('2d'), {
                 borderColor: '#F59E0B',
                 backgroundColor: 'rgba(245, 158, 11, 0.1)',
                 tension: 0.4,
-                pointRadius: 4,
+                pointRadius: 5,
                 pointBackgroundColor: '#F59E0B',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
                 fill: true
             };
         })

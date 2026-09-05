@@ -459,12 +459,10 @@ class IjazahController extends Controller
                 ->header('Content-Type', 'text/html');
         }
 
-        $mime = mime_content_type($absolutePath);
-        $filename = $ijazah->getNama() . '_ijazah.' . pathinfo($ijazah->file_path, PATHINFO_EXTENSION);
-
-        return response()->file($absolutePath, [
-            'Content-Type' => $mime,
-            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+        return response(file_get_contents($absolutePath), 200, [
+            'Content-Type' => mime_content_type($absolutePath),
+            'Content-Disposition' => 'inline',
+            'Content-Length' => filesize($absolutePath),
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

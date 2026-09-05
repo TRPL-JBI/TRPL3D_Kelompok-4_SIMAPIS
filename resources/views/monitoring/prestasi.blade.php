@@ -52,6 +52,40 @@
             </div>
             <canvas id="barChart"></canvas>
         </div>
+
+        <div class="cc" style="margin-top:24px;max-width:100%;">
+            <div class="cc-head"><span class="cc-title">Rincian Prestasi</span></div>
+            <div style="overflow-x:auto;margin-top:12px;">
+                <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                    <thead>
+                        <tr style="background:var(--sbg);">
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">No</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Nama</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">NISN</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Prestasi</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Kategori</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Tingkat</th>
+                            <th style="padding:10px 12px;text-align:left;color:var(--navy);font-weight:600;">Tanggal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($detailPrestasi as $i => $d)
+                        <tr style="border-bottom:1px solid var(--tb-c);">
+                            <td style="padding:10px 12px;">{{ $i + 1 }}</td>
+                            <td style="padding:10px 12px;font-weight:600;color:var(--navy);">{{ $d['nama'] }}</td>
+                            <td style="padding:10px 12px;">{{ $d['nisn'] }}</td>
+                            <td style="padding:10px 12px;">{{ $d['prestasi'] }}</td>
+                            <td style="padding:10px 12px;"><span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;background:{{ $d['kategori'] === 'Akademik' ? '#FEE2E2' : '#EDE9FE' }};color:{{ $d['kategori'] === 'Akademik' ? '#DC2626' : '#7C3AED' }};">{{ $d['kategori'] }}</span></td>
+                            <td style="padding:10px 12px;">{{ $d['tingkat'] }}</td>
+                            <td style="padding:10px 12px;">{{ $d['tanggal'] }}</td>
+                        </tr>
+                        @empty
+                        <tr><td colspan="7" style="padding:20px;text-align:center;color:var(--sub);">Belum ada data prestasi.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
 </div>
 
@@ -69,7 +103,8 @@ new Chart(document.getElementById('barChart').getContext('2d'), {
                 data: ds.data,
                 backgroundColor: i === 0 ? '#EF4444' : '#7C3AED',
                 borderRadius: 4,
-                barPercentage: 0.4
+                barPercentage: 0.9,
+                categoryPercentage: 0.7
             };
         })
     },
@@ -79,7 +114,7 @@ new Chart(document.getElementById('barChart').getContext('2d'), {
         plugins: { legend: { display: false } },
         scales: {
             x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#9CA3AF' } },
-            y: { ticks: { stepSize: 10, font: { size: 10 }, color: '#9CA3AF' }, grid: { color: '#E5E7EB' } }
+            y: { ticks: { stepSize: 1, font: { size: 10 }, color: '#9CA3AF' }, grid: { color: '#E5E7EB' } }
         }
     }
 });

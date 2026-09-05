@@ -31,7 +31,23 @@ class GrafikNilaiController extends Controller
 
         $chartData = $this->formatToLineChart($rawNilai);
 
-        return view('monitoring.nilai', compact('chartData'));
+        // Data detail rapor untuk ditampilkan dalam tabel
+        $detailNilai = Rapor::with('user')
+            ->orderBy('tahun_ajaran', 'desc')
+            ->orderBy('semester', 'desc')
+            ->get()
+            ->map(function ($r) {
+                return [
+                    'nama'         => $r->user?->nama ?? '-',
+                    'nisn'         => $r->user?->nomor_identitas ?? '-',
+                    'kelas'        => $r->kelas,
+                    'semester'     => $r->semester,
+                    'tahun_ajaran' => $r->tahun_ajaran,
+                    'rata_nilai'   => $r->rata_rata_nilai,
+                ];
+            });
+
+        return view('monitoring.nilai', compact('chartData', 'detailNilai'));
     }
 
     /**
