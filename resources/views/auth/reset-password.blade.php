@@ -68,6 +68,21 @@
         }
         .btn-submit:hover { background: var(--gold-hover); }
 
+        .alert {
+            padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+            margin-bottom: 16px; width: 100%;
+        }
+        .alert-success { background: #e6f4ea; border: 1px solid #b7e1cd; color: #137333; }
+        .alert-error   { background: #fdecea; border: 1px solid #f5c6cb; color: #c0392b; }
+        .field-err {
+            display: none; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--red);
+        }
+        .btn-login-link {
+            display: inline-block; margin-top: 16px; font-size: 13px; font-weight: 600;
+            color: var(--navy); text-decoration: none;
+        }
+        .btn-login-link:hover { color: var(--gold-hover); text-decoration: underline; }
+
         .illus-col { display: flex; align-items: center; justify-content: flex-end; padding: 0 120px 160px 40px; }
         .illus-wrap { position: relative; width: 100%; max-width: 460px; display: flex; align-items: center; justify-content: center; }
         .illus-bg { width: 100%; height: auto; display: block; border-radius: 50%; }
@@ -129,6 +144,14 @@
                 <p>Silahkan masukkan password baru anda</p>
             </div>
 
+            @if (session('status'))
+                <div class="alert alert-success">{{ session('status') }}</div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-error">{{ $errors->first() }}</div>
+            @endif
+
             <form method="POST" action="{{ route('password.reset.update') }}">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
@@ -139,6 +162,9 @@
                     <div class="input-wrap">
                         <input type="password" id="password" name="password" placeholder="Masukkan password baru" required>
                     </div>
+                    @error('password')
+                        <div class="field-err" style="display:block;">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="field">
@@ -146,9 +172,14 @@
                     <div class="input-wrap">
                         <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Konfirmasi password baru" required>
                     </div>
+                    @error('password')
+                        <div class="field-err" style="display:block;">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <button type="submit" class="btn-submit">RESET PASSWORD</button>
+
+                <a href="{{ route('login') }}" class="btn-login-link">← Back to Login</a>
             </form>
         </div>
 
