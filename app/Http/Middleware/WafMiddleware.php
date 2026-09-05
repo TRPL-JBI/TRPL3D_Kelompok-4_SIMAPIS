@@ -147,6 +147,7 @@ class WafMiddleware
 
     private array $excludedPaths = [
         '/up',
+        '/api/*',
         '/_debugbar/*',
         '/ignition/*',
         '/telescope/*',
@@ -179,10 +180,10 @@ class WafMiddleware
         $headersDecoded = urldecode($headersRaw);
 
         $checks = [
-            'REQUEST_URI' => $uri . ' ' . $uriDecoded,
-            'QUERY_STRING' => $queryString . ' ' . $queryDecoded,
-            'REQUEST_BODY' => $bodyRaw . ' ' . $bodyDecoded . ' ' . $allInputs . ' ' . $allInputsDecoded,
-            'HEADER' => $userAgent . ' ' . $headersRaw . ' ' . $headersDecoded,
+            'REQUEST_URI' => $uri.' '.$uriDecoded,
+            'QUERY_STRING' => $queryString.' '.$queryDecoded,
+            'REQUEST_BODY' => $bodyRaw.' '.$bodyDecoded.' '.$allInputs.' '.$allInputsDecoded,
+            'HEADER' => $userAgent.' '.$headersRaw.' '.$headersDecoded,
         ];
 
         foreach ($this->rules as $attackType => $rule) {
@@ -220,11 +221,11 @@ class WafMiddleware
                         if ($request->expectsJson() || $request->ajax()) {
                             return response()->json([
                                 'error' => true,
-                                'message' => 'Request diblokir oleh Web Application Firewall (WAF). Deteksi: ' . $attackType,
+                                'message' => 'Request diblokir oleh Web Application Firewall (WAF). Deteksi: '.$attackType,
                             ], 403);
                         }
 
-                        abort(403, 'Request diblokir oleh Web Application Firewall (WAF). Deteksi: ' . $attackType);
+                        abort(403, 'Request diblokir oleh Web Application Firewall (WAF). Deteksi: '.$attackType);
                     }
                 }
             }
@@ -235,7 +236,11 @@ class WafMiddleware
 
     private function isExcluded(string $path): bool
     {
+        $path = ltrim($path, '/');
+
         foreach ($this->excludedPaths as $excluded) {
+            $excluded = ltrim($excluded, '/');
+
             if (str_ends_with($excluded, '/*')) {
                 $prefix = rtrim(substr($excluded, 0, -2), '/');
                 if (str_starts_with($path, $prefix)) {
@@ -246,6 +251,7 @@ class WafMiddleware
                 return true;
             }
         }
+
         return false;
     }
 

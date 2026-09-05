@@ -41,7 +41,7 @@ class ResetPasswordController extends Controller
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, $password) {
                 $user->forceFill([
-                    'password' => Hash::make($password)
+                    'password' => Hash::make($password),
                 ])->setRememberToken(Str::random(60));
 
                 $user->save();
@@ -50,11 +50,11 @@ class ResetPasswordController extends Controller
 
         // Jika berhasil diubah di database
         if ($response == Password::PASSWORD_RESET) {
-            // Alihkan ke rute sukses (bisa sesuaikan nama rutenya nanti)
-            return redirect()->route('login')->with('status', __($response));
+            // Alihkan ke halaman login dengan notifikasi sukses
+            return redirect()->route('login')->with('status', 'Password berhasil di-reset. Silakan login dengan password baru Anda.');
         }
 
-        // Jika gagal (misal token kadaluwarsa)
-        return back()->withErrors(['email' => [__($response)]]);
+        // Jika gagal (misal token kadaluwarsa atau password tidak cocok)
+        return back()->withErrors(['email' => 'Gagal mereset password. Pastikan konfirmasi password sama dengan password baru dan link masih berlaku.']);
     }
 }
