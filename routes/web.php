@@ -1,18 +1,29 @@
 <?php
 
+use App\Http\Controllers\Admin\WafController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\TahunAjaranController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\PrestasiController;
-use App\Http\Controllers\IjazahController;
-use App\Http\Controllers\RaporController;
-use App\Http\Controllers\GrafikPrestasiController;
+use App\Http\Controllers\CatatanWaliKelasController;
+use App\Http\Controllers\CetakRaporController;
+use App\Http\Controllers\EkstrakurikulerController;
 use App\Http\Controllers\GrafikNilaiController;
+use App\Http\Controllers\GrafikPrestasiController;
+use App\Http\Controllers\IjazahController;
+use App\Http\Controllers\MataPelajaranController;
+use App\Http\Controllers\NilaiEkstrakurikulerController;
+use App\Http\Controllers\NilaiPengetahuanController;
+use App\Http\Controllers\PrestasiController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RaporKelasController;
+use App\Http\Controllers\RaporController;
+use App\Http\Controllers\TahunAjaranController;
+use App\Http\Controllers\TemplateRaporController;
 use App\Http\Controllers\UserController;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // ═══════════════════════════════════════════════════════════
 // ROOT — redirect sesuai kondisi (sudah login atau belum)
@@ -21,13 +32,14 @@ Route::get('/', function () {
     if (Auth::check()) {
         // Sudah login → redirect ke beranda sesuai role
         return match (Auth::user()->role) {
-            'admin'          => redirect()->route('admin.dashboard'),
-            'guru'           => redirect()->route('guru.dashboard'),
-            'siswa'          => redirect()->route('siswa.dashboard'),
+            'admin' => redirect()->route('admin.dashboard'),
+            'guru' => redirect()->route('guru.dashboard'),
+            'siswa' => redirect()->route('siswa.dashboard'),
             'kepala sekolah' => redirect()->route('kepsek.dashboard'),
-            default          => redirect()->route('login'),
+            default => redirect()->route('login'),
         };
     }
+
     // Belum login → ke halaman login
     return redirect()->route('login');
 });
@@ -37,7 +49,7 @@ Route::get('/', function () {
 // ═══════════════════════════════════════════════════════════
 Route::middleware('guest')->group(function () {
 
-    Route::get('/login',  [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 
     // Forgot Password
@@ -94,15 +106,15 @@ Route::middleware('auth')->group(function () {
     })->middleware('role:kepala sekolah')->name('kepsek.dashboard');
 
     // ── PROFILE ────────────────────────────────────────────
-    Route::get('/profil',       [ProfileController::class, 'show'])->name('profil');
-    Route::patch('/profil',     [ProfileController::class, 'update'])->name('profil.update');
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profil');
+    Route::patch('/profil', [ProfileController::class, 'update'])->name('profil.update');
 
-    Route::get('/profile',      [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile',    [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile',   [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // ── PASSWORD (dipindah dari auth.php yang tidak diload) ─
-    Route::put('/password', [\App\Http\Controllers\Auth\PasswordController::class, 'update'])->name('password.update');
+    Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
 
     // ── KELOLA AKUN (admin only) ───────────────────────────
     Route::middleware('role:admin')->group(function () {
@@ -115,56 +127,105 @@ Route::middleware('auth')->group(function () {
         Route::delete('/tahun-ajaran/{id}', [TahunAjaranController::class, 'destroy'])->name('tahun-ajaran.destroy');
 
         // ── WAF MONITORING ─────────────────────────────────
-        Route::get('/waf',        [\App\Http\Controllers\Admin\WafController::class, 'index'])->name('waf.index');
-        Route::get('/waf/{id}',   [\App\Http\Controllers\Admin\WafController::class, 'show'])->name('waf.show');
-        Route::delete('/waf/{id}',[\App\Http\Controllers\Admin\WafController::class, 'destroy'])->name('waf.destroy');
-        Route::delete('/waf-clear',[\App\Http\Controllers\Admin\WafController::class, 'clear'])->name('waf.clear');
+        Route::get('/waf', [WafController::class, 'index'])->name('waf.index');
+        Route::get('/waf/{id}', [WafController::class, 'show'])->name('waf.show');
+        Route::delete('/waf/{id}', [WafController::class, 'destroy'])->name('waf.destroy');
+        Route::delete('/waf-clear', [WafController::class, 'clear'])->name('waf.clear');
         // Redirect old /tahun-ajaran/wali-kelas (no ID) to index (before {id} routes)
-        Route::get('/tahun-ajaran/wali-kelas', fn() => redirect()->route('tahun-ajaran.index'));
+        Route::get('/tahun-ajaran/wali-kelas', fn () => redirect()->route('tahun-ajaran.index'));
         Route::get('/tahun-ajaran/{id}/wali-kelas', [TahunAjaranController::class, 'waliKelas'])->name('tahun-ajaran.wali-kelas');
         Route::post('/tahun-ajaran/{id}/wali-kelas', [TahunAjaranController::class, 'updateWaliKelas'])->name('tahun-ajaran.wali-kelas.update');
+
+        // ── TEMPLATE RAPOR (admin only) ─────────────────────
+        Route::get('/template-rapor', [TemplateRaporController::class, 'index'])->name('template-rapor.index');
+        Route::get('/template-rapor/create', [TemplateRaporController::class, 'create'])->name('template-rapor.create');
+        Route::post('/template-rapor', [TemplateRaporController::class, 'store'])->name('template-rapor.store');
+        Route::get('/template-rapor/{id}/edit', [TemplateRaporController::class, 'edit'])->name('template-rapor.edit');
+        Route::put('/template-rapor/{id}', [TemplateRaporController::class, 'update'])->name('template-rapor.update');
+        Route::delete('/template-rapor/{id}', [TemplateRaporController::class, 'destroy'])->name('template-rapor.destroy');
+
+        // ── MATA PELAJARAN (admin only) ─────────────────────
+        Route::get('/mata-pelajaran', [MataPelajaranController::class, 'index'])->name('mata-pelajaran.index');
+        Route::get('/mata-pelajaran/create', [MataPelajaranController::class, 'create'])->name('mata-pelajaran.create');
+        Route::post('/mata-pelajaran', [MataPelajaranController::class, 'store'])->name('mata-pelajaran.store');
+        Route::get('/mata-pelajaran/{id}/edit', [MataPelajaranController::class, 'edit'])->name('mata-pelajaran.edit');
+        Route::put('/mata-pelajaran/{id}', [MataPelajaranController::class, 'update'])->name('mata-pelajaran.update');
+        Route::get('/mata-pelajaran/{id}/toggle', [MataPelajaranController::class, 'toggle'])->name('mata-pelajaran.toggle');
+        Route::delete('/mata-pelajaran/{id}', [MataPelajaranController::class, 'destroy'])->name('mata-pelajaran.destroy');
+
+        // ── EKSTRAKURIKULER (admin only, master data) ───────
+        Route::get('/ekstrakurikuler', [EkstrakurikulerController::class, 'index'])->name('ekstrakurikuler.index');
+        Route::get('/ekstrakurikuler/create', [EkstrakurikulerController::class, 'create'])->name('ekstrakurikuler.create');
+        Route::post('/ekstrakurikuler', [EkstrakurikulerController::class, 'store'])->name('ekstrakurikuler.store');
+        Route::get('/ekstrakurikuler/{id}/edit', [EkstrakurikulerController::class, 'edit'])->name('ekstrakurikuler.edit');
+        Route::put('/ekstrakurikuler/{id}', [EkstrakurikulerController::class, 'update'])->name('ekstrakurikuler.update');
+        Route::delete('/ekstrakurikuler/{id}', [EkstrakurikulerController::class, 'destroy'])->name('ekstrakurikuler.destroy');
     });
+
+    // ── INPUT NILAI PENGETAHUAN (guru & admin) ─────────────
+    Route::get('/nilai-pengetahuan', [NilaiPengetahuanController::class, 'index'])->name('nilai-pengetahuan.index');
+    Route::post('/nilai-pengetahuan', [NilaiPengetahuanController::class, 'store'])->name('nilai-pengetahuan.store');
+
+    // ── INPUT NILAI EKSTRAKURIKULER (guru & admin) ─────────
+    Route::get('/nilai-ekstrakurikuler', [NilaiEkstrakurikulerController::class, 'index'])->name('nilai-ekstrakurikuler.index');
+    Route::post('/nilai-ekstrakurikuler', [NilaiEkstrakurikulerController::class, 'store'])->name('nilai-ekstrakurikuler.store');
+    Route::delete('/nilai-ekstrakurikuler/{id}', [NilaiEkstrakurikulerController::class, 'destroy'])->name('nilai-ekstrakurikuler.destroy');
+
+    // ── CATATAN WALI KELAS (guru & admin) ──────────────────
+    Route::get('/catatan-wali-kelas', [CatatanWaliKelasController::class, 'index'])->name('catatan-wali-kelas.index');
+    Route::post('/catatan-wali-kelas', [CatatanWaliKelasController::class, 'store'])->name('catatan-wali-kelas.store');
+
+    // ── RAPOR KELAS — VIEW/EDIT NILAI & CATATAN ────────────
+    Route::get('/rapor-kelas', [RaporKelasController::class, 'index'])->name('rapor-kelas.index');
+    Route::post('/rapor-kelas/nilai', [RaporKelasController::class, 'updateNilai'])->name('rapor-kelas.nilai.update');
+    Route::post('/rapor-kelas/catatan', [RaporKelasController::class, 'updateCatatan'])->name('rapor-kelas.catatan.update');
+
+    // ── CETAK RAPOR PDF ─────────────────────────────────────
+    Route::get('/cetak-rapor', [CetakRaporController::class, 'index'])->name('cetak-rapor.index');
+    Route::post('/cetak-rapor/siswa', [CetakRaporController::class, 'generate'])->name('cetak-rapor.generate');
+    Route::post('/cetak-rapor/massal', [CetakRaporController::class, 'generateMassal'])->name('cetak-rapor.massal');
 
     // ── PRESTASI ───────────────────────────────────────────
     Route::post('/prestasi/extract-ocr', [PrestasiController::class, 'extractOCR'])->name('prestasi.ocr');
     Route::get('/prestasi/{id}/download', [PrestasiController::class, 'download'])->name('prestasi.download');
-    Route::get('/prestasi/{id}/cetak',    [PrestasiController::class, 'cetak'])->name('prestasi.cetak');
-    Route::get('/prestasi/{id}/file',     [PrestasiController::class, 'file'])->name('prestasi.file');
+    Route::get('/prestasi/{id}/cetak', [PrestasiController::class, 'cetak'])->name('prestasi.cetak');
+    Route::get('/prestasi/{id}/file', [PrestasiController::class, 'file'])->name('prestasi.file');
     Route::get('/prestasi/upload/{siswaId}', [PrestasiController::class, 'upload'])->name('prestasi.upload');
     Route::resource('prestasi', PrestasiController::class)->except(['upload']);
 
     // ── IJAZAH ─────────────────────────────────────────────
     Route::post('/ijazah/extract-ocr', [IjazahController::class, 'extractOCR'])->name('ijazah.ocr');
     Route::get('/ijazah/{id}/download', [IjazahController::class, 'download'])->name('ijazah.download');
-    Route::get('/ijazah/{id}/cetak',    [IjazahController::class, 'cetak'])->name('ijazah.cetak');
-    Route::get('/ijazah/{id}/file',     [IjazahController::class, 'file'])->name('ijazah.file');
+    Route::get('/ijazah/{id}/cetak', [IjazahController::class, 'cetak'])->name('ijazah.cetak');
+    Route::get('/ijazah/{id}/file', [IjazahController::class, 'file'])->name('ijazah.file');
     Route::get('/ijazah/upload/{siswaId}', [IjazahController::class, 'upload'])->name('ijazah.upload');
     Route::resource('ijazah', IjazahController::class)->except(['upload']);
 
     // ── TEMP FILE — pratinjau gambar sementara saat konfirmasi ──
     Route::get('/temp/{filename}', function ($filename) {
         $filename = basename($filename);
-        if (!preg_match('/^[a-zA-Z0-9_.\-]+$/', $filename)) {
+        if (! preg_match('/^[a-zA-Z0-9_.\-]+$/', $filename)) {
             abort(404);
         }
-        $path = \Illuminate\Support\Facades\Storage::disk('local')->path('temp/' . $filename);
-        if (!file_exists($path)) {
+        $path = Storage::disk('local')->path('temp/'.$filename);
+        if (! file_exists($path)) {
             abort(404);
         }
+
         return response()->file($path);
     })->name('temp.file');
 
     // ── RAPOR ──────────────────────────────────────────────
     Route::post('/rapor/extract-ocr', [RaporController::class, 'extractOCR'])->name('rapor.ocr');
     Route::get('/rapor/{id}/download', [RaporController::class, 'download'])->name('rapor.download');
-    Route::get('/rapor/{id}/cetak',    [RaporController::class, 'cetak'])->name('rapor.cetak');
-    Route::get('/rapor/{id}/file',     [RaporController::class, 'file'])->name('rapor.file');
+    Route::get('/rapor/{id}/cetak', [RaporController::class, 'cetak'])->name('rapor.cetak');
+    Route::get('/rapor/{id}/file', [RaporController::class, 'file'])->name('rapor.file');
     Route::get('/rapor/upload/{siswaId}', [RaporController::class, 'upload'])->name('rapor.upload');
     Route::resource('rapor', RaporController::class)->except(['upload']);
 
     // ── MONITORING (kepala sekolah) ────────────────────────
     Route::middleware('role:kepala sekolah')->group(function () {
         Route::get('/monitoring/prestasi', [GrafikPrestasiController::class, 'IndexNilai'])->name('monitoring.prestasi');
-        Route::get('/monitoring/nilai',    [GrafikNilaiController::class, 'IndexNilai'])->name('monitoring.nilai');
+        Route::get('/monitoring/nilai', [GrafikNilaiController::class, 'IndexNilai'])->name('monitoring.nilai');
     });
 });
