@@ -70,7 +70,7 @@ class IjazahController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk mengunggah dokumen ijazah.');
         }
 
-        $siswa = \App\Models\User::where('role', 'siswa')->orderBy('nama')->get();
+        $siswa = \App\Models\User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))->orderBy('nama')->get();
         return view('ijazah.create', compact('siswa'));
     }
 
@@ -87,7 +87,7 @@ class IjazahController extends Controller
         }
 
         $siswa = \App\Models\User::findOrFail($siswaId);
-        if ($siswa->role !== 'siswa') {
+        if (! $siswa->hasRole('siswa')) {
             abort(400, 'User terpilih bukan siswa.');
         }
 

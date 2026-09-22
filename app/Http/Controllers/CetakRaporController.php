@@ -26,7 +26,7 @@ class CetakRaporController extends Controller
         $siswa = collect();
 
         if ($kelas && $tahunAjaranId) {
-            $siswa = User::where('role', 'siswa')->where('kelas', $kelas)->orderBy('nama')->get();
+            $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))->where('kelas', $kelas)->orderBy('nama')->get();
         }
 
         return view('cetak_rapor.index', compact(
@@ -67,7 +67,7 @@ class CetakRaporController extends Controller
         abort_unless($this->bolehAksesKelas($request->kelas), 403);
 
         $tahunAjaran = TahunAjaran::findOrFail($request->tahun_ajaran_id);
-        $siswa = User::where('role', 'siswa')->where('kelas', $request->kelas)->orderBy('nama')->get();
+        $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))->where('kelas', $request->kelas)->orderBy('nama')->get();
 
         $paths = [];
         foreach ($siswa as $s) {
@@ -100,7 +100,7 @@ class CetakRaporController extends Controller
     {
         $guru = auth()->user();
 
-        if ($guru->hasRole('guru')) {
+        if ($guru->hasRole('guru') && ! $guru->hasRole('admin')) {
             return WaliKelas::where('guru_id', $guru->id)->pluck('kelas')->unique();
         }
 
@@ -111,7 +111,7 @@ class CetakRaporController extends Controller
     {
         $guru = auth()->user();
 
-        if ($guru->hasRole('guru')) {
+        if ($guru->hasRole('guru') && ! $guru->hasRole('admin')) {
             return $this->kelasDiampu()->contains($kelas);
         }
 

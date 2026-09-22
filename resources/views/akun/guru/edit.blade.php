@@ -20,6 +20,10 @@
 .form-input:focus,.form-select:focus{border-color:var(--navy);}
 .form-select{appearance:none;background:#F8FAFC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23080A3C'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") no-repeat right 14px center;background-size:16px;cursor:pointer;}
 .form-actions{display:flex;gap:12px;margin-top:28px;justify-content:flex-end;}
+.roles-group{grid-column:span 2;}
+.roles-check{display:flex;flex-wrap:wrap;gap:10px 18px;}
+.roles-check-item{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--navy);cursor:pointer;}
+.form-hint{font-size:12.5px;color:var(--sub);margin-top:6px;}
 </style>
 </head>
 <body>
@@ -94,6 +98,17 @@
                         @error('jenis_kelamin')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
 
+                <div class="form-group roles-group">
+                    <label class="form-label">Peran Tambahan <small style="font-weight:400;color:var(--sub);">(opsional)</small></label>
+                    <div class="roles-check">
+                        @php $primary = $user->role; $selected = old('roles', $user->roles->pluck('kode')->all()); @endphp
+                        @foreach(\App\Models\Role::orderBy('id')->get() as $r)
+                            @continue($r->kode === $primary)
+                            <label class="roles-check-item"><input type="checkbox" name="roles[]" value="{{ $r->kode }}" {{ in_array($r->kode, $selected) ? 'checked' : '' }}>{{ $r->label }}</label>
+                        @endforeach
+                    </div>
+                    <div class="form-hint">Contoh: Guru sekaligus operator sistem → centang "Administrator".</div>
+                </div>
                 </div>
                 <div class="form-actions">
                     <a href="{{ route('users.index', ['role' => 'guru']) }}" class="btn-cancel">Batal</a>

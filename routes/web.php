@@ -14,6 +14,7 @@ use App\Http\Controllers\IjazahController;
 use App\Http\Controllers\MataPelajaranController;
 use App\Http\Controllers\NilaiEkstrakurikulerController;
 use App\Http\Controllers\NilaiPengetahuanController;
+use App\Http\Controllers\NilaiRaporController;
 use App\Http\Controllers\PrestasiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RaporKelasController;
@@ -162,23 +163,34 @@ Route::middleware('auth')->group(function () {
         Route::delete('/ekstrakurikuler/{id}', [EkstrakurikulerController::class, 'destroy'])->name('ekstrakurikuler.destroy');
     });
 
-    // ── INPUT NILAI PENGETAHUAN (guru & admin) ─────────────
-    Route::get('/nilai-pengetahuan', [NilaiPengetahuanController::class, 'index'])->name('nilai-pengetahuan.index');
-    Route::post('/nilai-pengetahuan', [NilaiPengetahuanController::class, 'store'])->name('nilai-pengetahuan.store');
+    // ── INPUT NILAI & CATATAN (guru/wali kelas only — FR-15) ──
+    Route::middleware('role:guru')->group(function () {
+        // ── INPUT NILAI PENGETAHUAN ─────────────────────────
+        Route::get('/nilai-pengetahuan', [NilaiPengetahuanController::class, 'index'])->name('nilai-pengetahuan.index');
+        Route::post('/nilai-pengetahuan', [NilaiPengetahuanController::class, 'store'])->name('nilai-pengetahuan.store');
 
-    // ── INPUT NILAI EKSTRAKURIKULER (guru & admin) ─────────
-    Route::get('/nilai-ekstrakurikuler', [NilaiEkstrakurikulerController::class, 'index'])->name('nilai-ekstrakurikuler.index');
-    Route::post('/nilai-ekstrakurikuler', [NilaiEkstrakurikulerController::class, 'store'])->name('nilai-ekstrakurikuler.store');
-    Route::delete('/nilai-ekstrakurikuler/{id}', [NilaiEkstrakurikulerController::class, 'destroy'])->name('nilai-ekstrakurikuler.destroy');
+        // ── INPUT NILAI EKSTRAKURIKULER ─────────────────────
+        Route::get('/nilai-ekstrakurikuler', [NilaiEkstrakurikulerController::class, 'index'])->name('nilai-ekstrakurikuler.index');
+        Route::post('/nilai-ekstrakurikuler', [NilaiEkstrakurikulerController::class, 'store'])->name('nilai-ekstrakurikuler.store');
+        Route::delete('/nilai-ekstrakurikuler/{id}', [NilaiEkstrakurikulerController::class, 'destroy'])->name('nilai-ekstrakurikuler.destroy');
 
-    // ── CATATAN WALI KELAS (guru & admin) ──────────────────
-    Route::get('/catatan-wali-kelas', [CatatanWaliKelasController::class, 'index'])->name('catatan-wali-kelas.index');
-    Route::post('/catatan-wali-kelas', [CatatanWaliKelasController::class, 'store'])->name('catatan-wali-kelas.store');
+        // ── CATATAN WALI KELAS ──────────────────────────────
+        Route::get('/catatan-wali-kelas', [CatatanWaliKelasController::class, 'index'])->name('catatan-wali-kelas.index');
+        Route::post('/catatan-wali-kelas', [CatatanWaliKelasController::class, 'store'])->name('catatan-wali-kelas.store');
 
-    // ── RAPOR KELAS — VIEW/EDIT NILAI & CATATAN ────────────
-    Route::get('/rapor-kelas', [RaporKelasController::class, 'index'])->name('rapor-kelas.index');
-    Route::post('/rapor-kelas/nilai', [RaporKelasController::class, 'updateNilai'])->name('rapor-kelas.nilai.update');
-    Route::post('/rapor-kelas/catatan', [RaporKelasController::class, 'updateCatatan'])->name('rapor-kelas.catatan.update');
+        // ── NILAI RAPOR — WIZARD GABUNGAN ───────────────────
+        Route::get('/nilai-rapor', [NilaiRaporController::class, 'index'])->name('nilai-rapor.index');
+        Route::post('/nilai-rapor/nilai', [NilaiRaporController::class, 'storeNilai'])->name('nilai-rapor.nilai.store');
+        Route::post('/nilai-rapor/ekstra', [NilaiRaporController::class, 'storeEkstra'])->name('nilai-rapor.ekstra.store');
+        Route::delete('/nilai-rapor/ekstra/{id}', [NilaiRaporController::class, 'destroyEkstra'])->name('nilai-rapor.ekstra.destroy');
+        Route::post('/nilai-rapor/ketidakhadiran', [NilaiRaporController::class, 'storeKetidakhadiran'])->name('nilai-rapor.ketidakhadiran.store');
+        Route::post('/nilai-rapor/catatan', [NilaiRaporController::class, 'storeCatatan'])->name('nilai-rapor.catatan.store');
+
+        // ── RAPOR KELAS — VIEW/EDIT NILAI & CATATAN ─────────
+        Route::get('/rapor-kelas', [RaporKelasController::class, 'index'])->name('rapor-kelas.index');
+        Route::post('/rapor-kelas/nilai', [RaporKelasController::class, 'updateNilai'])->name('rapor-kelas.nilai.update');
+        Route::post('/rapor-kelas/catatan', [RaporKelasController::class, 'updateCatatan'])->name('rapor-kelas.catatan.update');
+    });
 
     // ── CETAK RAPOR PDF ─────────────────────────────────────
     Route::get('/cetak-rapor', [CetakRaporController::class, 'index'])->name('cetak-rapor.index');

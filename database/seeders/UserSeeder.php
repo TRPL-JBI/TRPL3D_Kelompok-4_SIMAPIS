@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         // Data seeder admin
-        User::create([
+        $admin = User::create([
             'nomor_identitas' => '362458302101',
             'nama'            => 'Firman Ardiansyah',
             'tempat_lahir'    => 'Banyuwangi',
@@ -25,9 +25,10 @@ class UserSeeder extends Seeder
             'password'        => bcrypt('ciumdulu'),
             'role'            => 'admin',
         ]);
+        $admin->assignRoles(['admin']);
 
         // Data seeder guru (Untuk mengunggah & mengelola Rapor)
-        User::create([
+        $guru = User::create([
             'nomor_identitas' => '198503122010011002',
             'nama'            => 'Adit, S.Pd.',
             'tempat_lahir'    => 'Banyuwangi',
@@ -38,9 +39,10 @@ class UserSeeder extends Seeder
             'password'        => bcrypt('guru1234'),
             'role'            => 'guru',
         ]);
+        $guru->assignRoles(['guru']);
 
         // Data seeder kepala sekolah (Untuk melihat monitoring grafik nilai & prestasi)
-        User::create([
+        $kepsek = User::create([
             'nomor_identitas' => '197408251999031001', // Contoh NIP Kepsek
             'nama'            => 'Jarwo, M.Pd.',
             'tempat_lahir'    => 'Surabaya',
@@ -51,9 +53,10 @@ class UserSeeder extends Seeder
             'password'        => bcrypt('kepsek1234'),
             'role'            => 'kepala sekolah', // Menggunakan spasi & lowercase aman
         ]);
+        $kepsek->assignRoles(['kepala sekolah']);
 
         // Data seeder siswa 1 (Untuk menguji filter data milik sendiri)
-        User::create([
+        $upin = User::create([
             'nomor_identitas' => '0061234561', // Contoh NISN Siswa
             'nama'            => 'Upin',
             'tempat_lahir'    => 'Banyuwangi',
@@ -65,9 +68,10 @@ class UserSeeder extends Seeder
             'password'        => bcrypt('upin1234'),
             'role'            => 'siswa',
         ]);
+        $upin->assignRoles(['siswa']);
 
         // 5. Data seeder siswa 2 (Untuk memastikan Siswa 1 tidak bisa mengintip data Siswa 2)
-        User::create([
+        $ipin = User::create([
             'nomor_identitas' => '0061234562',
             'nama'            => 'Ipin',
             'tempat_lahir'    => 'Banyuwangi',
@@ -79,5 +83,6 @@ class UserSeeder extends Seeder
             'password'        => bcrypt('ipin1234'),
             'role'            => 'siswa',
         ]);
+        $ipin->assignRoles(['siswa']);
     }
 }

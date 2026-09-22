@@ -31,7 +31,7 @@ class RaporKelasController extends Controller
         $catatan = collect();
 
         if ($kelas && $tahunAjaranId) {
-            $siswa = User::where('role', 'siswa')->where('kelas', $kelas)->orderBy('nama')->get();
+            $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))->where('kelas', $kelas)->orderBy('nama')->get();
             $mapels = MataPelajaran::where('kelas', $kelas)->where('is_aktif', true)->orderBy('nama_mapel')->get();
 
             $siswaIds = $siswa->pluck('id');
@@ -141,22 +141,12 @@ class RaporKelasController extends Controller
     {
         $guru = auth()->user();
 
-        if ($guru->hasRole('guru')) {
-            return WaliKelas::where('guru_id', $guru->id)->pluck('kelas')->unique();
-        }
-
-        return collect(['I (Satu)', 'II (Dua)', 'III (Tiga)', 'IV (Empat)', 'V (Lima)', 'VI (Enam)']);
+        return WaliKelas::where('guru_id', $guru->id)->pluck('kelas')->unique();
     }
 
     private function bolehAksesKelas($kelas)
     {
-        $guru = auth()->user();
-
-        if ($guru->hasRole('guru')) {
-            return $this->kelasDiampu()->contains($kelas);
-        }
-
-        return true;
+        return $this->kelasDiampu()->contains($kelas);
     }
 
     private function deskripsiPengetahuan($nilai)

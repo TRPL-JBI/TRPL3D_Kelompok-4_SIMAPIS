@@ -11,8 +11,6 @@ use Illuminate\Http\Request;
 
 class NilaiPengetahuanController extends Controller
 {
-    private const KELAS_LIST = ['I (Satu)', 'II (Dua)', 'III (Tiga)', 'IV (Empat)', 'V (Lima)', 'VI (Enam)'];
-
     /**
      * Menampilkan halaman input nilai pengetahuan.
      * Guru memilih kelas, tahun ajaran, lalu mapel → form bulk input per siswa.
@@ -23,11 +21,9 @@ class NilaiPengetahuanController extends Controller
 
         $tahunAjarans = TahunAjaran::orderBy('tahun_awal', 'desc')->orderByRaw("CASE WHEN semester = 'Ganjil' THEN 0 ELSE 1 END")->get();
 
-        // Kelas yang diampu guru (dari tabel wali_kelas; jika admin, semua kelas)
-        $kelasDiampu = collect(self::KELAS_LIST);
-        if ($guru->hasRole('guru')) {
-            $kelasDiampu = WaliKelas::where('guru_id', $guru->id)->pluck('kelas');
-        }
+        // Sesuai SKPL FR-15, hanya wali kelas yang mengampu kelas tersebut
+        // yang dapat menginput nilai (admin tidak memiliki hak akses ini).
+        $kelasDiampu = WaliKelas::where('guru_id', $guru->id)->pluck('kelas');
 
         $tahunAjaranId = $request->query('tahun_ajaran_id');
         $kelas = $request->query('kelas');
@@ -44,7 +40,7 @@ class NilaiPengetahuanController extends Controller
                 ->get();
 
             if ($mapelId) {
-                $siswa = User::where('role', 'siswa')
+                $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))
                     ->where('kelas', $kelas)
                     ->orderBy('nama')
                     ->get();
@@ -115,10 +111,8 @@ class NilaiPengetahuanController extends Controller
     {
         $guru = auth()->user();
 
-        if ($guru->hasRole('guru')) {
-            $diampu = WaliKelas::where('guru_id', $guru->id)->pluck('kelas');
-            abort_unless($diampu->contains($kelas), 403);
-        }
+        $diampu = WaliKelas::where('guru_id', $guru->id)->pluck('kelas');
+        abort_unless($diampu->contains($kelas), 403);
     }
 
     private function generateDeskripsi($nilai)

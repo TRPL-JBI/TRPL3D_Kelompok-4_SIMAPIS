@@ -11,5 +11,7 @@ class MataPelajaran extends Model
         'kode',
         'kelas',
         'is_aktif',
+        'capaian_kuat',
+        'capaian_perlu',
     ];
 }

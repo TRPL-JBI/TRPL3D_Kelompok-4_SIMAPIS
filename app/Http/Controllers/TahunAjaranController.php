@@ -89,7 +89,7 @@ class TahunAjaranController extends Controller
     {
         $ta = TahunAjaran::findOrFail($id);
         $kelasList = ['I (Satu)', 'II (Dua)', 'III (Tiga)', 'IV (Empat)', 'V (Lima)', 'VI (Enam)'];
-        $gurus = User::where('role', 'guru')->orderBy('nama')->get();
+        $gurus = User::whereHas('roles', fn ($q) => $q->where('kode', 'guru'))->orderBy('nama')->get();
         $waliPerKelas = [];
         foreach ($kelasList as $k) {
             $wk = WaliKelas::where('tahun_ajaran_id', $ta->id)->where('kelas', $k)->first();

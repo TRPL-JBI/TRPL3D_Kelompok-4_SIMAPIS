@@ -26,6 +26,7 @@ class TemplateRaporController extends Controller
         $data = $this->validateData($request);
 
         $data['logo_path'] = $this->storeLogo($request);
+        $data['logo_tut_wuri_path'] = $this->storeLogo($request, 'logo_tut_wuri');
 
         TemplateRapor::create($data);
 
@@ -53,6 +54,13 @@ class TemplateRaporController extends Controller
             $data['logo_path'] = $this->storeLogo($request);
         }
 
+        if ($request->hasFile('logo_tut_wuri')) {
+            if ($template->logo_tut_wuri_path) {
+                Storage::disk('public')->delete($template->logo_tut_wuri_path);
+            }
+            $data['logo_tut_wuri_path'] = $this->storeLogo($request, 'logo_tut_wuri');
+        }
+
         $template->update($data);
 
         return redirect()->route('template-rapor.index')
@@ -67,6 +75,10 @@ class TemplateRaporController extends Controller
             Storage::disk('public')->delete($template->logo_path);
         }
 
+        if ($template->logo_tut_wuri_path) {
+            Storage::disk('public')->delete($template->logo_tut_wuri_path);
+        }
+
         $template->delete();
 
         return redirect()->route('template-rapor.index')
@@ -78,22 +90,24 @@ class TemplateRaporController extends Controller
         $rules = [
             'kelas' => ['required', 'in:I (Satu),II (Dua),III (Tiga),IV (Empat),V (Lima),VI (Enam)', 'unique:template_rapors,kelas,'.($ignoreId ?? 'NULL')],
             'nama_sekolah' => 'required|string|max:255',
-            'npsn' => 'nullable|string|max:30',
-            'alamat' => 'nullable|string|max:255',
+            'instansi_pemerintah' => 'nullable|string|max:255',
+            'dinas_pendidikan' => 'nullable|string|max:255',
+            'alamat_sekolah' => 'nullable|string|max:500',
             'kepala_sekolah' => 'nullable|string|max:255',
             'nip_kepala_sekolah' => 'nullable|string|max:30',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'logo_tut_wuri' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ];
 
         return $request->validate($rules);
     }
 
-    private function storeLogo(Request $request)
+    private function storeLogo(Request $request, string $input = 'logo')
     {
-        if (! $request->hasFile('logo')) {
+        if (! $request->hasFile($input)) {
             return null;
         }
 
-        return $request->file('logo')->store('template-rapors', 'public');
+        return $request->file($input)->store('template-rapors', 'public');
     }
 }

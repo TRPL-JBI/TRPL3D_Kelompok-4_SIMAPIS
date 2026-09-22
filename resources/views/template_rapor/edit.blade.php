@@ -34,14 +34,22 @@
                 @error('nama_sekolah')<span class="form-error">{{ $message }}</span>@enderror
             </div>
             <div class="form-group">
-                <label class="form-label">NPSN</label>
-                <input type="text" name="npsn" class="form-input" value="{{ old('npsn', $template->npsn) }}">
-                @error('npsn')<span class="form-error">{{ $message }}</span>@enderror
+                <label class="form-label">Instansi Pemerintah</label>
+                <input type="text" name="instansi_pemerintah" class="form-input" value="{{ old('instansi_pemerintah', $template->instansi_pemerintah) }}">
+                <span class="form-helper">Baris pertama pada kop rapor.</span>
+                @error('instansi_pemerintah')<span class="form-error">{{ $message }}</span>@enderror
             </div>
             <div class="form-group">
-                <label class="form-label">Alamat</label>
-                <input type="text" name="alamat" class="form-input" value="{{ old('alamat', $template->alamat) }}">
-                @error('alamat')<span class="form-error">{{ $message }}</span>@enderror
+                <label class="form-label">Dinas Pendidikan</label>
+                <input type="text" name="dinas_pendidikan" class="form-input" value="{{ old('dinas_pendidikan', $template->dinas_pendidikan) }}">
+                <span class="form-helper">Baris kedua pada kop rapor.</span>
+                @error('dinas_pendidikan')<span class="form-error">{{ $message }}</span>@enderror
+            </div>
+            <div class="form-group">
+                <label class="form-label">Alamat Sekolah</label>
+                <textarea name="alamat_sekolah" class="form-input" rows="2" placeholder="JL. Raya ...{{ "\n" }}Kec. ..., Kab. ..., Provinsi ...">{{ old('alamat_sekolah', $template->alamat_sekolah) }}</textarea>
+                <span class="form-helper">Alamat pada kop rapor. Gunakan baris baru untuk membuat dua baris alamat.</span>
+                @error('alamat_sekolah')<span class="form-error">{{ $message }}</span>@enderror
             </div>
             <div class="form-group">
                 <label class="form-label">Kepala Sekolah</label>
@@ -64,6 +72,23 @@
                 <input type="file" name="logo" class="form-input" accept="image/*">
                 <span class="form-helper">Kosongkan jika tidak ingin mengubah logo.</span>
                 @error('logo')<span class="form-error">{{ $message }}</span>@enderror
+            </div>
+            <div class="form-group">
+                <label class="form-label">Logo Tut Wuri Handayani</label>
+                @if($template->logo_tut_wuri_path)
+                    <div style="margin-bottom:8px;">
+                        <img src="{{ asset('storage/' . $template->logo_tut_wuri_path) }}" alt="Logo Tut Wuri Handayani" style="width:56px;height:56px;border-radius:50%;object-fit:cover;">
+                        <span style="font-size:12px;color:var(--sub);margin-left:8px;">Logo saat ini</span>
+                    </div>
+                @else
+                    <div style="margin-bottom:8px;">
+                        <img src="{{ asset('images/tut-wuri-handayani.png') }}" alt="Logo Tut Wuri Handayani" style="width:56px;height:56px;border-radius:50%;object-fit:cover;">
+                        <span style="font-size:12px;color:var(--sub);margin-left:8px;">Logo bawaan (tidak disimpan di template)</span>
+                    </div>
+                @endif
+                <input type="file" name="logo_tut_wuri" class="form-input" accept="image/*">
+                <span class="form-helper">Kosongkan jika memakai logo bawaan.</span>
+                @error('logo_tut_wuri')<span class="form-error">{{ $message }}</span>@enderror
             </div>
             <div class="form-actions">
                 <button type="submit" class="btn-submit">Simpan</button>

@@ -45,6 +45,18 @@
                     <span style="font-size:13px;font-weight:500;color:var(--navy);margin-left:8px;">Aktif</span>
                 </label>
             </div>
+            <div class="form-group">
+                <label class="form-label">Capaian Kompetensi (Nilai Baik)</label>
+                <textarea name="capaian_kuat" class="form-input" rows="3" placeholder="Contoh: memahami makna dan mencontohkan perilaku hormat dan patuh kepada orangtua dan guru">{{ old('capaian_kuat') }}</textarea>
+                <span style="font-size:12px;color:#888;">Kalimat apresiasi yang otomatis dipakai saat nilai siswa pada mapel ini baik.</span>
+                @error('capaian_kuat')<span class="form-error">{{ $message }}</span>@enderror
+            </div>
+            <div class="form-group">
+                <label class="form-label">Capaian Kompetensi (Perlu Peningkatan)</label>
+                <textarea name="capaian_perlu" class="form-input" rows="3" placeholder="Contoh: memahami makna dan mencontohkan sikap ikhlas beramal dalam kehidupan sehari-hari">{{ old('capaian_perlu') }}</textarea>
+                <span style="font-size:12px;color:#888;">Kalimat yang otomatis dipakai saat nilai siswa pada mapel ini perlu ditingkatkan.</span>
+                @error('capaian_perlu')<span class="form-error">{{ $message }}</span>@enderror
+            </div>
             <div class="form-actions">
                 <button type="submit" class="btn-submit">Simpan</button>
                 <a href="{{ route('mata-pelajaran.index') }}" class="btn-cancel">Batal</a>

@@ -96,6 +96,8 @@ class MataPelajaranController extends Controller
             'kode' => 'nullable|string|max:20',
             'kelas' => ['required', Rule::in(self::KELAS_LIST)],
             'is_aktif' => 'nullable|boolean',
+            'capaian_kuat' => 'nullable|string',
+            'capaian_perlu' => 'nullable|string',
         ]);
     }
 }

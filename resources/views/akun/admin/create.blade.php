@@ -19,6 +19,10 @@
 .form-select{appearance:none;background:#F8FAFC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23080A3C'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") no-repeat right 14px center;background-size:16px;cursor:pointer;}
 .form-actions{margin-top:28px;}
 .btn-submit{background:#1D4ED8;}
+.roles-group{grid-column:span 2;}
+.roles-check{display:flex;flex-wrap:wrap;gap:10px 18px;}
+.roles-check-item{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--navy);cursor:pointer;}
+.form-hint{font-size:12.5px;color:var(--sub);margin-top:6px;}
 @media(max-width:900px){
     .form-grid{grid-template-columns:1fr;}
 }
@@ -44,6 +48,7 @@
 <div class="form-group"><label class="form-label">Tanggal Lahir</label><input type="date" name="tanggal_lahir" class="form-input" value="{{ old('tanggal_lahir') }}" required>@error('tanggal_lahir')<span class="form-error">{{ $message }}</span>@enderror</div>
 <div class="form-group"><label class="form-label">Agama</label><select name="agama" class="form-select" required><option value="">-- Pilih --</option>@foreach(['Islam','Kristen','Katolik','Hindu','Budha','Konghucu'] as $a)<option value="{{ $a }}" {{ old('agama') == $a ? 'selected' : '' }}>{{ $a }}</option>@endforeach</select>@error('agama')<span class="form-error">{{ $message }}</span>@enderror</div>
 <div class="form-group"><label class="form-label">Jenis Kelamin</label><select name="jenis_kelamin" class="form-select" required><option value="">-- Pilih --</option><option value="L" {{ old('jenis_kelamin') == 'L' ? 'selected' : '' }}>Laki-laki</option><option value="P" {{ old('jenis_kelamin') == 'P' ? 'selected' : '' }}>Perempuan</option></select>@error('jenis_kelamin')<span class="form-error">{{ $message }}</span>@enderror</div>
+<div class="form-group roles-group"><label class="form-label">Peran Tambahan <small style="font-weight:400;color:var(--sub);">(opsional)</small></label><div class="roles-check">@php $primary = 'admin'; $selected = old('roles', []); @endphp@foreach(\App\Models\Role::orderBy('id')->get() as $r)@continue($r->kode === $primary)<label class="roles-check-item"><input type="checkbox" name="roles[]" value="{{ $r->kode }}" {{ in_array($r->kode, $selected) ? 'checked' : '' }}>{{ $r->label }}</label>@endforeach</div><div class="form-hint">Contoh: Operator sekaligus guru/wali kelas → centang "Guru".</div></div>
 </div>
 <div class="form-actions"><a href="{{ route('users.index', ['role' => 'admin']) }}" class="btn-cancel">Batal</a><button type="submit" class="btn-submit">Simpan</button></div>
 </form></div></main></div>

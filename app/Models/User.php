@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -43,6 +44,15 @@ class User extends Authenticatable
     ];
 
     // --- RELASI ---
+
+    /**
+     * Relasi many-to-many ke tabel roles (pivot role_user).
+     * Satu user dapat memiliki lebih dari satu peran.
+     */
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class);
+    }
 
     public function prestasi(): HasMany
     {
@@ -181,17 +191,27 @@ class User extends Authenticatable
     // Logika keamanan untuk role
 
     /**
-     * Memeriksa apakah user memiliki role tertentu
-     * Digunakan pada middleware RoleManager yang kami buat sebelumnya
+     * Memeriksa apakah user memiliki role tertentu.
+     * Mengecek via pivot role_user terlebih dahulu, lalu fallback ke kolom role legacy.
+     * Digunakan pada middleware RoleMiddleware dan pengecekan di controller.
      */
     public function hasRole(string|array $roles): bool
     {
-        // Jika yang dimasukkan berupa array (misal: ['admin', 'guru'])
-        if (is_array($roles)) {
-            return in_array($this->role, $roles);
-        }
+        $roles = (array) $roles;
 
-        // Jika yang dimasukkan berupa string tunggal (misal: 'siswa')
-        return $this->role === $roles;
+        // Multi-role: cukup salah satu role yang cocok
+        return $this->roles()->whereIn('kode', $roles)->exists()
+            || in_array($this->role, $roles, true);
+    }
+
+    /**
+     * Menetapkan (sync) peran user berdasarkan kode role.
+     * Contoh: $user->assignRoles(['admin', 'guru']);
+     */
+    public function assignRoles(array $kodeRoles): void
+    {
+        $this->roles()->sync(
+            Role::whereIn('kode', $kodeRoles)->pluck('id')->all()
+        );
     }
 }

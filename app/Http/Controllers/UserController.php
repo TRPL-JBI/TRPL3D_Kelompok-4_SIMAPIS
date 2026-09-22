@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
@@ -24,10 +26,13 @@ class UserController extends Controller
             abort(404);
         }
 
-        // Ambil data user dari database yang memiliki role sesuai parameter tersebut
-        // Catatan: Nilai role disesuaikan dengan enum/string di DB Anda (misal: 'kepala sekolah' disesuaikan ke folder 'kepsek')
+        // Pemetaan parameter URL (kepsek) → nilai role DB (kepala sekolah)
         $dbRole = $role === 'kepsek' ? 'kepala sekolah' : $role;
-        $users = User::where('role', $dbRole)->get();
+
+        // Ambil data user yang memiliki role tersebut (via pivot role_user)
+        $users = User::whereHas('roles', fn ($q) => $q->where('kode', $dbRole))
+            ->orderBy('nama')
+            ->get();
 
         // Mengembalikan view secara dinamis, contoh: akun.guru.index atau akun.siswa.index
         return view("akun.{$role}.index", compact('users', 'role'));
@@ -63,11 +68,17 @@ class UserController extends Controller
             'email'           => 'required|string|email|max:255|unique:users,email',
             'password'        => 'required|string|min:8',
             'role'            => ['required', Rule::in(['admin', 'siswa', 'guru', 'kepala sekolah'])],
+            'roles'           => ['nullable', 'array'],
+            'roles.*'         => ['nullable', Rule::in(['admin', 'siswa', 'guru', 'kepala sekolah'])],
         ]);
 
-        User::create($validated);
+        $user = User::create(Arr::except($validated, ['roles']));
 
-        // Cari tahu folder pasca redirect berdasarkan data role yang baru disimpan
+        // Peran = role utama + peran tambahan (deduplikasi)
+        $roleCodes = array_values(array_unique(array_merge([$validated['role']], $validated['roles'] ?? [])));
+        $user->assignRoles($roleCodes);
+
+        // Cari tahu folder pasca redirect berdasarkan data role utama yang baru disimpan
         $targetRole = $validated['role'] === 'kepala sekolah' ? 'kepsek' : $validated['role'];
 
         return redirect()->route('users.index', ['role' => $targetRole])
@@ -105,13 +116,19 @@ class UserController extends Controller
             'email'           => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password'        => 'nullable|string|min:8',
             'role'            => ['required', Rule::in(['admin', 'siswa', 'guru', 'kepala sekolah'])],
+            'roles'           => ['nullable', 'array'],
+            'roles.*'         => ['nullable', Rule::in(['admin', 'siswa', 'guru', 'kepala sekolah'])],
         ]);
 
         if (empty($validated['password'])) {
             unset($validated['password']);
         }
 
-        $user->update($validated);
+        $user->update(Arr::except($validated, ['roles']));
+
+        // Peran = role utama + peran tambahan (deduplikasi)
+        $roleCodes = array_values(array_unique(array_merge([$validated['role']], $validated['roles'] ?? [])));
+        $user->assignRoles($roleCodes);
         
         $targetRole = $user->role === 'kepala sekolah' ? 'kepsek' : $user->role;
 

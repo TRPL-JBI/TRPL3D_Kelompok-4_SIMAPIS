@@ -22,6 +22,10 @@
 .form-actions{display:flex;gap:12px;margin-top:28px;justify-content:flex-end;}
 .btn-submit{background:#1D4ED8;color:var(--w);border:none;padding:12px 28px;border-radius:8px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;}
 .btn-submit:hover{opacity:.9;}
+.roles-group{grid-column:span 2;}
+.roles-check{display:flex;flex-wrap:wrap;gap:10px 18px;}
+.roles-check-item{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--navy);cursor:pointer;}
+.form-hint{font-size:12.5px;color:var(--sub);margin-top:6px;}
 </style>
 </head>
 <body>
@@ -98,6 +102,17 @@
                         @error('jenis_kelamin')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
 
+                <div class="form-group roles-group">
+                    <label class="form-label">Peran Tambahan <small style="font-weight:400;color:var(--sub);">(opsional)</small></label>
+                    <div class="roles-check">
+                        @php $primary = 'guru'; $selected = old('roles', []); @endphp
+                        @foreach(\App\Models\Role::orderBy('id')->get() as $r)
+                            @continue($r->kode === $primary)
+                            <label class="roles-check-item"><input type="checkbox" name="roles[]" value="{{ $r->kode }}" {{ in_array($r->kode, $selected) ? 'checked' : '' }}>{{ $r->label }}</label>
+                        @endforeach
+                    </div>
+                    <div class="form-hint">Contoh: Guru sekaligus operator sistem → centang "Administrator".</div>
+                </div>
                 </div>
                 <div class="form-actions">
                     <a href="{{ route('users.index', ['role' => 'guru']) }}" class="btn-cancel">Batal</a>

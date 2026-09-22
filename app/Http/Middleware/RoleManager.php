@@ -15,14 +15,12 @@ class RoleManager
             return redirect()->route('login');
         }
 
-        $authUserRole = Auth::user()->role;
-
-        // Cek apakah role user saat ini sama dengan role yang dibutuhkan route
-        if ($authUserRole == $role) {
+// Cek apakah user memiliki role yang dibutuhkan route (via pivot role_user)
+        if (Auth::user()->hasRole($role)) {
             return $next($request);
         }
-
         // Jika tidak sesuai, arahkan ke dashboard masing-masing atau abort
+        $authUserRole = Auth::user()->role;
         return match ($authUserRole) {
             'admin' => redirect()->route('admin.beranda'),
             'guru' => redirect()->route('guru.beranda'),

@@ -21,17 +21,25 @@
         <div class="header"><div class="header-left"><h1>Data Template Rapor</h1></div><a href="{{ route('template-rapor.create') }}" class="btn-add"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>Tambah Template</a></div>
         <div class="card-table">
             <table>
-                <thead><tr><th>No</th><th>Kelas</th><th>Nama Sekolah</th><th>NPSN</th><th>Logo</th><th>Aksi</th></tr></thead>
+                <thead><tr><th>No</th><th>Kelas</th><th>Nama Sekolah</th><th>Logo</th><th>Aksi</th></tr></thead>
                 <tbody>
                 @forelse($templates as $i => $t)
                 <tr>
                     <td>{{ $i + 1 }}</td>
                     <td><strong>{{ $t->kelas }}</strong></td>
                     <td>{{ $t->nama_sekolah }}</td>
-                    <td>{{ $t->npsn ?? '-' }}</td>
                     <td>
-                        @if($t->logo_path)
-                            <img src="{{ asset('storage/' . $t->logo_path) }}" alt="Logo {{ $t->nama_sekolah }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+                        @if($t->logo_path || $t->logo_tut_wuri_path)
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                @if($t->logo_tut_wuri_path)
+                                    <img src="{{ asset('storage/' . $t->logo_tut_wuri_path) }}" alt="Logo Tut Wuri" style="width:40px;height:40px;border-radius:50%;object-fit:cover;" title="Logo Tut Wuri Handayani">
+                                @else
+                                    <img src="{{ asset('images/tut-wuri-handayani.png') }}" alt="Logo Tut Wuri" style="width:40px;height:40px;border-radius:50%;object-fit:cover;" title="Logo Tut Wuri Handayani (bawaan)">
+                                @endif
+                                @if($t->logo_path)
+                                    <img src="{{ asset('storage/' . $t->logo_path) }}" alt="Logo {{ $t->nama_sekolah }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;" title="Logo Sekolah">
+                                @endif
+                            </div>
                         @else
                             <span style="color:var(--sub);font-size:12px;">-</span>
                         @endif
@@ -44,7 +52,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="empty">Belum ada template rapor. Tambahkan template untuk setiap kelas.</td></tr>
+                <tr><td colspan="5" class="empty">Belum ada template rapor. Tambahkan template untuk setiap kelas.</td></tr>
                 @endforelse
                 </tbody>
             </table>

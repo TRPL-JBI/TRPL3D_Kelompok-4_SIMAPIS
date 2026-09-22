@@ -30,7 +30,7 @@ class NilaiEkstrakurikulerController extends Controller
         $nilaiBySiswa = collect();
 
         if ($kelas && $tahunAjaranId) {
-            $siswa = User::where('role', 'siswa')->where('kelas', $kelas)->orderBy('nama')->get();
+            $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))->where('kelas', $kelas)->orderBy('nama')->get();
 
             $nilaiBySiswa = NilaiEkstrakurikuler::where('tahun_ajaran_id', $tahunAjaranId)
                 ->whereIn('user_id', $siswa->pluck('id'))
@@ -111,22 +111,12 @@ class NilaiEkstrakurikulerController extends Controller
     {
         $guru = auth()->user();
 
-        if ($guru->hasRole('guru')) {
-            return WaliKelas::where('guru_id', $guru->id)->pluck('kelas');
-        }
-
-        return collect(['I (Satu)', 'II (Dua)', 'III (Tiga)', 'IV (Empat)', 'V (Lima)', 'VI (Enam)']);
+        return WaliKelas::where('guru_id', $guru->id)->pluck('kelas');
     }
 
     private function bolehAksesKelas($kelas)
     {
-        $guru = auth()->user();
-
-        if ($guru->hasRole('guru')) {
-            return $this->kelasDiampu()->contains($kelas);
-        }
-
-        return true;
+        return $this->kelasDiampu()->contains($kelas);
     }
 
     private function deskripsiOtomatis($predikat)

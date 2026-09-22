@@ -24,10 +24,10 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
-        $userRole = Auth::user()->role;
+        $user = Auth::user();
 
-        // Cek apakah role user ada di daftar role yang diizinkan
-        if (!in_array($userRole, $roles)) {
+        // Cek apakah role user ada di daftar role yang diizinkan (via pivot role_user + fallback kolom legacy)
+        if (! $user->hasRole($roles)) {
             // Sudah login tapi role tidak sesuai → 403 Forbidden
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
