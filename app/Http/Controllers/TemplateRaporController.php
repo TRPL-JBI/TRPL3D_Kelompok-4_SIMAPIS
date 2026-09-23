@@ -10,7 +10,14 @@ class TemplateRaporController extends Controller
 {
     public function index()
     {
-        $templates = TemplateRapor::orderByRaw("FIELD(kelas, 'I (Satu)', 'II (Dua)', 'III (Tiga)', 'IV (Empat)', 'V (Lima)', 'VI (Enam)')")
+        $templates = TemplateRapor::orderByRaw("CASE kelas ".
+                "WHEN 'I (Satu)' THEN 1 ".
+                "WHEN 'II (Dua)' THEN 2 ".
+                "WHEN 'III (Tiga)' THEN 3 ".
+                "WHEN 'IV (Empat)' THEN 4 ".
+                "WHEN 'V (Lima)' THEN 5 ".
+                "WHEN 'VI (Enam)' THEN 6 ".
+                "ELSE 7 END")
             ->get();
 
         return view('template_rapor.index', compact('templates'));
