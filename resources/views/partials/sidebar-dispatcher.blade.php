@@ -1,6 +1,6 @@
 <aside class="sb" id="sb">
     <div class="sb-logo">
-        <img src="{{ asset('images/logo-sd.png') }}" alt="Logo">
+        <img src="{{ asset('images/logo-sd.webp') }}" alt="Logo">
         <div class="sb-logo-txt">SIMAPIS<small>SD NEGERI 2 BENGKAK</small></div>
     </div>
     <nav class="sb-nav">

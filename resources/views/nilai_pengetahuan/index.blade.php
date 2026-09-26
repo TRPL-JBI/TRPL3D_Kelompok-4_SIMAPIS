@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Input Nilai Pengetahuan – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-    .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
-    .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
-    .nilai-input { width:90px; text-align:center; }
-    .deskripsi-cell { font-size:12px; color:var(--sub); }
-    .status-msg { padding:10px 14px; border-radius:8px; font-size:13px; font-weight:500; margin-bottom:16px; }
-    .status-ok { background:#e6f4ea; border:1px solid #b7e1cd; color:#137333; }
-    .status-info { background:#e8f0fe; border:1px solid #b7cdf4; color:#1a56db; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Input Nilai Pengetahuan - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+        .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
+        .nilai-input { width:90px; text-align:center; }
+        .deskripsi-cell { font-size:12px; color:var(--sub); }
+        .status-msg { padding:10px 14px; border-radius:8px; font-size:13px; font-weight:500; margin-bottom:16px; }
+        .status-ok { background:#e6f4ea; border:1px solid #b7e1cd; color:#137333; }
+        .status-info { background:#e8f0fe; border:1px solid #b7cdf4; color:#1a56db; }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

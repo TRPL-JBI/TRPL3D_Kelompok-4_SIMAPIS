@@ -1,73 +1,75 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Konfirmasi Data Ijazah – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<meta name="csrf-token" content="{{ csrf_token() }}">
-<style>
-:root{
-    --navy:#080A3C; --navy2:#1a1d6e;
-    --sbg:#E8EAF6; --sw:200px;
-    --gold:#F5C518; --hbg-c:#FFCC3E;
-    --w:#fff; --pbg:#F0F2FA; --sub:#6B7280;
-    --green:#10B981; --red:#EF4444;
-    --font:'Poppins',sans-serif; --ease:.22s ease;
-    --r:16px; --sh:6px 6px 16px 0px rgba(3,0,71,.50);
-    --bd:#D5D8F0; --tb-c:#E1E5F4;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Konfirmasi Data Ijazah - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    <style>
+        :root{
+            --navy:#080A3C; --navy2:#1a1d6e;
+            --sbg:#E8EAF6; --sw:200px;
+            --gold:#F5C518; --hbg-c:#FFCC3E;
+            --w:#fff; --pbg:#F0F2FA; --sub:#6B7280;
+            --green:#10B981; --red:#EF4444;
+            --font:'Poppins',sans-serif; --ease:.22s ease;
+            --r:16px; --sh:6px 6px 16px 0px rgba(3,0,71,.50);
+            --bd:#D5D8F0; --tb-c:#E1E5F4;
+        }
 
 
-.konfirmasi-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
-.preview-col{position:sticky;top:32px;display:flex;flex-direction:column;}
-.preview-card,.confirm-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);}
-.preview-card{flex:1;}
+        .konfirmasi-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+        .preview-col{position:sticky;top:32px;display:flex;flex-direction:column;}
+        .preview-card,.confirm-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);}
+        .preview-card{flex:1;}
 
-/* Steps */
-.steps{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:28px;}
-.step{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--sub);}
-.step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font-size:11px;font-weight:700;border:2px solid var(--bd);color:var(--bd);}
-.step.done .step-num{background:var(--green);color:var(--w);border-color:var(--green);}
-.step.active .step-num{background:var(--navy);color:var(--w);border-color:var(--navy);}
-.step-line{width:24px;height:2px;background:var(--bd);flex-shrink:0;}
+        /* Steps */
+        .steps{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:28px;}
+        .step{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--sub);}
+        .step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+            font-size:11px;font-weight:700;border:2px solid var(--bd);color:var(--bd);}
+        .step.done .step-num{background:var(--green);color:var(--w);border-color:var(--green);}
+        .step.active .step-num{background:var(--navy);color:var(--w);border-color:var(--navy);}
+        .step-line{width:24px;height:2px;background:var(--bd);flex-shrink:0;}
 
-.student-info{display:flex;align-items:center;gap:14px;padding:16px;background:var(--sbg);border-radius:12px;margin-bottom:24px;}
-.student-av{width:44px;height:44px;border-radius:12px;background:var(--w);
-    display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--navy);flex-shrink:0;}
-.student-name{font-size:14px;font-weight:700;color:var(--navy);}
-.student-nisn{font-size:11px;color:var(--sub);}
+        .student-info{display:flex;align-items:center;gap:14px;padding:16px;background:var(--sbg);border-radius:12px;margin-bottom:24px;}
+        .student-av{width:44px;height:44px;border-radius:12px;background:var(--w);
+            display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--navy);flex-shrink:0;}
+        .student-name{font-size:14px;font-weight:700;color:var(--navy);}
+        .student-nisn{font-size:11px;color:var(--sub);}
 
-.ocr-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;
-    font-size:10px;font-weight:600;background:#FEF9C3;color:#92400e;margin-bottom:16px;}
+        .ocr-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;
+            font-size:10px;font-weight:600;background:#FEF9C3;color:#92400e;margin-bottom:16px;}
 
-.form-group{margin-bottom:16px;}
-.form-label{display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px;}
-.form-label .tag{font-weight:400;color:var(--sub);font-size:10px;}
-.form-input{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--bd);
-    font-family:var(--font);font-size:13px;background:var(--w);outline:none;transition:border var(--ease);}
-.form-input:focus{border-color:var(--navy);}
-.form-input:disabled{background:#f3f4f6;color:#9CA3AF;}
-.form-input.ocr{background:#fffbeb;border-color:#fcd34d;}
-.form-input.ocr:focus{border-color:#f59e0b;}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+        .form-group{margin-bottom:16px;}
+        .form-label{display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px;}
+        .form-label .tag{font-weight:400;color:var(--sub);font-size:10px;}
+        .form-input{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--bd);
+            font-family:var(--font);font-size:13px;background:var(--w);outline:none;transition:border var(--ease);}
+        .form-input:focus{border-color:var(--navy);}
+        .form-input:disabled{background:#f3f4f6;color:#9CA3AF;}
+        .form-input.ocr{background:#fffbeb;border-color:#fcd34d;}
+        .form-input.ocr:focus{border-color:#f59e0b;}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 
-.confirm-footer{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);}
+        .confirm-footer{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);}
 
-@media(max-width:900px){
-    .konfirmasi-grid{grid-template-columns:1fr;}
-    .preview-col{position:static;}
-    .confirm-card{padding:20px;}
-    .form-row{grid-template-columns:1fr;}
-    .confirm-footer{flex-direction:column;}
-    .steps{gap:4px;}
-    .step-line{width:16px;}
-}
-</style>
+        @media(max-width:900px){
+            .konfirmasi-grid{grid-template-columns:1fr;}
+            .preview-col{position:static;}
+            .confirm-card{padding:20px;}
+            .form-row{grid-template-columns:1fr;}
+            .confirm-footer{flex-direction:column;}
+            .steps{gap:4px;}
+            .step-line{width:16px;}
+        }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

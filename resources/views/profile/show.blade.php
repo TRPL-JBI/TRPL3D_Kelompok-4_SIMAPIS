@@ -1,73 +1,74 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Profil – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-/* Profil layout */
-.profil-wrap{display:flex;flex-direction:column;gap:24px;}
-.profil-grid{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Profil - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        /* Profil layout */
+        .profil-wrap{display:flex;flex-direction:column;gap:24px;}
+        .profil-grid{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;}
 
-/* Card utama */
-.pcard{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
-.pcard-body-desktop{display:flex;align-items:flex-start;gap:32px;padding:32px;}
-.pcard-ava-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:120px;}
-.p-ava-box-lg{width:120px;height:120px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:var(--gold);margin-bottom:12px;flex-shrink:0;}
+        /* Card utama */
+        .pcard{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
+        .pcard-body-desktop{display:flex;align-items:flex-start;gap:32px;padding:32px;}
+        .pcard-ava-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:120px;}
+        .p-ava-box-lg{width:120px;height:120px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:var(--gold);margin-bottom:12px;flex-shrink:0;}
 
-/* Info list */
-.info-list{flex:1;display:flex;flex-direction:column;gap:0;}
-.info-row{display:flex;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--pbg);}
-.info-row:last-child{border-bottom:none;}
-.info-key{font-size:13px;font-weight:700;color:var(--label-c);min-width:160px;flex-shrink:0;}
-.info-sep{font-size:13px;font-weight:700;color:var(--label-c);margin:0 8px;flex-shrink:0;}
-.info-val{font-size:13px;font-weight:500;color:var(--label-c);}
-.info-val.status-active{color:var(--green);font-weight:700;}
+        /* Info list */
+        .info-list{flex:1;display:flex;flex-direction:column;gap:0;}
+        .info-row{display:flex;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--pbg);}
+        .info-row:last-child{border-bottom:none;}
+        .info-key{font-size:13px;font-weight:700;color:var(--label-c);min-width:160px;flex-shrink:0;}
+        .info-sep{font-size:13px;font-weight:700;color:var(--label-c);margin:0 8px;flex-shrink:0;}
+        .info-val{font-size:13px;font-weight:500;color:var(--label-c);}
+        .info-val.status-active{color:var(--green);font-weight:700;}
 
-/* Side cards */
-.side-cards{display:flex;flex-direction:column;gap:24px;}
-.scard{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);padding:24px;}
-.scard-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px;padding-bottom:12px;border-bottom:1.5px solid var(--pbg);}
-.scard-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--pbg);}
-.scard-row:last-child{border-bottom:none;}
-.scard-ico{width:20px;height:20px;flex-shrink:0;color:var(--sub);}
-.scard-ico svg{width:20px;height:20px;}
-.scard-key{font-size:12.5px;font-weight:600;color:var(--navy);min-width:96px;}
-.scard-sep{font-size:12.5px;color:var(--sub);margin:0 4px;}
-.scard-val{font-size:12.5px;font-weight:500;color:var(--sub);}
-.scard-text{font-size:12.5px;font-weight:500;color:var(--sub);line-height:1.7;}
+        /* Side cards */
+        .side-cards{display:flex;flex-direction:column;gap:24px;}
+        .scard{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);padding:24px;}
+        .scard-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px;padding-bottom:12px;border-bottom:1.5px solid var(--pbg);}
+        .scard-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--pbg);}
+        .scard-row:last-child{border-bottom:none;}
+        .scard-ico{width:20px;height:20px;flex-shrink:0;color:var(--sub);}
+        .scard-ico svg{width:20px;height:20px;}
+        .scard-key{font-size:12.5px;font-weight:600;color:var(--navy);min-width:96px;}
+        .scard-sep{font-size:12.5px;color:var(--sub);margin:0 4px;}
+        .scard-val{font-size:12.5px;font-weight:500;color:var(--sub);}
+        .scard-text{font-size:12.5px;font-weight:500;color:var(--sub);line-height:1.7;}
 
-/* Badge */
-.badge-active{display:inline-block;background:#D1FAE5;color:var(--green);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+        /* Badge */
+        .badge-active{display:inline-block;background:#D1FAE5;color:var(--green);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
 
-/* Mobile cards */
-.mobile-avatar-card{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:8px;}
-.mobile-pcard{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);padding:24px;}
-.mobile-pcard-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px;}
-.mobile-row{padding:8px 0;border-bottom:1px solid var(--pbg);}
-.mobile-row:last-child{border-bottom:none;}
-.mobile-row-key{font-size:10px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
-.mobile-row-val{font-size:13px;font-weight:600;color:var(--navy);}
-.mobile-row-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+        /* Mobile cards */
+        .mobile-avatar-card{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+        .mobile-pcard{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);padding:24px;}
+        .mobile-pcard-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px;}
+        .mobile-row{padding:8px 0;border-bottom:1px solid var(--pbg);}
+        .mobile-row:last-child{border-bottom:none;}
+        .mobile-row-key{font-size:10px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+        .mobile-row-val{font-size:13px;font-weight:600;color:var(--navy);}
+        .mobile-row-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
 
-@media(max-width:900px){
-    .profil-grid{grid-template-columns:1fr;}
-    .pcard-body-desktop{flex-direction:column;align-items:center;gap:24px;padding:24px;}
-    .pcard-ava-col{width:100%;}
-    .p-ava-box-lg{margin:0 auto 12px;}
-    .info-key{min-width:130px;}
-}
-@media(max-width:480px){
-    .pcard-body-desktop{padding:20px 16px;}
-    .info-key{min-width:110px;font-size:12px;}
-    .info-val{font-size:12px;}
-    .info-sep{font-size:12px;}
-}
-</style>
+        @media(max-width:900px){
+            .profil-grid{grid-template-columns:1fr;}
+            .pcard-body-desktop{flex-direction:column;align-items:center;gap:24px;padding:24px;}
+            .pcard-ava-col{width:100%;}
+            .p-ava-box-lg{margin:0 auto 12px;}
+            .info-key{min-width:130px;}
+        }
+        @media(max-width:480px){
+            .pcard-body-desktop{padding:20px 16px;}
+            .info-key{min-width:110px;font-size:12px;}
+            .info-val{font-size:12px;}
+            .info-sep{font-size:12px;}
+        }
+    </style>
 </head>
 <body>
 

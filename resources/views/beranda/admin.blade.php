@@ -1,50 +1,51 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Dashboard Admin – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.pg-title{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:28px;}
-.sg{display:grid;gap:48px;margin-bottom:48px;}
-.sg.c3{grid-template-columns:repeat(auto-fill, 384px);}
-.sg.c2{grid-template-columns:384px;}
-.sg.c1{grid-template-columns:384px;}
-.sc{background:var(--w);border-radius:var(--r);padding:24px;min-height:200px;box-shadow:6px 6px 16px 0px rgba(3,0,71,.50);width:384px;height:200px;display:flex;flex-direction:column;justify-content:space-between;}
-.sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;}
-.sc-lbl{font-size:13px;font-weight:600;color:var(--navy);}
-.sc-ico{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
-.sc-ico img{width:100%;height:100%;object-fit:cover;border-radius:14px;}
-.sc-val{font-size:36px;font-weight:800;color:var(--navy);line-height:1.1;margin:8px 0 12px;}
-.sc-tr{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;}
-.sc-tr svg{width:16px;height:16px;}
-.sc-tr.up{color:var(--green);}
-.sc-tr.dn{color:var(--red);}
-.tr-t{color:var(--sub);font-weight:400;}
-.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;}
-.cc{background:var(--w);border-radius:var(--r);padding:24px;box-shadow:6px 6px 16px 0px rgba(3,0,71,.50);}
-.cc-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px;}
-.cc-leg{display:flex;gap:16px;margin-bottom:16px;}
-.leg{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--sub);}
-.dot{width:8px;height:8px;border-radius:50%;}
-.cc canvas{width:100%!important;height:200px!important;}
-@media(max-width:900px){
-    .sg{gap:24px;margin-bottom:24px;}
-    .sg.c3,.sg.c2,.sg.c1{grid-template-columns:1fr;gap:24px;max-width:none;}
-    .cg{grid-template-columns:1fr;gap:24px;}
-    .sc{min-height:160px;max-width:338px;width:100%;margin-left:auto;margin-right:auto;padding:20px;}
-    .cc{max-width:338px;width:100%;margin-left:auto;margin-right:auto;}
-    .sc-val{font-size:28px;margin:6px 0 10px;}
-    .sc-ico{width:48px;height:48px;}
-}
-@media(max-width:480px){
-    .sc-val{font-size:26px;}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Dashboard Admin - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .pg-title{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:28px;}
+        .sg{display:grid;gap:48px;margin-bottom:48px;}
+        .sg.c3{grid-template-columns:repeat(auto-fill, 384px);}
+        .sg.c2{grid-template-columns:384px;}
+        .sg.c1{grid-template-columns:384px;}
+        .sc{background:var(--w);border-radius:var(--r);padding:24px;min-height:200px;box-shadow:6px 6px 16px 0px rgba(3,0,71,.50);width:384px;height:200px;display:flex;flex-direction:column;justify-content:space-between;}
+        .sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;}
+        .sc-lbl{font-size:13px;font-weight:600;color:var(--navy);}
+        .sc-ico{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+        .sc-ico img{width:100%;height:100%;object-fit:cover;border-radius:14px;}
+        .sc-val{font-size:36px;font-weight:800;color:var(--navy);line-height:1.1;margin:8px 0 12px;}
+        .sc-tr{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;}
+        .sc-tr svg{width:16px;height:16px;}
+        .sc-tr.up{color:var(--green);}
+        .sc-tr.dn{color:var(--red);}
+        .tr-t{color:var(--sub);font-weight:400;}
+        .cg{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;}
+        .cc{background:var(--w);border-radius:var(--r);padding:24px;box-shadow:6px 6px 16px 0px rgba(3,0,71,.50);}
+        .cc-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+        .cc-leg{display:flex;gap:16px;margin-bottom:16px;}
+        .leg{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--sub);}
+        .dot{width:8px;height:8px;border-radius:50%;}
+        .cc canvas{width:100%!important;height:200px!important;}
+        @media(max-width:900px){
+            .sg{gap:24px;margin-bottom:24px;}
+            .sg.c3,.sg.c2,.sg.c1{grid-template-columns:1fr;gap:24px;max-width:none;}
+            .cg{grid-template-columns:1fr;gap:24px;}
+            .sc{min-height:160px;max-width:338px;width:100%;margin-left:auto;margin-right:auto;padding:20px;}
+            .cc{max-width:338px;width:100%;margin-left:auto;margin-right:auto;}
+            .sc-val{font-size:28px;margin:6px 0 10px;}
+            .sc-ico{width:48px;height:48px;}
+        }
+        @media(max-width:480px){
+            .sc-val{font-size:26px;}
+        }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

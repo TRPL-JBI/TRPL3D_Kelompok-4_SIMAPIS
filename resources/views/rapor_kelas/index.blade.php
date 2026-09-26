@@ -1,23 +1,24 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Rapor Kelas – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-    .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
-    .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
-    .nilai-cell { width:70px; text-align:center; }
-    .sec-title { font-size:15px; font-weight:700; color:var(--navy); margin:24px 0 10px; }
-    .ekstra-chip { display:inline-block; background:#eef5ff; color:#0D5598; border:1px solid #cfe2ff; border-radius:20px; padding:3px 10px; font-size:12px; margin:2px 3px 2px 0; }
-    table.rapor-table { width:100%; border-collapse:collapse; font-size:13px; }
-    table.rapor-table th, table.rapor-table td { border:1px solid #e3e8ef; padding:6px 8px; text-align:left; vertical-align:middle; }
-    table.rapor-table th { background:#f2f5f9; color:var(--navy); font-weight:600; position:sticky; top:0; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Rapor Kelas - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+        .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
+        .nilai-cell { width:70px; text-align:center; }
+        .sec-title { font-size:15px; font-weight:700; color:var(--navy); margin:24px 0 10px; }
+        .ekstra-chip { display:inline-block; background:#eef5ff; color:#0D5598; border:1px solid #cfe2ff; border-radius:20px; padding:3px 10px; font-size:12px; margin:2px 3px 2px 0; }
+        table.rapor-table { width:100%; border-collapse:collapse; font-size:13px; }
+        table.rapor-table th, table.rapor-table td { border:1px solid #e3e8ef; padding:6px 8px; text-align:left; vertical-align:middle; }
+        table.rapor-table th { background:#f2f5f9; color:var(--navy); font-weight:600; position:sticky; top:0; }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>
@@ -53,9 +54,9 @@
                     </select>
                 </div>
                 <div style="display:flex;gap:8px;">
-                    <button type="submit" class="btn-submit" style="width:auto;padding:0 24px;margin-top:0;">Tampilkan</button>
+                    <button type="submit" class="btn-submit">Tampilkan</button>
                     @if(request('kelas') || request('tahun_ajaran_id'))
-                        <a href="{{ route('rapor-kelas.index') }}" class="btn-cancel">Reset</a>
+                        <a href="{{ route('rapor-kelas.index') }}" class="btn btn-reset">Reset</a>
                     @endif
                 </div>
             </div>

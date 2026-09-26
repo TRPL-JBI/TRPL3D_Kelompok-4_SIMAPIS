@@ -1,42 +1,43 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Upload Prestasi – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<meta name="csrf-token" content="{{ csrf_token() }}">
-<style>
-.upload-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);max-width:600px;margin:0 auto;}
-.upload-head{display:flex;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid var(--tb-c);margin-bottom:24px;}
-.upload-av{width:48px;height:48px;border-radius:12px;background:var(--sbg);
-    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--navy);flex-shrink:0;}
-.upload-name{font-size:15px;font-weight:700;color:var(--navy);}
-.upload-nisn{font-size:11px;color:var(--sub);}
-.file-zone{border:2px dashed var(--bd);border-radius:12px;padding:32px 20px;
-    text-align:center;cursor:pointer;transition:all var(--ease);position:relative;
-    background:var(--pbg);}
-.file-zone:hover{border-color:var(--navy);background:var(--sbg);}
-.file-zone.has-file{border-color:var(--green);background:#f0fdf4;}
-.file-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;}
-.file-zone-icon{width:40px;height:40px;margin:0 auto 10px;
-    color:#9CA3AF;display:flex;align-items:center;justify-content:center;}
-.file-zone-text{font-size:12px;font-weight:500;color:var(--sub);}
-.file-zone-text strong{color:var(--navy);}
-.file-name{font-size:11px;font-weight:600;color:var(--green);margin-top:8px;display:none;}
-.file-zone.has-file .file-name{display:block;}
-.file-zone.has-file .file-zone-text{display:none;}
-.upload-footer{margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);display:flex;gap:12px;justify-content:flex-end;}
-.alert{background:#FEF9C3;border-radius:12px;padding:14px 18px;font-size:12px;font-weight:500;color:var(--navy);margin-bottom:20px;display:flex;align-items:flex-start;gap:10px;}
-.alert svg{width:18px;height:18px;flex-shrink:0;margin-top:1px;}
-@media(max-width:900px){
-    .upload-card{padding:20px;}
-    .upload-footer{flex-direction:column;}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Upload Prestasi - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <style>
+        .upload-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);max-width:600px;margin:0 auto;}
+        .upload-head{display:flex;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid var(--tb-c);margin-bottom:24px;}
+        .upload-av{width:48px;height:48px;border-radius:12px;background:var(--sbg);
+            display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--navy);flex-shrink:0;}
+        .upload-name{font-size:15px;font-weight:700;color:var(--navy);}
+        .upload-nisn{font-size:11px;color:var(--sub);}
+        .file-zone{border:2px dashed var(--bd);border-radius:12px;padding:32px 20px;
+            text-align:center;cursor:pointer;transition:all var(--ease);position:relative;
+            background:var(--pbg);}
+        .file-zone:hover{border-color:var(--navy);background:var(--sbg);}
+        .file-zone.has-file{border-color:var(--green);background:#f0fdf4;}
+        .file-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+        .file-zone-icon{width:40px;height:40px;margin:0 auto 10px;
+            color:#9CA3AF;display:flex;align-items:center;justify-content:center;}
+        .file-zone-text{font-size:12px;font-weight:500;color:var(--sub);}
+        .file-zone-text strong{color:var(--navy);}
+        .file-name{font-size:11px;font-weight:600;color:var(--green);margin-top:8px;display:none;}
+        .file-zone.has-file .file-name{display:block;}
+        .file-zone.has-file .file-zone-text{display:none;}
+        .upload-footer{margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);display:flex;gap:12px;justify-content:flex-end;}
+        .alert{background:#FEF9C3;border-radius:12px;padding:14px 18px;font-size:12px;font-weight:500;color:var(--navy);margin-bottom:20px;display:flex;align-items:flex-start;gap:10px;}
+        .alert svg{width:18px;height:18px;flex-shrink:0;margin-top:1px;}
+        @media(max-width:900px){
+            .upload-card{padding:20px;}
+            .upload-footer{flex-direction:column;}
+        }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

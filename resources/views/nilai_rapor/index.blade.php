@@ -1,40 +1,41 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Nilai Rapor – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-    .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
-    .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
-    .stepper { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; }
-    .st-item { flex:1 1 150px; padding:12px 14px; border:2px solid #e3e8ef; border-radius:12px; cursor:pointer; background:#fff; transition:border-color .2s, background .2s, box-shadow .2s; }
-    .st-item.curr { border-color:#0D5598; background:#eef5ff; box-shadow:0 2px 8px rgba(13,85,152,.12); }
-    .st-item.done { border-color:#9eca9f; }
-    .st-item .num { width:26px;height:26px;border-radius:50%;background:#cdd5df;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-size:13px;margin-right:8px;vertical-align:middle; }
-    .st-item.curr .num { background:#0D5598; }
-    .st-item.done .num { background:#1e7e34; }
-    .st-item .lbl { font-weight:600; color:var(--navy); font-size:13.5px; }
-    .st-item .sub { display:block; font-size:11px; color:var(--sub); margin-top:4px; }
-    .ws-step { display:none; }
-    .ws-step.ws-active { display:block; }
-    .ws-actions { display:flex; gap:10px; margin-top:18px; }
-    .step-note { font-size:12.5px; color:var(--sub); background:#f6f8fb; border:1px solid #e6ebf1; padding:8px 12px; border-radius:8px; margin-bottom:14px; }
-    .wz-input { font-size:12.5px; padding:6px 8px; border-radius:6px; border:1px solid #cdd5df; background:var(--w); color:var(--navy); font-family:var(--font); max-width:90px; }
-    .wz-input-wide { width:100%; max-width:100%; }
-    .mapel-form select, .add-form select, .add-form input { font-size:12.5px; padding:6px 8px; border-radius:6px; border:1px solid #cdd5df; background:var(--w); color:var(--navy); font-family:var(--font); }
-    .ekstra-list { display:flex; flex-direction:column; gap:6px; }
-    .ekstra-item { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--navy); background:#f6f8fb; border:1px solid #e6ebf1; border-radius:8px; padding:6px 10px; }
-    .ekstra-item .badge { font-weight:600; color:#0D5598; }
-    .ekstra-item form { margin-left:auto; }
-    .btn-del { background:none; border:none; cursor:pointer; color:#d64545; font-weight:600; font-size:12px; }
-    .add-form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
-    .st-item .num .mark { font-size:14px; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Nilai Rapor - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+        .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
+        .stepper { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; }
+        .st-item { flex:1 1 150px; padding:12px 14px; border:2px solid #e3e8ef; border-radius:12px; cursor:pointer; background:#fff; transition:border-color .2s, background .2s, box-shadow .2s; }
+        .st-item.curr { border-color:#0D5598; background:#eef5ff; box-shadow:0 2px 8px rgba(13,85,152,.12); }
+        .st-item.done { border-color:#9eca9f; }
+        .st-item .num { width:26px;height:26px;border-radius:50%;background:#cdd5df;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-size:13px;margin-right:8px;vertical-align:middle; }
+        .st-item.curr .num { background:#0D5598; }
+        .st-item.done .num { background:#1e7e34; }
+        .st-item .lbl { font-weight:600; color:var(--navy); font-size:13.5px; }
+        .st-item .sub { display:block; font-size:11px; color:var(--sub); margin-top:4px; }
+        .ws-step { display:none; }
+        .ws-step.ws-active { display:block; }
+        .ws-actions { display:flex; gap:10px; margin-top:18px; }
+        .step-note { font-size:12.5px; color:var(--sub); background:#f6f8fb; border:1px solid #e6ebf1; padding:8px 12px; border-radius:8px; margin-bottom:14px; }
+        .wz-input { font-size:12.5px; padding:6px 8px; border-radius:6px; border:1px solid #cdd5df; background:var(--w); color:var(--navy); font-family:var(--font); max-width:90px; }
+        .wz-input-wide { width:100%; max-width:100%; }
+        .mapel-form select, .add-form select, .add-form input { font-size:12.5px; padding:6px 8px; border-radius:6px; border:1px solid #cdd5df; background:var(--w); color:var(--navy); font-family:var(--font); }
+        .ekstra-list { display:flex; flex-direction:column; gap:6px; }
+        .ekstra-item { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--navy); background:#f6f8fb; border:1px solid #e6ebf1; border-radius:8px; padding:6px 10px; }
+        .ekstra-item .badge { font-weight:600; color:#0D5598; }
+        .ekstra-item form { margin-left:auto; }
+        .btn-del { background:none; border:none; cursor:pointer; color:#d64545; font-weight:600; font-size:12px; }
+        .add-form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+        .st-item .num .mark { font-size:14px; }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>
@@ -74,9 +75,9 @@
                     </select>
                 </div>
                 <div style="display:flex;gap:8px;">
-                    <button type="submit" class="btn-submit" style="width:auto;padding:0 24px;margin-top:0;">Tampilkan</button>
+                    <button type="submit" class="btn-submit">Tampilkan</button>
                     @if($kelas || $tahunAjaranId)
-                        <a href="{{ route('nilai-rapor.index') }}" class="btn-cancel">Reset</a>
+                        <a href="{{ route('nilai-rapor.index') }}" class="btn btn-reset">Reset</a>
                     @endif
                 </div>
             </div>

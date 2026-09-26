@@ -1,66 +1,67 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Cetak Ijazah – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-:root{
-    --navy:#080A3C; --navy2:#1a1d6e;
-    --sbg:#E8EAF6; --sw:200px;
-    --gold:#F5C518; --hbg-c:#FFCC3E;
-    --w:#fff; --pbg:#F0F2FA; --sub:#6B7280;
-    --green:#10B981; --red:#EF4444;
-    --font:'Poppins',sans-serif; --ease:.22s ease;
-    --r:16px; --sh:6px 6px 16px 0px rgba(3,0,71,.50);
-    --bd:#D5D8F0; --tb-c:#E1E5F4;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Cetak Ijazah - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        :root{
+            --navy:#080A3C; --navy2:#1a1d6e;
+            --sbg:#E8EAF6; --sw:200px;
+            --gold:#F5C518; --hbg-c:#FFCC3E;
+            --w:#fff; --pbg:#F0F2FA; --sub:#6B7280;
+            --green:#10B981; --red:#EF4444;
+            --font:'Poppins',sans-serif; --ease:.22s ease;
+            --r:16px; --sh:6px 6px 16px 0px rgba(3,0,71,.50);
+            --bd:#D5D8F0; --tb-c:#E1E5F4;
+        }
 
 
-.cetak-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
-.cetak-card{background:var(--w);border-radius:var(--r);padding:24px;box-shadow:var(--sh);}
-.cetak-card-full{grid-column:1/-1;}
+        .cetak-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+        .cetak-card{background:var(--w);border-radius:var(--r);padding:24px;box-shadow:var(--sh);}
+        .cetak-card-full{grid-column:1/-1;}
 
-.card-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--tb-c);display:flex;align-items:center;gap:8px;}
+        .card-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--tb-c);display:flex;align-items:center;gap:8px;}
 
-.profile-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
-.profile-av{width:48px;height:48px;border-radius:12px;background:var(--sbg);
-    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--navy);flex-shrink:0;}
-.profile-name{font-size:15px;font-weight:700;color:var(--navy);}
-.profile-meta{font-size:11px;color:var(--sub);margin-top:1px;}
+        .profile-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+        .profile-av{width:48px;height:48px;border-radius:12px;background:var(--sbg);
+            display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--navy);flex-shrink:0;}
+        .profile-name{font-size:15px;font-weight:700;color:var(--navy);}
+        .profile-meta{font-size:11px;color:var(--sub);margin-top:1px;}
 
-.preview-frame{background:var(--pbg);border-radius:12px;overflow:hidden;
-    border:2px solid var(--bd);margin-bottom:16px;height:420px;}
-.preview-frame iframe{width:100%;height:100%;border:none;background:var(--w);}
+        .preview-frame{background:var(--pbg);border-radius:12px;overflow:hidden;
+            border:2px solid var(--bd);margin-bottom:16px;height:420px;}
+        .preview-frame iframe{width:100%;height:100%;border:none;background:var(--w);}
 
-.form-group{margin-bottom:18px;}
-.form-label{display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px;}
-.form-input{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--bd);
-    font-family:var(--font);font-size:13px;background:var(--w);outline:none;transition:border var(--ease);}
-.form-input:focus{border-color:var(--navy);}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+        .form-group{margin-bottom:18px;}
+        .form-label{display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:4px;}
+        .form-input{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--bd);
+            font-family:var(--font);font-size:13px;background:var(--w);outline:none;transition:border var(--ease);}
+        .form-input:focus{border-color:var(--navy);}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 
-.action-print{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
+        .action-print{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
 
-@media(max-width:900px){
-    .cetak-grid{grid-template-columns:1fr;}
-    .form-row{grid-template-columns:1fr;}
-    .action-print{flex-direction:column;}
-}
+        @media(max-width:900px){
+            .cetak-grid{grid-template-columns:1fr;}
+            .form-row{grid-template-columns:1fr;}
+            .action-print{flex-direction:column;}
+        }
 
-@media print{
-    .sb,.tb,.btn-back,.action-print .btn-back{display:none!important;}
-    .main{margin-left:0!important;}
-    .pc{padding:0!important;}
-    .cetak-card{box-shadow:none!important;border:1px solid #ddd;break-inside:avoid;}
-    .preview-frame{height:auto!important;border:none!important;}
-    .preview-frame iframe{height:100vh!important;}
-}
-</style>
+        @media print{
+            .sb,.tb,.btn-back,.action-print .btn-back{display:none!important;}
+            .main{margin-left:0!important;}
+            .pc{padding:0!important;}
+            .cetak-card{box-shadow:none!important;border:1px solid #ddd;break-inside:avoid;}
+            .preview-frame{height:auto!important;border:none!important;}
+            .preview-frame iframe{height:100vh!important;}
+        }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

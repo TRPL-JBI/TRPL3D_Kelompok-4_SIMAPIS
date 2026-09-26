@@ -1,21 +1,22 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Cetak Rapor – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-    .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
-    .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
-    .btn-print { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:600; text-decoration:none; border:none; cursor:pointer; background:#0D5598; color:#fff; font-family:var(--font); transition:opacity .2s; }
-    .btn-print:hover { opacity:.9; }
-    .btn-print svg { width:14px; height:14px; }
-    .btn-print-all { background:#1e7e34; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Cetak Rapor - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+        .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
+        .btn-print { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:600; text-decoration:none; border:none; cursor:pointer; background:#0D5598; color:#fff; font-family:var(--font); transition:opacity .2s; }
+        .btn-print:hover { opacity:.9; }
+        .btn-print svg { width:14px; height:14px; }
+        .btn-print-all { background:#1e7e34; }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>
@@ -51,9 +52,9 @@
                     </select>
                 </div>
                 <div style="display:flex;gap:8px;">
-                    <button type="submit" class="btn-submit" style="width:auto;padding:0 24px;margin-top:0;">Tampilkan</button>
+                    <button type="submit" class="btn-submit">Tampilkan</button>
                     @if(request('kelas') || request('tahun_ajaran_id'))
-                        <a href="{{ route('cetak-rapor.index') }}" class="btn-cancel">Reset</a>
+                        <a href="{{ route('cetak-rapor.index') }}" class="btn btn-reset">Reset</a>
                     @endif
                 </div>
             </div>

@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Kelola Siswa – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.role-tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
-.role-tab{background:var(--w);border:1px solid var(--bd);padding:8px 18px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;color:var(--sub);transition:all .2s;}
-.role-tab:hover{border-color:var(--navy);color:var(--navy);}
-.role-tab.act{background:var(--navy);border-color:var(--navy);color:var(--w);}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Kelola Siswa - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .role-tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+        .role-tab{background:var(--w);border:1px solid var(--bd);padding:8px 18px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;color:var(--sub);transition:all .2s;}
+        .role-tab:hover{border-color:var(--navy);color:var(--navy);}
+        .role-tab.act{background:var(--navy);border-color:var(--navy);color:var(--w);}
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>
@@ -21,7 +22,18 @@
 <div class="main"><header class="tb"><div class="tb-L"><button class="hbg" id="hbg"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="{{ asset('images/logo-sd.png') }}" alt=""><span class="tb-sem">Kelola Akun</span></div><div class="tb-av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div></header>
 <main class="pc">
 @if(session('status'))<div class="status-toast">{{ session('status') }}</div>@endif
-<div class="header"><div class="header-left"><h1>Data Siswa</h1></div><a href="{{ route('users.create', ['role' => 'siswa']) }}" class="btn-add"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>Tambah Siswa</a></div>
+<div class="header">
+    <div class="header-left">
+        <h1>Data Siswa</h1>
+    </div>
+    <a href="{{ route('users.create', ['role' => 'siswa']) }}" class="btn btn-add">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+        Tambah Siswa
+    </a>
+</div>
+
 <div class="role-tabs"><a href="{{ route('users.index', ['role' => 'admin']) }}" class="role-tab">Admin</a><a href="{{ route('users.index', ['role' => 'guru']) }}" class="role-tab">Guru</a><a href="{{ route('users.index', ['role' => 'siswa']) }}" class="role-tab act">Siswa</a><a href="{{ route('users.index', ['role' => 'kepsek']) }}" class="role-tab">Kepala Sekolah</a></div>
 <div class="card-table">
     <table>

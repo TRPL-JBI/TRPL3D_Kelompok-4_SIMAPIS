@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Mata Pelajaran – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Mata Pelajaran - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
 <div class="overlay" id="ov"></div>
@@ -22,7 +23,12 @@
             <div class="header-left">
                 <h1>Data Mata Pelajaran</h1>
             </div>
-            <a href="{{ route('mata-pelajaran.create') }}" class="btn-add"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>Tambah Mapel</a>
+            <a href="{{ route('mata-pelajaran.create') }}" class="btn btn-add">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                </svg>
+                Tambah Mapel
+            </a>
         </div>
 
         <form method="GET" action="{{ route('mata-pelajaran.index') }}" class="form-search" style="margin-bottom:16px;">
@@ -32,7 +38,7 @@
                     <option value="{{ $k }}" {{ request('kelas') == $k ? 'selected' : '' }}>{{ $k }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="btn-submit" style="width:auto;padding:0 24px;margin-top:0;">Filter</button>
+            <button type="submit" class="btn-submit">Filter</button>
             @if(request('kelas'))
                 <a href="{{ route('mata-pelajaran.index') }}" class="btn-cancel">Reset</a>
             @endif

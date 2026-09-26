@@ -1,37 +1,38 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Profil – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.profil-wrap{display:flex;flex-direction:column;gap:24px;}
-.pcard{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
-.pcard-body{display:flex;align-items:flex-start;gap:32px;padding:32px;}
-.p-ava-box{width:80px;height:80px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--gold);flex-shrink:0;}
-.info-list{flex:1;display:flex;flex-direction:column;gap:0;}
-.info-row{display:flex;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--pbg);}
-.info-row:last-child{border-bottom:none;}
-.info-key{font-size:13px;font-weight:700;color:var(--label-c);min-width:150px;flex-shrink:0;}
-.info-sep{font-size:13px;font-weight:700;color:var(--label-c);margin:0 8px;flex-shrink:0;}
-.info-val{font-size:13px;font-weight:500;color:var(--label-c);}
-.form-card{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);padding:28px;max-width:640px;}
-.form-card-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px;}
-.form-card-desc{font-size:12px;color:var(--sub);margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--tb-c);}
-.form-card .form-group{margin-bottom:16px;}
-.form-card .form-actions{margin-top:20px;padding-top:16px;border-top:1px solid var(--tb-c);}
-.form-card.form-card--danger .form-card-title{color:var(--red);}
-.alert-success{background:#D1FAE5;color:#065F46;padding:12px 16px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:20px;}
-@media(max-width:900px){
-    .pcard-body{flex-direction:column;align-items:center;gap:20px;padding:24px;}
-    .info-key{min-width:120px;}
-    .form-card{padding:20px;}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Profil - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .profil-wrap{display:flex;flex-direction:column;gap:24px;}
+        .pcard{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
+        .pcard-body{display:flex;align-items:flex-start;gap:32px;padding:32px;}
+        .p-ava-box{width:80px;height:80px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--gold);flex-shrink:0;}
+        .info-list{flex:1;display:flex;flex-direction:column;gap:0;}
+        .info-row{display:flex;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--pbg);}
+        .info-row:last-child{border-bottom:none;}
+        .info-key{font-size:13px;font-weight:700;color:var(--label-c);min-width:150px;flex-shrink:0;}
+        .info-sep{font-size:13px;font-weight:700;color:var(--label-c);margin:0 8px;flex-shrink:0;}
+        .info-val{font-size:13px;font-weight:500;color:var(--label-c);}
+        .form-card{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);padding:28px;max-width:640px;}
+        .form-card-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+        .form-card-desc{font-size:12px;color:var(--sub);margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--tb-c);}
+        .form-card .form-group{margin-bottom:16px;}
+        .form-card .form-actions{margin-top:20px;padding-top:16px;border-top:1px solid var(--tb-c);}
+        .form-card.form-card--danger .form-card-title{color:var(--red);}
+        .alert-success{background:#D1FAE5;color:#065F46;padding:12px 16px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:20px;}
+        @media(max-width:900px){
+            .pcard-body{flex-direction:column;align-items:center;gap:20px;padding:24px;}
+            .info-key{min-width:120px;}
+            .form-card{padding:20px;}
+        }
+    </style>
 </head>
 <body>
 

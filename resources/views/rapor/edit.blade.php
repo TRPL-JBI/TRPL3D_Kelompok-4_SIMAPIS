@@ -1,44 +1,45 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Edit Rapor – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<meta name="csrf-token" content="{{ csrf_token() }}">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.edit-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);max-width:600px;margin:0 auto;}
-.preview-card{background:var(--w);border-radius:var(--r);padding:20px;box-shadow:var(--sh);max-width:600px;margin:0 auto 24px;}
-.card-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--tb-c);display:flex;align-items:center;gap:6px;}
-.preview-frame{background:var(--pbg);border-radius:10px;overflow:hidden;border:1.5px solid var(--bd);margin-bottom:12px;height:260px;}
-.preview-frame iframe{width:100%;height:100%;border:none;background:var(--w);}
-.btn-baca{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;font-family:var(--font);font-size:12px;font-weight:600;border:none;cursor:pointer;text-decoration:none;transition:all var(--ease);background:var(--navy);color:var(--w);justify-content:center;}
-.btn-baca:hover{background:var(--navy2);}
-.student-info{display:flex;align-items:center;gap:14px;padding:16px;background:var(--sbg);border-radius:12px;margin-bottom:24px;}
-.student-av{width:44px;height:44px;border-radius:12px;background:var(--w);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--navy);flex-shrink:0;}
-.student-name{font-size:14px;font-weight:700;color:var(--navy);}
-.student-nisn{font-size:11px;color:var(--sub);}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-.edit-footer{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);}
-.upload-optional{border:2px dashed var(--bd);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all var(--ease);position:relative;background:var(--pbg);margin-top:6px;}
-.upload-optional:hover{border-color:var(--navy);background:var(--sbg);}
-.upload-optional.has-file{border-color:var(--green);background:#f0fdf4;}
-.upload-optional input{position:absolute;inset:0;opacity:0;cursor:pointer;}
-.upload-optional p{font-size:11px;color:var(--sub);}
-.upload-optional p strong{color:var(--navy);}
-.file-name{font-size:11px;font-weight:600;color:var(--green);margin-top:6px;display:none;}
-.upload-optional.has-file .file-name{display:block;}
-.upload-optional.has-file p{display:none;}
-.error-text{font-size:11px;color:var(--red);margin-top:3px;}
-@media(max-width:900px){
-    .edit-card{padding:20px;}
-    .form-row{grid-template-columns:1fr;}
-    .edit-footer{flex-direction:column;}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Edit Rapor - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .edit-card{background:var(--w);border-radius:var(--r);padding:28px;box-shadow:var(--sh);max-width:600px;margin:0 auto;}
+        .preview-card{background:var(--w);border-radius:var(--r);padding:20px;box-shadow:var(--sh);max-width:600px;margin:0 auto 24px;}
+        .card-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--tb-c);display:flex;align-items:center;gap:6px;}
+        .preview-frame{background:var(--pbg);border-radius:10px;overflow:hidden;border:1.5px solid var(--bd);margin-bottom:12px;height:260px;}
+        .preview-frame iframe{width:100%;height:100%;border:none;background:var(--w);}
+        .btn-baca{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;font-family:var(--font);font-size:12px;font-weight:600;border:none;cursor:pointer;text-decoration:none;transition:all var(--ease);background:var(--navy);color:var(--w);justify-content:center;}
+        .btn-baca:hover{background:var(--navy2);}
+        .student-info{display:flex;align-items:center;gap:14px;padding:16px;background:var(--sbg);border-radius:12px;margin-bottom:24px;}
+        .student-av{width:44px;height:44px;border-radius:12px;background:var(--w);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--navy);flex-shrink:0;}
+        .student-name{font-size:14px;font-weight:700;color:var(--navy);}
+        .student-nisn{font-size:11px;color:var(--sub);}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+        .edit-footer{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--tb-c);}
+        .upload-optional{border:2px dashed var(--bd);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all var(--ease);position:relative;background:var(--pbg);margin-top:6px;}
+        .upload-optional:hover{border-color:var(--navy);background:var(--sbg);}
+        .upload-optional.has-file{border-color:var(--green);background:#f0fdf4;}
+        .upload-optional input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+        .upload-optional p{font-size:11px;color:var(--sub);}
+        .upload-optional p strong{color:var(--navy);}
+        .file-name{font-size:11px;font-weight:600;color:var(--green);margin-top:6px;display:none;}
+        .upload-optional.has-file .file-name{display:block;}
+        .upload-optional.has-file p{display:none;}
+        .error-text{font-size:11px;color:var(--red);margin-top:3px;}
+        @media(max-width:900px){
+            .edit-card{padding:20px;}
+            .form-row{grid-template-columns:1fr;}
+            .edit-footer{flex-direction:column;}
+        }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login – SIMAPIS</title>
+    <title>Login - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -268,7 +269,7 @@
             <img src="{{ asset('images/tut-wuri-handayani.png') }}" alt="Logo Tut Wuri Handayani">
         </div>
         <div class="logo-item">
-            <img src="{{ asset('images/logo-sd.png') }}" alt="Logo SD Negeri 2 Bengkak">
+            <img src="{{ asset('images/logo-sd.webp') }}" alt="Logo SD Negeri 2 Bengkak">
         </div>
     </div>
 

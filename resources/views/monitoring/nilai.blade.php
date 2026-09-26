@@ -1,27 +1,28 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Monitoring Nilai – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.pg-title{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:28px;}
-.cc{background:var(--w);border-radius:var(--r);padding:22px 24px;box-shadow:var(--sh);max-width:800px;}
-.cc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
-.cc-title{font-size:13.5px;font-weight:700;color:var(--navy);}
-.cc-leg{display:flex;gap:14px;margin-bottom:14px;}
-.leg{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--sub);}
-.dot{width:8px;height:8px;border-radius:50%;}
-.cc canvas{width:100%!important;height:300px!important;}
-.st-card{background:var(--w);border-radius:var(--r);padding:20px 24px;box-shadow:var(--sh);display:inline-flex;flex-direction:column;gap:4px;margin-bottom:24px;}
-.st-lbl{font-size:12px;font-weight:500;color:var(--sub);}
-.st-val{font-size:28px;font-weight:800;color:var(--navy);}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Monitoring Nilai - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .pg-title{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:28px;}
+        .cc{background:var(--w);border-radius:var(--r);padding:22px 24px;box-shadow:var(--sh);max-width:800px;}
+        .cc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+        .cc-title{font-size:13.5px;font-weight:700;color:var(--navy);}
+        .cc-leg{display:flex;gap:14px;margin-bottom:14px;}
+        .leg{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--sub);}
+        .dot{width:8px;height:8px;border-radius:50%;}
+        .cc canvas{width:100%!important;height:300px!important;}
+        .st-card{background:var(--w);border-radius:var(--r);padding:20px 24px;box-shadow:var(--sh);display:inline-flex;flex-direction:column;gap:4px;margin-bottom:24px;}
+        .st-lbl{font-size:12px;font-weight:500;color:var(--sub);}
+        .st-val{font-size:28px;font-weight:800;color:var(--navy);}
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

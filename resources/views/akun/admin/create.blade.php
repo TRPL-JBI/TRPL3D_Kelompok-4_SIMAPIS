@@ -1,32 +1,33 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Tambah Admin – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.header{display:flex;align-items:center;gap:16px;margin-bottom:24px;}
-.header a{background:var(--gold);color:var(--navy);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 6px rgba(8,10,60,.15);transition:transform .2s;}
-.header a:hover{transform:scale(1.05);}
-.header a svg{width:18px;height:18px;}
-.card-form{background:var(--w);border-radius:12px;padding:32px;box-shadow:var(--sh);max-width:650px;}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
-.form-input,.form-select{background:#F8FAFC;}
-.form-select{appearance:none;background:#F8FAFC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23080A3C'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") no-repeat right 14px center;background-size:16px;cursor:pointer;}
-.form-actions{margin-top:28px;}
-.btn-submit{background:#1D4ED8;}
-.roles-group{grid-column:span 2;}
-.roles-check{display:flex;flex-wrap:wrap;gap:10px 18px;}
-.roles-check-item{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--navy);cursor:pointer;}
-.form-hint{font-size:12.5px;color:var(--sub);margin-top:6px;}
-@media(max-width:900px){
-    .form-grid{grid-template-columns:1fr;}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Tambah Admin - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .header{display:flex;align-items:center;gap:16px;margin-bottom:24px;}
+        .header a{background:var(--gold);color:var(--navy);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 6px rgba(8,10,60,.15);transition:transform .2s;}
+        .header a:hover{transform:scale(1.05);}
+        .header a svg{width:18px;height:18px;}
+        .card-form{background:var(--w);border-radius:12px;padding:32px;box-shadow:var(--sh);max-width:650px;}
+        .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+        .form-input,.form-select{background:#F8FAFC;}
+        .form-select{appearance:none;background:#F8FAFC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23080A3C'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") no-repeat right 14px center;background-size:16px;cursor:pointer;}
+        .form-actions{margin-top:28px;}
+        .btn-submit{background:#1D4ED8;}
+        .roles-group{grid-column:span 2;}
+        .roles-check{display:flex;flex-wrap:wrap;gap:10px 18px;}
+        .roles-check-item{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--navy);cursor:pointer;}
+        .form-hint{font-size:12.5px;color:var(--sub);margin-top:6px;}
+        @media(max-width:900px){
+            .form-grid{grid-template-columns:1fr;}
+        }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

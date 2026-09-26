@@ -1,24 +1,25 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Input Nilai Ekstrakurikuler – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-    .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
-    .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
-    .ekstra-list { display:flex; flex-direction:column; gap:6px; }
-    .ekstra-item { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--navy); background:#f6f8fb; border:1px solid #e6ebf1; border-radius:8px; padding:6px 10px; }
-    .ekstra-item .badge { font-weight:600; color:#0D5598; }
-    .ekstra-item form { margin-left:auto; }
-    .btn-del { background:none; border:none; cursor:pointer; color:#d64545; font-weight:600; font-size:12px; }
-    .add-form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
-    .add-form select, .add-form input { font-size:12.5px; padding:6px 8px; border-radius:6px; border:1px solid #cdd5df; background:var(--w); color:var(--navy); font-family:var(--font); }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Input Nilai Ekstrakurikuler - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .filter-group { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+        .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
+        .ekstra-list { display:flex; flex-direction:column; gap:6px; }
+        .ekstra-item { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--navy); background:#f6f8fb; border:1px solid #e6ebf1; border-radius:8px; padding:6px 10px; }
+        .ekstra-item .badge { font-weight:600; color:#0D5598; }
+        .ekstra-item form { margin-left:auto; }
+        .btn-del { background:none; border:none; cursor:pointer; color:#d64545; font-weight:600; font-size:12px; }
+        .add-form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+        .add-form select, .add-form input { font-size:12.5px; padding:6px 8px; border-radius:6px; border:1px solid #cdd5df; background:var(--w); color:var(--navy); font-family:var(--font); }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

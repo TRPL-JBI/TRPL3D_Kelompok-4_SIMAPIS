@@ -1,29 +1,30 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Arsip Rapor Siswa – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;justify-content:center;width:100%;pointer-events:none;}
-.toast-box{background-color:#1F2937;color:#fff;border-radius:12px;padding:16px 20px 16px 16px;display:flex;align-items:flex-start;gap:14px;box-shadow:0 10px 25px rgba(0,0,0,0.2);width:90%;max-width:400px;pointer-events:auto;animation:slideDown .4s cubic-bezier(0.175,0.885,0.32,1.275) forwards;}
-.toast-icon{background-color:#10B981;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.toast-icon svg{width:16px;height:16px;}
-.toast-content{flex:1;}
-.toast-title{font-size:13.5px;font-weight:600;margin-bottom:2px;}
-.toast-desc{font-size:11px;color:#9CA3AF;margin-bottom:12px;}
-.toast-btn{background:transparent;color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer;float:right;padding:4px 8px;}
-.toast-btn:hover{text-decoration:underline;}
-@keyframes slideDown{from{transform:translateY(-50px);opacity:0;}to{transform:translateY(0);opacity:1;}}
-.tb-rapor{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px;align-items:center;justify-content:space-between;}
-.tb-rapor-left{display:flex;gap:10px;flex:1;min-width:250px;}
-.search-box{display:flex;flex:1;max-width:100%;background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
-.search-box input{flex:1;border:none;padding:10px 14px;outline:none;font-family:var(--font);font-size:13px;}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Arsip Rapor Siswa - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;justify-content:center;width:100%;pointer-events:none;}
+        .toast-box{background-color:#1F2937;color:#fff;border-radius:12px;padding:16px 20px 16px 16px;display:flex;align-items:flex-start;gap:14px;box-shadow:0 10px 25px rgba(0,0,0,0.2);width:90%;max-width:400px;pointer-events:auto;animation:slideDown .4s cubic-bezier(0.175,0.885,0.32,1.275) forwards;}
+        .toast-icon{background-color:#10B981;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .toast-icon svg{width:16px;height:16px;}
+        .toast-content{flex:1;}
+        .toast-title{font-size:13.5px;font-weight:600;margin-bottom:2px;}
+        .toast-desc{font-size:11px;color:#9CA3AF;margin-bottom:12px;}
+        .toast-btn{background:transparent;color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer;float:right;padding:4px 8px;}
+        .toast-btn:hover{text-decoration:underline;}
+        @keyframes slideDown{from{transform:translateY(-50px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+        .tb-rapor{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px;align-items:center;justify-content:space-between;}
+        .tb-rapor-left{display:flex;gap:10px;flex:1;min-width:250px;align-items:stretch}
+        .search-box{display:flex;flex:1;max-width:100%;background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
+        .search-box input{flex:1;border:none;padding:10px 14px;outline:none;font-family:var(--font);font-size:13px;}
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>
@@ -71,10 +72,15 @@
             </div>
             
             @if(auth()->user()->hasRole('guru'))
-            <a href="{{ route('rapor.create') }}" class="btn btn-add">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-                Tambah Arsip
-            </a>
+            <div>
+                <a href="{{ route('rapor.create') }}" class="btn btn-add">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Tambah Arsip
+                </a>
+            </div>
+            
             @endif
         </div>
 

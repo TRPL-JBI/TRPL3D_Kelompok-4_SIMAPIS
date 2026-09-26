@@ -1,31 +1,32 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Pilih Siswa – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.search-box{display:flex;flex:1;max-width:100%;background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
-.search-box input{flex:1;border:none;padding:10px 14px;outline:none;font-family:var(--font);font-size:13px;}
-.tb-cari{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;align-items:center;}
-.siswa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
-.siswa-card{background:var(--w);border-radius:var(--r);padding:18px;box-shadow:var(--sh);cursor:pointer;transition:transform var(--ease),box-shadow var(--ease);display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;border:2px solid transparent;}
-.siswa-card:hover{transform:translateY(-2px);box-shadow:8px 8px 20px 0px rgba(3,0,71,.4);border-color:var(--navy);}
-.siswa-av{width:44px;height:44px;border-radius:12px;background:var(--sbg);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--navy);flex-shrink:0;}
-.siswa-info{min-width:0;flex:1;}
-.siswa-name{font-size:14px;font-weight:700;color:var(--navy);}
-.siswa-nisn{font-size:11px;color:var(--sub);margin-top:1px;}
-.siswa-arrow{color:var(--bd);flex-shrink:0;}
-.empty-state{text-align:center;padding:40px 20px;color:var(--sub);}
-.empty-state p{font-size:13px;}
-@media(max-width:900px){
-    .siswa-grid{grid-template-columns:1fr;}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Pilih Siswa - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .search-box{display:flex;flex:1;max-width:100%;background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
+        .search-box input{flex:1;border:none;padding:10px 14px;outline:none;font-family:var(--font);font-size:13px;}
+        .tb-cari{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;align-items:center;}
+        .siswa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+        .siswa-card{background:var(--w);border-radius:var(--r);padding:18px;box-shadow:var(--sh);cursor:pointer;transition:transform var(--ease),box-shadow var(--ease);display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;border:2px solid transparent;}
+        .siswa-card:hover{transform:translateY(-2px);box-shadow:8px 8px 20px 0px rgba(3,0,71,.4);border-color:var(--navy);}
+        .siswa-av{width:44px;height:44px;border-radius:12px;background:var(--sbg);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--navy);flex-shrink:0;}
+        .siswa-info{min-width:0;flex:1;}
+        .siswa-name{font-size:14px;font-weight:700;color:var(--navy);}
+        .siswa-nisn{font-size:11px;color:var(--sub);margin-top:1px;}
+        .siswa-arrow{color:var(--bd);flex-shrink:0;}
+        .empty-state{text-align:center;padding:40px 20px;color:var(--sub);}
+        .empty-state p{font-size:13px;}
+        @media(max-width:900px){
+            .siswa-grid{grid-template-columns:1fr;}
+        }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

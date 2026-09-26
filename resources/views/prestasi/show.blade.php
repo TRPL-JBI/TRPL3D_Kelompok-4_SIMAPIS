@@ -1,31 +1,32 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Detail Prestasi – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
-.detail-card{background:var(--w);border-radius:var(--r);padding:24px;box-shadow:var(--sh);}
-.detail-card-full{grid-column:1/-1;}
-.card-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--tb-c);display:flex;align-items:center;gap:8px;}
-.preview-frame{background:var(--pbg);border-radius:12px;overflow:hidden;
-    border:2px solid var(--bd);margin-bottom:16px;height:420px;}
-.preview-frame iframe{width:100%;height:100%;border:none;background:var(--w);}
-.action-bar{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
-.timeline{font-size:12px;color:var(--sub);}
-.timeline-item{display:flex;align-items:center;gap:8px;padding:6px 0;}
-.timeline-dot{width:6px;height:6px;border-radius:50%;background:var(--bd);flex-shrink:0;}
-@media(max-width:900px){
-    .detail-grid{grid-template-columns:1fr;}
-    .field-group{grid-template-columns:1fr;}
-    .action-bar{flex-direction:column;}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Detail Prestasi - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+        .detail-card{background:var(--w);border-radius:var(--r);padding:24px;box-shadow:var(--sh);}
+        .detail-card-full{grid-column:1/-1;}
+        .card-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--tb-c);display:flex;align-items:center;gap:8px;}
+        .preview-frame{background:var(--pbg);border-radius:12px;overflow:hidden;
+            border:2px solid var(--bd);margin-bottom:16px;height:420px;}
+        .preview-frame iframe{width:100%;height:100%;border:none;background:var(--w);}
+        .action-bar{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
+        .timeline{font-size:12px;color:var(--sub);}
+        .timeline-item{display:flex;align-items:center;gap:8px;padding:6px 0;}
+        .timeline-dot{width:6px;height:6px;border-radius:50%;background:var(--bd);flex-shrink:0;}
+        @media(max-width:900px){
+            .detail-grid{grid-template-columns:1fr;}
+            .field-group{grid-template-columns:1fr;}
+            .action-bar{flex-direction:column;}
+        }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

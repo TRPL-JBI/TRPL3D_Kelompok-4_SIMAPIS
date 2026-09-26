@@ -1,43 +1,44 @@
 ﻿<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Dashboard Kepala Sekolah – SIMAPIS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>
-.pg-title{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:28px;}
-.sg2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:24px;}
-.sc{background:var(--w);border-radius:var(--r);padding:24px;min-height:200px;box-shadow:6px 6px 16px 0px rgba(3,0,71,.50);width:384px;height:200px;display:flex;flex-direction:column;justify-content:space-between;}
-.sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
-.sc-lbl{font-size:12.5px;font-weight:500;color:var(--sub);}
-.sc-ico{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.sc-ico svg{width:32px;height:32px;}
-.sc-val{font-size:36px;font-weight:800;color:var(--navy);line-height:1.1;margin-bottom:12px;margin-top:6px;}
-.sc-tr{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;}
-.sc-tr svg{width:15px;height:15px;}
-.sc-tr.up{color:var(--green);}
-.sc-tr.dn{color:var(--red);}
-.tr-t{color:var(--sub);font-weight:400;}
-.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
-.cc{background:var(--w);border-radius:var(--r);padding:22px 24px;box-shadow:var(--sh);}
-.cc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
-.cc-title{font-size:13.5px;font-weight:700;color:var(--navy);}
-.cc-leg{display:flex;gap:14px;margin-bottom:14px;}
-.leg{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--sub);}
-.dot{width:8px;height:8px;border-radius:50%;}
-.cc canvas{width:100%!important;height:200px!important;}
-@media(max-width:900px){
-    .sg2,.cg{grid-template-columns:1fr;gap:13px;}
-    .sc{padding:18px 18px;}
-    .sc-val{font-size:28px;}
-    .sc-ico{width:50px;height:50px;}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Dashboard Kepala Sekolah - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .pg-title{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:28px;}
+        .sg2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:24px;}
+        .sc{background:var(--w);border-radius:var(--r);padding:24px;min-height:200px;box-shadow:6px 6px 16px 0px rgba(3,0,71,.50);width:384px;height:200px;display:flex;flex-direction:column;justify-content:space-between;}
+        .sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+        .sc-lbl{font-size:12.5px;font-weight:500;color:var(--sub);}
+        .sc-ico{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .sc-ico svg{width:32px;height:32px;}
+        .sc-val{font-size:36px;font-weight:800;color:var(--navy);line-height:1.1;margin-bottom:12px;margin-top:6px;}
+        .sc-tr{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;}
+        .sc-tr svg{width:15px;height:15px;}
+        .sc-tr.up{color:var(--green);}
+        .sc-tr.dn{color:var(--red);}
+        .tr-t{color:var(--sub);font-weight:400;}
+        .cg{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+        .cc{background:var(--w);border-radius:var(--r);padding:22px 24px;box-shadow:var(--sh);}
+        .cc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+        .cc-title{font-size:13.5px;font-weight:700;color:var(--navy);}
+        .cc-leg{display:flex;gap:14px;margin-bottom:14px;}
+        .leg{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--sub);}
+        .dot{width:8px;height:8px;border-radius:50%;}
+        .cc canvas{width:100%!important;height:200px!important;}
+        @media(max-width:900px){
+            .sg2,.cg{grid-template-columns:1fr;gap:13px;}
+            .sc{padding:18px 18px;}
+            .sc-val{font-size:28px;}
+            .sc-ico{width:50px;height:50px;}
+        }
+    </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>

@@ -3,12 +3,27 @@
 .search-box button svg{width:18px;height:18px;}
 
 /* ── Generic button base ── */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--font);text-decoration:none;cursor:pointer;border:none;transition:all .2s;}
+.btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:10px 20px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    font-family:var(--font);
+    text-decoration:none;
+    cursor:pointer;
+    border:none;
+    box-sizing: border-box;
+    line-height: 1.5;
+    transition:all .2s;
+}
 .btn-reset{background:#F59E0B;color:var(--w);}
 .btn-reset:hover{opacity:.9;}
 
 /* ── Primary action ── */
-.btn-add{background:#0D5598;color:var(--w);padding:10px 20px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:opacity .2s;border:none;cursor:pointer;font-family:var(--font);}
+.btn-add{background:#0D5598;color:var(--w);}
 .btn-add:hover{opacity:.9;}
 .btn-add svg{width:16px;height:16px;}
 
