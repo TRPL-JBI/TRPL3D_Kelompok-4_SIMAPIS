@@ -92,13 +92,27 @@ class NilaiRaporController extends Controller
                 ->keyBy('user_id');
 
             $siswaIds = $siswa->pluck('id');
+            $totalSiswa = $siswaIds->count();
+            $totalMapelAktif = $mapels->count();
 
-            $progress[1] = NilaiPengetahuanRapor::where('tahun_ajaran_id', $tahunAjaranId)
-                ->whereIn('user_id', $siswaIds)
-                ->exists();
-            $progress[2] = $nilaiBySiswa->isNotEmpty();
-            $progress[3] = $ketidakhadiranMap->isNotEmpty();
-            $progress[4] = $catatanMap->isNotEmpty();
+            // Step 1 dianggap selesai jika SEMUA siswa sudah punya nilai
+            // untuk SEMUA mapel aktif di kelas ini (bukan cuma 1 siswa/1 mapel).
+            $totalNilaiTerisi = $totalMapelAktif > 0
+                ? NilaiPengetahuanRapor::where('tahun_ajaran_id', $tahunAjaranId)
+                    ->whereIn('user_id', $siswaIds)
+                    ->whereIn('mapel_id', $mapels->pluck('id'))
+                    ->count()
+                : 0;
+ 
+            $progress[1] = $totalSiswa > 0
+                && $totalMapelAktif > 0
+                && $totalNilaiTerisi >= ($totalSiswa * $totalMapelAktif);
+ 
+            // Step 2-4 dianggap selesai jika SEMUA siswa di kelas ini
+            // sudah punya minimal 1 baris data masing-masing.
+            $progress[2] = $totalSiswa > 0 && $nilaiBySiswa->count() >= $totalSiswa;
+            $progress[3] = $totalSiswa > 0 && $ketidakhadiranMap->count() >= $totalSiswa;
+            $progress[4] = $totalSiswa > 0 && $catatanMap->count() >= $totalSiswa;
         }
 
         return view('nilai_rapor.index', compact(
@@ -215,15 +229,27 @@ class NilaiRaporController extends Controller
         $tahunAjaranId = $request->tahun_ajaran_id;
 
         foreach ($request->input('ketidakhadiran', []) as $userId => $data) {
+            $sakit = $data['sakit'] ?? null;
+            $izin = $data['izin'] ?? null;
+            $tanpaKeterangan = $data['tanpa_keterangan'] ?? null;
+
+            $semuaKosong = ($sakit === null || $sakit === '')
+                && ($izin === null || $izin === '')
+                && ($tanpaKeterangan === null || $tanpaKeterangan === '');
+
+            if ($semuaKosong) {
+                continue;
+            }
+
             $siswa = User::findOrFail($userId);
             $this->authorizeKelas($siswa->kelas);
 
             Ketidakhadiran::updateOrCreate(
                 ['user_id' => $userId, 'tahun_ajaran_id' => $tahunAjaranId],
                 [
-                    'sakit' => $data['sakit'] ?? 0,
-                    'izin' => $data['izin'] ?? 0,
-                    'tanpa_keterangan' => $data['tanpa_keterangan'] ?? 0,
+                    'sakit' => $sakit !== null && $sakit !== '' ? $sakit : 0,
+                    'izin' => $izin !== null && $izin !== ''? $izin : 0,
+                    'tanpa_keterangan' => $tanpaKeterangan !== null && $tanpaKeterangan !== '' ? $tanpaKeterangan : 0,
                 ]
             );
         }

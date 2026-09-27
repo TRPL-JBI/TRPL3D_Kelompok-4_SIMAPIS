@@ -41,7 +41,20 @@
 <div class="overlay" id="ov"></div>
 @include('partials.sidebar-dispatcher')
 <div class="main">
-    <header class="tb"><div class="tb-L"><button class="hbg" id="hbg"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="{{ asset('images/logo-sd.png') }}" alt=""><span class="tb-sem">Nilai Rapor</span></div><div class="tb-av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div></header>
+    <header class="tb">
+        <div class="tb-L">
+            <button class="hbg" id="hbg">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <img src="{{ asset('images/logo-sd.png') }}" alt="">
+            <span class="tb-sem">Nilai Rapor</span>
+        </div>
+        <div class="tb-av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}
+
+        </div>
+    </header>
     <main class="pc">
         <h1 class="pg-title">Nilai Rapor</h1>
         <p class="pg-sub">Lengkapi nilai, ekstrakurikuler, ketidakhadiran, dan catatan wali kelas secara bertahap.</p>
@@ -90,7 +103,12 @@
             <div class="stepper">
                 @foreach([1 => ['Nilai Pengetahuan', 'Isi nilai per mapel'], 2 => ['Ekstrakurikuler', 'Predikat & keterangan'], 3 => ['Ketidakhadiran', 'Rekap absensi 1 tahun'], 4 => ['Catatan Wali Kelas', 'Catatan & motivasi']] as $no => [$judul, $sub])
                 <div class="st-item {{ $step == $no ? 'curr' : '' }} {{ $progress[$no] ? 'done' : '' }}" data-step="{{ $no }}" onclick="showStep({{ $no }})">
-                    <span class="num">@if($progress[$no])<span class="mark">&#10003;</span>@else{{ $no }}@endif</span><span class="lbl">{{ $judul }}</span>
+                    <span class="num">
+                        @if($progress[$no])
+                            <span class="mark">&#10003;</span>
+                        @else{{ $no }}@endif
+                    </span>
+                    <span class="lbl">{{ $judul }}</span>
                     <span class="sub">{{ $sub }}</span>
                 </div>
                 @endforeach
@@ -98,7 +116,7 @@
 
             {{-- STEP 1: NILAI PENGETAHUAN --}}
             <div class="ws-step {{ $step == 1 ? 'ws-active' : '' }}" id="wz-1">
-                <div class="step-note">Pilih mata pelajaran, lalu isi nilai 0–100 untuk setiap siswa. Deskripsi dibuat otomatis dari nilai.</div>
+                <div class="step-note">Pilih mata pelajaran, lalu isi nilai 0-100 untuk setiap siswa. Deskripsi dibuat otomatis dari nilai.</div>
                 <form method="GET" action="{{ route('nilai-rapor.index') }}" style="margin-bottom:14px;">
                     <input type="hidden" name="kelas" value="{{ $kelas }}">
                     <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
@@ -125,7 +143,7 @@
                                     <td>{{ $s->nomor_identitas }}</td>
                                     <td><strong>{{ $s->nama }}</strong></td>
                                     <td>
-                                        <input type="number" name="nilai[{{ $s->id }}]" class="wz-input" min="0" max="100" step="0.01" value="{{ $nilaiMap->get($s->id)->nilai ?? '' }}" placeholder="0–100">
+                                        <input type="number" name="nilai[{{ $s->id }}]" class="wz-input" min="0" max="100" step="0.01" value="{{ $nilaiMap->get($s->id)->nilai ?? '' }}" placeholder="0-100">
                                     </td>
                                 </tr>
                             @endforeach
@@ -134,12 +152,9 @@
                     </div>
                     <div class="ws-actions">
                         <button type="submit" class="btn-submit">Simpan Nilai</button>
+                        <button type="button" class="btn btn-add"  onclick="showStep(2)">Lanjut ke Ekstrakurikuler</button>
                     </div>
                 </form>
-                <div class="ws-actions">
-                    <button type="button" class="btn-cancel" style="visibility:hidden;">Kembali</button>
-                    <button type="button" class="btn-add" style="background:#e8eef5;color:#0D5598;" onclick="showStep(2)">Lanjut ke Ekstrakurikuler</button>
-                </div>
             </div>
 
             {{-- STEP 2: EKSTRAKURIKULER --}}
@@ -187,7 +202,7 @@
                                                 <option value="Kurang">Kurang</option>
                                             </select>
                                             <input type="text" name="keterangan" placeholder="Keterangan (opsional)" style="flex:1;min-width:140px;">
-                                            <button type="submit" class="btn-add" style="padding:7px 14px;font-size:12px;">Tambah</button>
+                                            <button type="submit" class="btn btn-add">Tambah</button>
                                         </form>
                                     </div>
                                 </td>
@@ -198,7 +213,7 @@
                 </div>
                 <div class="ws-actions">
                     <button type="button" class="btn-cancel" onclick="showStep(1)">Kembali</button>
-                    <button type="button" class="btn-add" style="background:#e8eef5;color:#0D5598;" onclick="showStep(3)">Lanjut ke Ketidakhadiran</button>
+                    <button type="button" class="btn btn-add" onclick="showStep(3)">Lanjut ke Ketidakhadiran</button>
                 </div>
             </div>
 
@@ -219,9 +234,9 @@
                                     <td>{{ $i + 1 }}</td>
                                     <td>{{ $s->nomor_identitas }}</td>
                                     <td><strong>{{ $s->nama }}</strong></td>
-                                    <td><input type="number" name="ketidakhadiran[{{ $s->id }}][sakit]" class="wz-input" min="0" max="366" value="{{ $k?->sakit ?? 0 }}"></td>
-                                    <td><input type="number" name="ketidakhadiran[{{ $s->id }}][izin]" class="wz-input" min="0" max="366" value="{{ $k?->izin ?? 0 }}"></td>
-                                    <td><input type="number" name="ketidakhadiran[{{ $s->id }}][tanpa_keterangan]" class="wz-input" min="0" max="366" value="{{ $k?->tanpa_keterangan ?? 0 }}"></td>
+                                    <td><input type="number" name="ketidakhadiran[{{ $s->id }}][sakit]" class="wz-input" min="0" max="366" value="{{ $k?->sakit }}" placeholder="0-10"></td>
+                                    <td><input type="number" name="ketidakhadiran[{{ $s->id }}][izin]" class="wz-input" min="0" max="366" value="{{ $k?->izin ?? '' }}" placeholder="0-10"></td>
+                                    <td><input type="number" name="ketidakhadiran[{{ $s->id }}][tanpa_keterangan]" class="wz-input" min="0" max="366" value="{{ $k?->tanpa_keterangan }}" placeholder="0-10"></td>
                                 </tr>
                             @endforeach
                             </tbody>
@@ -233,7 +248,7 @@
                 </form>
                 <div class="ws-actions">
                     <button type="button" class="btn-cancel" onclick="showStep(2)">Kembali</button>
-                    <button type="button" class="btn-add" style="background:#e8eef5;color:#0D5598;" onclick="showStep(4)">Lanjut ke Catatan Wali Kelas</button>
+                    <button type="button" class="btn btn-add" onclick="showStep(4)">Lanjut ke Catatan Wali Kelas</button>
                 </div>
             </div>
 
