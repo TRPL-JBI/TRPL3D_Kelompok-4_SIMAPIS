@@ -61,12 +61,22 @@
         </form>
 
         @if($kelas && $tahunAjaranId)
+            @php $isGenap = $taTerpilih && $taTerpilih->semester === 'Genap'; @endphp
             @if($siswa->isNotEmpty())
             <div style="margin-bottom:14px;">
                 <form method="POST" action="{{ route('cetak-rapor.massal') }}" onsubmit="return confirm('Cetak rapor seluruh siswa di kelas {{ $kelas }}?');">
                     @csrf
                     <input type="hidden" name="kelas" value="{{ $kelas }}">
                     <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
+                    @if($isGenap)
+                    <div class="form-group" style="display:inline-block;margin-right:8px;min-width:260px;vertical-align:middle;">
+                        <label class="form-label">Keputusan Akhir Tahun — untuk Cetak Semua (ZIP)</label>
+                        <select name="keputusan" class="form-select">
+                            <option value="naik" {{ old('keputusan') == 'tidak' ? '' : 'selected' }}>Naik Kelas</option>
+                            <option value="tidak" {{ old('keputusan') == 'tidak' ? 'selected' : '' }}>Tidak Naik Kelas</option>
+                        </select>
+                    </div>
+                    @endif
                     <button type="submit" class="btn-print btn-print-all">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         Cetak Semua (ZIP)
@@ -77,7 +87,13 @@
 
             <div class="card-table">
                 <table>
-                    <thead><tr><th style="width:40px;">No</th><th>NISN</th><th>Nama Siswa</th><th>Kelas</th><th style="width:140px;">Aksi</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th style="width:40px;">No</th><th>NISN</th><th>Nama Siswa</th><th>Kelas</th>
+                            @if($isGenap)<th style="width:170px;">Keputusan</th>@endif
+                            <th style="width:140px;">Aksi</th>
+                        </tr>
+                    </thead>
                     <tbody>
                     @forelse($siswa as $i => $s)
                         <tr>
@@ -85,8 +101,16 @@
                             <td>{{ $s->nomor_identitas }}</td>
                             <td><strong>{{ $s->nama }}</strong></td>
                             <td>{{ $s->kelas }}</td>
+                            @if($isGenap)
                             <td>
-                                <form method="POST" action="{{ route('cetak-rapor.generate') }}">
+                                <select name="keputusan" class="form-select" form="cetak-{{ $s->id }}">
+                                    <option value="naik" selected>Naik Kelas</option>
+                                    <option value="tidak">Tidak Naik Kelas</option>
+                                </select>
+                            </td>
+                            @endif
+                            <td>
+                                <form id="cetak-{{ $s->id }}" method="POST" action="{{ route('cetak-rapor.generate') }}">
                                     @csrf
                                     <input type="hidden" name="siswa_id" value="{{ $s->id }}">
                                     <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
@@ -98,7 +122,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="empty">Tidak ada siswa di kelas ini.</td></tr>
+                        <tr><td colspan="{{ $isGenap ? 6 : 5 }}" class="empty">Tidak ada siswa di kelas ini.</td></tr>
                     @endforelse
                     </tbody>
                 </table>

@@ -31,8 +31,10 @@ class RaporPdfService
 {
     /**
      * Generate rapor PDF dari data nilai siswa.
+     *
+     * @param  string  $keputusan  keputusan naik kelas untuk semester Genap: 'naik' | 'tidak'
      */
-    public function generate(User $siswa, $tahunAjaran, string $semester): string
+    public function generate(User $siswa, $tahunAjaran, string $semester, string $keputusan = 'naik'): string
     {
         $mapels = MataPelajaran::where('kelas', $siswa->kelas)
             ->where('is_aktif', true)
@@ -107,10 +109,14 @@ class RaporPdfService
             'kepalaSekolah' => $template->kepala_sekolah ?? 'Kepala Sekolah',
             'nipKepala' => $template->nip_kepala_sekolah ?? '',
             'guruKelas' => $wali && $wali->guru ? $wali->guru->nama : '',
+            'nipGuruKelas' => $wali && $wali->guru ? ($wali->guru->nomor_identitas ?? '') : '',
             'sakit' => $ketidakhadiran?->sakit ?? null,
             'izin' => $ketidakhadiran?->izin ?? null,
             'tanpaKeterangan' => $ketidakhadiran?->tanpa_keterangan ?? null,
             'tanggal' => now()->translatedFormat('d F Y'),
+            'isGenap' => $semester === 'Genap',
+            'isNaik' => $keputusan !== 'tidak',
+            'kelasTeks' => $this->kelasTeks($siswa->kelas, $keputusan),
         ];
 
         $pdf = Pdf::loadView('cetak_rapor.pdf', $data);
@@ -162,6 +168,54 @@ class RaporPdfService
         };
 
         return 'data:'.$mime.';base64,'.base64_encode(file_get_contents($fullPath));
+    }
+
+    /**
+     * Kelas tujuan pada kalimat keputusan, mengikuti format contoh
+     * Laporan_Hasil_Belajar_Aliya_Nurul_Fadilah.docx ("Naik ke kelas: 6 (Enam)").
+     * Tampil hanya pada rapor semester Genap.
+     */
+    private function kelasTeks(string $kelas, string $keputusan): string
+    {
+        if ($keputusan === 'tidak') {
+            return self::kelasAngka($kelas);
+        }
+
+        $tujuan = self::kelasBerikut($kelas);
+
+        return $tujuan ? self::kelasAngka($tujuan) : 'Lulus dan melanjutkan ke jenjang SMP';
+    }
+
+    /**
+     * Kelas ditampilkan dengan angka Arab, mengikuti contoh laporan nilai
+     * ("Naik ke kelas: 6 (Enam)"), bukan bilangan Romawi.
+     */
+    private static function kelasAngka(?string $kelas): string
+    {
+        return match ($kelas) {
+            'I (Satu)' => '1 (Satu)',
+            'II (Dua)' => '2 (Dua)',
+            'III (Tiga)' => '3 (Tiga)',
+            'IV (Empat)' => '4 (Empat)',
+            'V (Lima)' => '5 (Lima)',
+            'VI (Enam)' => '6 (Enam)',
+            default => (string) $kelas,
+        };
+    }
+
+    /**
+     * Kelas berikutnya; null bila sudah kelas VI (lulus).
+     */
+    public static function kelasBerikut(?string $kelas): ?string
+    {
+        return match ($kelas) {
+            'I (Satu)' => 'II (Dua)',
+            'II (Dua)' => 'III (Tiga)',
+            'III (Tiga)' => 'IV (Empat)',
+            'IV (Empat)' => 'V (Lima)',
+            'V (Lima)' => 'VI (Enam)',
+            default => null,
+        };
     }
 
     private function keteranganEkstra($e): string

@@ -7,6 +7,7 @@ use App\Models\WaliKelas;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TahunAjaranController extends Controller
 {
@@ -26,7 +27,10 @@ class TahunAjaranController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'tahun_awal' => 'required|string|size:4',
+            'tahun_awal' => [
+                'required', 'string', 'size:4',
+                Rule::unique('tahun_ajarans', 'tahun_awal')->where('semester', $request->semester),
+            ],
             'tahun_akhir' => 'required|string|size:4',
             'semester' => 'required|in:Ganjil,Genap',
         ]);
@@ -58,7 +62,10 @@ class TahunAjaranController extends Controller
         $ta = TahunAjaran::findOrFail($id);
 
         $request->validate([
-            'tahun_awal' => 'required|string|size:4',
+            'tahun_awal' => [
+                'required', 'string', 'size:4',
+                Rule::unique('tahun_ajarans', 'tahun_awal')->ignore($id)->where('semester', $request->semester),
+            ],
             'tahun_akhir' => 'required|string|size:4',
             'semester' => 'required|in:Ganjil,Genap',
         ]);

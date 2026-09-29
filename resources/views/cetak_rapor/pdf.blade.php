@@ -135,20 +135,89 @@
             padding-top: 1mm;
         }
 
-        .absensi .lbl {
-            width: 60mm;
+        .tabel-absensi {
+            width: 50mm;
+        }
+
+        .tabel-absensi th {
+            text-align: center;
+        }
+
+        .tabel-absensi th,
+        .tabel-absensi td {
+            vertical-align: middle;
+            border-left: none;
+            border-right: none;
+        }
+
+        .tabel-absensi tr > th:first-child,
+        .tabel-absensi tr > td:first-child {
+            border-left: 0.3mm solid #333;
+        }
+
+        .tabel-absensi tr > th:last-child,
+        .tabel-absensi tr > td:last-child {
+            border-right: 0.3mm solid #333;
+        }
+
+        .tabel-absensi .jenis {
+            width: 20mm;
+        }
+
+        .tabel-absensi .angka {
+            width: 10mm;
+            text-align: center;
+        }
+
+        .tabel-absensi .hari {
+            width: 20mm;
+            text-align: center;
         }
 
         .ttd td {
             height: 36mm;
             vertical-align: top;
-            border: none;
             padding: 2mm;
             text-align: center;
+            border: none;
         }
 
         .ttd .isi {
             height: 26mm;
+        }
+
+        .keputusan-blok {
+            font-size: 9.5pt;
+        }
+
+        .tabel-catatan td {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .tabel-keputusan {
+            width: 130mm;
+            margin-left: 50mm;
+            margin-bottom: 12mm;
+            page-break-inside: avoid;
+        }
+
+        .tabel-keputusan th,
+        .tabel-keputusan td {
+            border: none;
+        }
+
+        .tabel-keputusan th {
+            font-size: 9.5pt;
+            background: none;
+        }
+
+        .blok-akhir {
+            page-break-inside: avoid;
+        }
+
+        .coret {
+            text-decoration: line-through;
         }
     </style>
 </head>
@@ -251,56 +320,83 @@
     </table>
 
     <h4>C. Ketidakhadiran</h4>    
-    <table class="tabel absensi">
+    <table class="tabel tabel-absensi">
         <tr>
-            <th colspan="2" style="text-align:left;">Ketidakhadiran</th>
+            <th colspan="3">Ketidakhadiran</th>
         </tr>
         <tr>
-            <td class="lbl">Sakit</td>
-            <td>{{ $sakit === null ? '-' : $sakit.' hari' }}</td>
+            <td class="jenis">Sakit</td>
+            <td class="angka">{{ $sakit === null ? '-' : $sakit }}</td>
+            <td class="hari">{{ $sakit === null ? '' : 'hari' }}</td>
         </tr>
         <tr>
-            <td class="lbl">Izin</td>
-            <td>{{ $izin === null ? '-' : $izin.' hari' }}</td>
+            <td class="jenis">Izin</td>
+            <td class="angka">{{ $izin === null ? '-' : $izin }}</td>
+            <td class="hari">{{ $izin === null ? '' : 'hari' }}</td>
         </tr>
         <tr>
-            <td class="lbl">Tanpa Keterangan</td>
-            <td>{{ $tanpaKeterangan === null ? '-' : $tanpaKeterangan.' hari' }}</td>
+            <td class="jenis">Tanpa Ket.</td>
+            <td class="angka">{{ $tanpaKeterangan === null ? '-' : $tanpaKeterangan }}</td>
+            <td class="hari">{{ $tanpaKeterangan === null ? '' : 'hari' }}</td>
         </tr>
     </table>
 
+    <div class="blok-akhir">
     <h4>D. Catatan Wali Kelas</h4>    
-    <table class="tabel">
-        <tr>
-            <th style="text-align:left;">Catatan Guru</th>
-        </tr>
+    <table class="tabel tabel-catatan">
         <tr>
             <td>{{ $catatanTeks }}</td>
         </tr>
     </table>
 
-    <table class="tabel ttd">
+    @if ($isGenap)
+    <table class="tabel tabel-keputusan">
         <tr>
-            <td>
-                <div>Mengetahui:</div>
-                <div>Orang Tua/Wali,</div>
-                <div class="isi"></div>
-                <div>-</div>
-            </td>
-            <td>
-                <div>Kepala Sekolah:</div>
-                <div class="isi"></div>
-                <div>{{ $kepalaSekolah }}</div>
-                <div>{{ $nipKepala }}</div>
-            </td>
-            <td>
-                <div>{{ $tanggal }}</div>
-                <div>Guru Kelas,</div>
-                <div class="isi"></div>
-                <div>{{ $guruKelas }}</div>
+            <th style="text-align:left;">Keputusan</th>
+        </tr>
+        <tr>
+            <td class="keputusan-blok">
+                Berdasarkan pencapaian tujuan pembelajaran pada semester ganjil dan genap,
+                peserta didik dinyatakan:<br>
+                <span class="{{ $isNaik ? '' : 'coret' }}">Naik</span> /
+                <span class="{{ $isNaik ? 'coret' : '' }}">Tinggal</span> Kelas: {{ $kelasTeks }}
             </td>
         </tr>
     </table>
+    @endif
+
+    <table class="tabel ttd">
+        <tr>
+            <td>
+                <div>‎</div>
+                <div>Orang Tua/Wali</div>
+                <div>‎</div>
+                <div class="isi"></div>
+                <div>(.................................)</div>
+            </td>
+            <td>
+                <div>‎</div>
+                <div>‎</div>
+                <div class="isi"></div>
+                <div>‎</div>
+                <div>Mengetahui,</div>
+                <div>Kepala Sekolah</div>
+                <div class="isi"></div>
+                <div>{{ $kepalaSekolah }}</div>
+                <div>NIP. {{ $nipKepala }}</div>
+            </td>
+            <td>
+                <div>Bengkak, {{ $tanggal }}</div>
+                <div>Wali Kelas</div>
+                <div class="isi"></div>
+                <div>{{ $guruKelas }}</div>
+                @if ($nipGuruKelas)
+                    <div>NIP. {{ $nipGuruKelas }}</div>
+                @endif
+            </td>
+        </tr>
+    </table>
+    </div>
 
 </body>
 </html>
