@@ -34,7 +34,9 @@ use Tests\TestCase;
  *  - rapor yang diunggah guru manual tidak ikut terhapus;
  *  - PDF arsip benar-benar membekukan nilai (nilai yang diubah tak mengubahnya);
  *  - siswa hanya boleh melihat dan mengunduh rapornya sendiri;
- *  - semester Ganjil tidak menghasilkan arsip.
+ *  - keputusan yang dibuat di semester Ganjil tidak menghasilkan arsip,
+ *    tetapi rapor Ganjil satu tahun ajaran ikut dibekukan saat semester
+ *    Genapnya diputuskan, lalu dilepas kembali bila keputusan dibatalkan.
  */
 class ArsipRaporOtomatisTest extends TestCase
 {
@@ -85,8 +87,10 @@ class ArsipRaporOtomatisTest extends TestCase
     /**
      * Dua mapel aktif di kelas I supaya rata-rata punya lebih dari satu angka.
      */
-    private function isiNilai(User $siswa, float $nilai): void
+    private function isiNilai(User $siswa, float $nilai, ?TahunAjaran $tahunAjaran = null): void
     {
+        $tahunAjaran ??= $this->genap;
+
         foreach (['Bahasa Indonesia', 'Matematika'] as $nama) {
             $mapel = MataPelajaran::firstOrCreate(
                 ['kode' => 'MAP-'.$nama],
@@ -94,7 +98,7 @@ class ArsipRaporOtomatisTest extends TestCase
             );
 
             NilaiPengetahuanRapor::updateOrCreate(
-                ['user_id' => $siswa->id, 'tahun_ajaran_id' => $this->genap->id, 'mapel_id' => $mapel->id],
+                ['user_id' => $siswa->id, 'tahun_ajaran_id' => $tahunAjaran->id, 'mapel_id' => $mapel->id],
                 ['nilai' => $nilai, 'deskripsi' => 'Baik']
             );
         }
@@ -190,6 +194,182 @@ class ArsipRaporOtomatisTest extends TestCase
             ])->assertSessionHasNoErrors();
 
         $this->assertDatabaseCount('rapors', 0);
+    }
+
+    // -----------------------------------------------------------------
+    // Rapor semester Ganjil ikut dibekukan bersama rapor Genapnya
+    // -----------------------------------------------------------------
+
+    public function test_keputusan_genap_juga_mengarsipkan_rapor_ganjil_satu_tahun_ajaran(): void
+    {
+        $ganjil = $this->bikinGanjil();
+
+        $this->isiNilai($this->siswa, 90);
+        $this->isiNilai($this->siswa, 75, $ganjil);
+
+        $this->putuskan([$this->siswa->id => 'naik'])
+            ->assertRedirect($this->halaman())
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('rapors', 2);
+
+        $raporGenap = Rapor::where('user_id', $this->siswa->id)
+            ->where('tahun_ajaran_id', $this->genap->id)
+            ->firstOrFail();
+
+        $raporGanjil = Rapor::where('user_id', $this->siswa->id)
+            ->where('tahun_ajaran_id', $ganjil->id)
+            ->firstOrFail();
+
+        $this->assertSame('Genap', $raporGenap->semester);
+        $this->assertSame('Ganjil', $raporGanjil->semester);
+
+        // Keduanya memakai kelas ASAL, bukan kelas hasil kenaikan.
+        $this->assertSame(self::KELAS, $raporGenap->kelas_asal);
+        $this->assertSame(self::KELAS, $raporGanjil->kelas_asal);
+        $this->assertSame(self::KELAS, $raporGanjil->kelas);
+
+        // Rata-rata dihitung masing-masing dari nilai semesternya sendiri.
+        $this->assertSame(90.0, (float) $raporGenap->rata_rata_nilai);
+        $this->assertSame(75.0, (float) $raporGanjil->rata_rata_nilai);
+
+        $this->assertNotNull($raporGenap->rapor_path);
+        $this->assertNotNull($raporGanjil->rapor_path);
+        Storage::disk('local')->assertExists($raporGanjil->rapor_path);
+    }
+
+    public function test_rapor_ganjil_tidak_diarsipkan_bila_tahun_ajarannya_berbeda(): void
+    {
+        // Ganjil dari tahun ajaran lain (bukan sejawat Genap) tidak ikut.
+        $ganjil = $this->bikinGanjil(false);
+        $this->isiNilai($this->siswa, 75, $ganjil);
+
+        $this->putuskan([$this->siswa->id => 'naik'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('rapors', 1);
+
+        $this->assertDatabaseMissing('rapors', [
+            'user_id' => $this->siswa->id,
+            'tahun_ajaran_id' => $ganjil->id,
+        ]);
+    }
+
+    public function test_rapor_ganjil_tidak_diarsipkan_bila_tahun_ajaran_ganjil_belum_dibuat(): void
+    {
+        // Genap tanpa pasangan Ganjil tidak boleh error; arsip hanya Genap.
+        $this->putuskan([$this->siswa->id => 'naik'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('rapors', 1);
+        $this->assertDatabaseHas('rapors', ['tahun_ajaran_id' => $this->genap->id]);
+    }
+
+    public function test_membatalkan_keputusan_ikut_melepas_arsip_ganjil(): void
+    {
+        $ganjil = $this->bikinGanjil();
+
+        $this->putuskan([$this->siswa->id => 'naik'])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('rapors', 2);
+
+        $this->actingAs($this->guru)
+            ->from($this->halaman())
+            ->post('/akademik/keputusan/batal', [
+                'tahun_ajaran_id' => $this->genap->id,
+                'siswa_id' => $this->siswa->id,
+            ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('rapors', 0);
+
+        $this->assertDatabaseMissing('rapors', [
+            'user_id' => $this->siswa->id,
+            'tahun_ajaran_id' => $ganjil->id,
+        ]);
+    }
+
+    public function test_kelas_rapor_ganjil_tetap_kelas_asal_setelah_siswa_naik(): void
+    {
+        $ganjil = $this->bikinGanjil();
+
+        WaliKelas::create([
+            'tahun_ajaran_id' => $ganjil->id,
+            'kelas' => self::KELAS,
+            'guru_id' => $this->guru->id,
+        ]);
+
+        $this->putuskan([$this->siswa->id => 'naik'])->assertSessionHasNoErrors();
+
+        $siswa = $this->siswa->fresh();
+
+        // Kolom kelas memang sudah pindah ke kelas tujuan...
+        $this->assertSame(self::KELAS_LAIN, $siswa->kelas);
+
+        // ...tapi rapor kedua semester tahun ajaran itu tetap menunjuk kelas
+        // asal, supaya mapel & daftar nilai yang tampil masih yang benar.
+        $service = app(KenaikanKelasService::class);
+
+        $this->assertSame(self::KELAS, $service->kelasRapor($siswa, $this->genap));
+        $this->assertSame(self::KELAS, $service->kelasRapor($siswa, $ganjil));
+    }
+
+    public function test_rapor_ganjil_terkunci_setelah_dibekukan(): void
+    {
+        $ganjil = $this->bikinGanjil();
+
+        WaliKelas::create([
+            'tahun_ajaran_id' => $ganjil->id,
+            'kelas' => self::KELAS,
+            'guru_id' => $this->guru->id,
+        ]);
+
+        $this->isiNilai($this->siswa, 75, $ganjil);
+
+        $this->putuskan([$this->siswa->id => 'naik'])->assertSessionHasNoErrors();
+
+        // Saat ganjil jadi tahun ajaran aktif lagi, form-nya terbuka tapi
+        // tetap terkunci karena arsipnya sudah dibuat.
+        $ganjil->forceFill(['is_active' => true])->save();
+        $this->genap->forceFill(['is_active' => false])->save();
+
+        $halaman = '/akademik/nilai/'.$this->siswa->id
+            .'?tahun_ajaran_id='.$ganjil->id.'&kelas='.urlencode(self::KELAS);
+
+        $this->actingAs($this->guru)
+            ->get($halaman)
+            ->assertOk()
+            ->assertSee('dibekukan')
+            ->assertDontSee('Simpan Data Rapor');
+
+        // Rapor yang sudah diarsip tidak bisa diubah lewat crafted request.
+        $this->actingAs($this->guru)
+            ->from($halaman)
+            ->post('/akademik/nilai/'.$this->siswa->id, [
+                'tahun_ajaran_id' => $ganjil->id,
+                'mapel' => [MataPelajaran::first()->id => 11],
+            ])->assertSessionHas('error');
+
+        $this->assertSame(
+            75.0,
+            (float) NilaiPengetahuanRapor::where('user_id', $this->siswa->id)
+                ->where('tahun_ajaran_id', $ganjil->id)
+                ->value('nilai')
+        );
+    }
+
+    /**
+     * Tahun ajaran semester Ganjil sejawat dengan $this->genap, atau dari tahun
+     * ajaran berbeda bila $samaTahunAjaran false.
+     */
+    private function bikinGanjil(bool $samaTahunAjaran = true): TahunAjaran
+    {
+        $selisih = $samaTahunAjaran ? 0 : 1;
+
+        return TahunAjaran::factory()->create([
+            'tahun_awal' => (string) ((int) $this->genap->tahun_awal - $selisih),
+            'tahun_akhir' => (string) ((int) $this->genap->tahun_akhir - $selisih),
+            'semester' => 'Ganjil',
+            'is_active' => false,
+        ]);
     }
 
     // -----------------------------------------------------------------

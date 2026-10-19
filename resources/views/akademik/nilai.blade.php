@@ -59,6 +59,10 @@
         <h1 class="pg-title" style="margin-top:16px;">{{ $siswa->nama }}</h1>
         <p class="pg-sub">{{ $tahunAjaran->getLabelAttribute() }} &middot; Kelas {{ $kelasRapor }} &middot; NISN {{ $siswa->nomor_identitas }}</p>
 
+        @if(session('error'))
+        <div class="status-toast" style="background:#FEE2E2;color:#991B1B;">{{ session('error') }}</div>
+        @endif
+
         @if($errors->any())
         <div class="status-toast" style="background:#FEE2E2;color:#991B1B;">
             <ul style="margin:0;padding-left:18px;">

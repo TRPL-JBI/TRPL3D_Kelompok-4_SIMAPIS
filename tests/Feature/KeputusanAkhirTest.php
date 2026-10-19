@@ -338,6 +338,23 @@ class KeputusanAkhirTest extends TestCase
             ->assertSee('Belum diputuskan');
     }
 
+    public function test_halaman_menyediakan_modal_konfirmasi_keputusan_di_tengah_layar(): void
+    {
+        $this->actingAs($this->guru)
+            ->get($this->halaman())
+            ->assertOk()
+            // Modal konfirmasi tersedia dan berisi teks yang jelas.
+            ->assertSee('id="modal-keputusan"', false)
+            ->assertSee('Simpan Keputusan Akhir?')
+            ->assertSee('modal-keputusan-box', false)
+            // Data untuk menyusun pesan konfirmasi ikut dikirim ke select.
+            ->assertSee('data-nama="'.$this->siswa->nama.'"', false)
+            ->assertSee('data-kelas="'.self::KELAS.'"', false)
+            ->assertSee('data-naik-ke="'.self::KELAS_LAIN.'"', false)
+            // Konfirmasi bawaan browser sudah diganti modal, bukan dobel.
+            ->assertDontSee("confirm('Simpan keputusan akhir kelas", false);
+    }
+
     public function test_siswa_yang_sudah_naik_tetap_terlihat_di_kelas_asal(): void
     {
         // Siswa naik kelas: kolom users.kelas sudah jadi II (Dua), tapi rapornya

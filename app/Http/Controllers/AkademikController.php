@@ -14,6 +14,7 @@ use App\Models\TahunAjaran;
 use App\Models\User;
 use App\Services\ArsipRaporService;
 use App\Services\KenaikanKelasService;
+use App\Services\RaporPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -53,6 +54,10 @@ class AkademikController extends Controller
 
         $kelas = $request->query('kelas');
         $tahunAjaranId = $request->query('tahun_ajaran_id') ?? $taAktif?->id;
+
+        // Kelas tujuan bila siswa dinaikkan. Dipakai teks konfirmasi supaya
+        // guru melihat dengan jelas ke kelas mana siswanya akan pindah.
+        $kelasBerikut = RaporPdfService::kelasBerikut($kelas) ?? $kelas;
 
         $siswa = collect();
         $mapelAktif = collect();
@@ -145,6 +150,7 @@ class AkademikController extends Controller
             'catatanMap',
             'keputusanMap',
             'promosiMap',
+            'kelasBerikut',
         ));
     }
 

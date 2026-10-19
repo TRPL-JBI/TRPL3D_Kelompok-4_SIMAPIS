@@ -192,13 +192,25 @@ class KenaikanKelasService
     }
 
     /**
-     * Kelas yang menjadi subjek rapor Genap ini: kelas_asal bila sudah ada
-     * keputusan, atau kelas siswa saat ini bila belum diputuskan.
+     * Kelas yang menjadi subjek rapor pada tahun ajaran ini.
+     *
+     * Urutan caranya: keputusan pada tahun ajaran itu sendiri, lalu keputusan
+     * semester lain dalam tahun ajaran yang sama. Kedua tahap itu penting karena
+     * satu tahun ajaran punya dua semester — ketika Genap diputuskan naik kelas,
+     * rapor Ganjilnya harus tetap mengarah ke kelas asal, bukan ke kelas
+     * hasil kenaikan yang sudah tersimpan di users.kelas. Bila tidak ada
+     * keputusan sama sekali, dipakai kelas siswa saat ini.
      */
     public function kelasRapor(User $siswa, TahunAjaran $tahunAjaran): string
     {
-        return $this->keputusanTersimpan($siswa, $tahunAjaran)?->kelas_asal
-            ?? (string) $siswa->kelas;
+        $keputusan = $this->keputusanTersimpan($siswa, $tahunAjaran)
+            ?? KenaikanKelas::where('user_id', $siswa->id)
+                ->whereHas('tahunAjaran', fn ($t) => $t
+                    ->where('tahun_awal', $tahunAjaran->tahun_awal)
+                    ->where('tahun_akhir', $tahunAjaran->tahun_akhir))
+                ->first();
+
+        return $keputusan?->kelas_asal ?? (string) $siswa->kelas;
     }
 
     /**
