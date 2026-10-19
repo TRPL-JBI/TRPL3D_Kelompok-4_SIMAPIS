@@ -2,31 +2,65 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\KenaikanKelas;
+use App\Http\Controllers\Concerns\MengaturKelasDiampu;
 use App\Models\TahunAjaran;
 use App\Models\User;
-use App\Models\WaliKelas;
+use App\Services\KenaikanKelasService;
 use App\Services\RaporPdfService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 
 class CetakRaporController extends Controller
 {
+    use MengaturKelasDiampu;
+
+    private const SEMUA_KELAS = ['I (Satu)', 'II (Dua)', 'III (Tiga)', 'IV (Empat)', 'V (Lima)', 'VI (Enam)'];
+
+    /**
+     * Admin bukan wali kelas, tetapi tetap boleh mencetak semua kelas pada
+     * tahun ajaran aktif.
+     */
+    private function bolehAksesSemuaKelas(): bool
+    {
+        $user = auth()->user();
+
+        return $user->hasRole('admin') || ! $user->hasRole('guru');
+    }
+
+    protected function kelasDiampu(?TahunAjaran $tahunAjaran = null): Collection
+    {
+        if (! $this->bolehAksesSemuaKelas()) {
+            return $this->kelasSebagaiWaliKelas($tahunAjaran);
+        }
+
+        return collect(self::SEMUA_KELAS);
+    }
+
+    protected function bolehAksesKelas($kelas, $tahunAjaranId = null): bool
+    {
+        if (! $this->bolehAksesSemuaKelas()) {
+            return $this->bolehAksesSebagaiWaliKelas($kelas, $tahunAjaranId);
+        }
+
+        return $this->tahunAjaranTerpilih($tahunAjaranId) !== null;
+    }
+
     public function index(Request $request)
     {
-        $tahunAjarans = TahunAjaran::orderBy('tahun_awal', 'desc')
-            ->orderByRaw("CASE WHEN semester = 'Ganjil' THEN 0 ELSE 1 END")
-            ->get();
+        $tahunAjarans = $this->tahunAjaransDipilih();
 
         $kelasDiampu = $this->kelasDiampu();
 
         $kelas = $request->query('kelas');
-        $tahunAjaranId = $request->query('tahun_ajaran_id');
+        $tahunAjaranId = $request->query('tahun_ajaran_id') ?? $this->tahunAjaranAktif()?->id;
 
         $siswa = collect();
 
         if ($kelas && $tahunAjaranId) {
+            $this->authorizeKelas($kelas, $tahunAjaranId);
+
             $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))->where('kelas', $kelas)->orderBy('nama')->get();
         }
 
@@ -42,53 +76,64 @@ class CetakRaporController extends Controller
         ));
     }
 
-    public function generate(Request $request, RaporPdfService $service)
+    public function generate(Request $request, RaporPdfService $service, KenaikanKelasService $kenaikan)
     {
-        $request->validate([
+        $validated = $request->validate([
             'siswa_id' => 'required|exists:users,id',
             'tahun_ajaran_id' => 'required|exists:tahun_ajarans,id',
             'keputusan' => 'nullable|in:naik,tidak',
         ]);
 
-        $siswa = User::findOrFail($request->siswa_id);
-        abort_unless($this->bolehAksesKelas($siswa->kelas), 403);
+        $siswa = User::findOrFail($validated['siswa_id']);
+        abort_unless($siswa->hasRole('siswa'), 404);
 
-        $tahunAjaran = TahunAjaran::findOrFail($request->tahun_ajaran_id);
+        $tahunAjaran = TahunAjaran::findOrFail($validated['tahun_ajaran_id']);
 
-        $path = $service->generate($siswa, $tahunAjaran, $tahunAjaran->semester, $request->input('keputusan', 'naik'));
+        // Keputusan yang sudah tersimpan di menu Akademik menang atas nilai
+        // kiriman request, supaya PDF selalu mencerminkan keputusan akhir.
+        $keputusan = $kenaikan->keputusanEfektif($siswa, $tahunAjaran, $validated['keputusan'] ?? null);
+        $kelasRapor = $kenaikan->kelasRapor($siswa, $tahunAjaran);
 
-        $this->terapkanKenaikanKelas($siswa, $tahunAjaran, $request->input('keputusan', 'naik'));
+        // Otorisasi memakai kelas rapor (kelas asal), bukan kelas siswa
+        // terbaru — supaya rapor tetap bisa dicetak oleh wali kelas asalnya
+        // setelah siswa naik.
+        abort_unless($this->bolehAksesKelas($kelasRapor, $tahunAjaran->id), 403);
 
-        $filename = 'rapor_' . $siswa->nomor_identitas . '_' . $tahunAjaran->tahun_awal . '_' . $tahunAjaran->tahun_akhir . '.pdf';
+        $path = $service->generate($siswa, $tahunAjaran, $tahunAjaran->semester, $keputusan, $kelasRapor);
+
+        $filename = 'rapor_'.$siswa->nomor_identitas.'_'.$tahunAjaran->tahun_awal.'_'.$tahunAjaran->tahun_akhir.'.pdf';
 
         return Storage::disk('public')->download($path, $filename);
     }
 
-    public function generateMassal(Request $request, RaporPdfService $service)
+    public function generateMassal(Request $request, RaporPdfService $service, KenaikanKelasService $kenaikan)
     {
-        $request->validate([
+        $validated = $request->validate([
             'kelas' => 'required|string',
             'tahun_ajaran_id' => 'required|exists:tahun_ajarans,id',
             'keputusan' => 'nullable|in:naik,tidak',
         ]);
 
-        abort_unless($this->bolehAksesKelas($request->kelas), 403);
+        $tahunAjaran = TahunAjaran::findOrFail($validated['tahun_ajaran_id']);
 
-        $tahunAjaran = TahunAjaran::findOrFail($request->tahun_ajaran_id);
-        $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))->where('kelas', $request->kelas)->orderBy('nama')->get();
+        abort_unless($this->bolehAksesKelas($validated['kelas'], $tahunAjaran->id), 403);
+
+        $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))->where('kelas', $validated['kelas'])->orderBy('nama')->get();
 
         $paths = [];
         foreach ($siswa as $s) {
-            $paths[$s->nomor_identitas] = storage_path('app/public/' . $service->generate($s, $tahunAjaran, $tahunAjaran->semester, $request->input('keputusan', 'naik')));
-            $this->terapkanKenaikanKelas($s, $tahunAjaran, $request->input('keputusan', 'naik'));
+            $keputusan = $kenaikan->keputusanEfektif($s, $tahunAjaran, $validated['keputusan'] ?? null);
+            $kelasRapor = $kenaikan->kelasRapor($s, $tahunAjaran);
+
+            $paths[$s->nomor_identitas] = storage_path('app/public/'.$service->generate($s, $tahunAjaran, $tahunAjaran->semester, $keputusan, $kelasRapor));
         }
 
-        $zipPath = storage_path('app/public/rapors-cetak/rapor_kelas_' . time() . '.zip');
-        $zip = new ZipArchive();
+        $zipPath = storage_path('app/public/rapors-cetak/rapor_kelas_'.time().'.zip');
+        $zip = new ZipArchive;
         $zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
 
         foreach ($paths as $nisn => $file) {
-            $zip->addFile($file, 'rapor_' . $nisn . '_' . $tahunAjaran->tahun_awal . '_' . $tahunAjaran->tahun_akhir . '.pdf');
+            $zip->addFile($file, 'rapor_'.$nisn.'_'.$tahunAjaran->tahun_awal.'_'.$tahunAjaran->tahun_akhir.'.pdf');
         }
         $zip->close();
 
@@ -100,79 +145,8 @@ class CetakRaporController extends Controller
         }
 
         return Storage::disk('public')->download(
-            'rapors-cetak/' . basename($zipPath),
-            'rapor_' . $request->kelas . '_' . $tahunAjaran->tahun_awal . '_' . $tahunAjaran->tahun_akhir . '.zip'
+            'rapors-cetak/'.basename($zipPath),
+            'rapor_'.$validated['kelas'].'_'.$tahunAjaran->tahun_awal.'_'.$tahunAjaran->tahun_akhir.'.zip'
         );
-    }
-
-    /**
-     * Sesuaikan kelas siswa otomatis dengan keputusan pada rapor semester Genap:
-     * - "Naik Kelas"        -> kelas dinaikkan satu tingkat (maksimal sekali per tahun ajaran)
-     * - "Tinggal Kelas"     -> kelas dikembalikan ke kelas asal bila sebelumnya naik otomatis
-     *
-     * Penyesuaian dicatat di tabel kenaikan_kelas, sehingga rapor yang dicetak
-     * ulang tidak menyebabkan kelas naik/berubah berkali-kali, dan keputusan
-     * terbaru (mis. dibatalkan setelah sempat naik) tetap berlaku.
-     */
-    private function terapkanKenaikanKelas(User $siswa, TahunAjaran $tahunAjaran, string $keputusan): void
-    {
-        if ($tahunAjaran->semester !== 'Genap') {
-            return;
-        }
-
-        $riwayat = KenaikanKelas::where('user_id', $siswa->id)
-            ->where('tahun_ajaran_id', $tahunAjaran->id)
-            ->first();
-
-        if ($keputusan === 'tidak') {
-            if ($riwayat && $siswa->kelas === $riwayat->kelas_tujuan) {
-                $siswa->update(['kelas' => $riwayat->kelas_asal]);
-                $riwayat->delete();
-            }
-
-            return;
-        }
-
-        if ($riwayat) {
-            return;
-        }
-
-        $kelasBaru = RaporPdfService::kelasBerikut($siswa->kelas);
-
-        if ($kelasBaru === null) {
-            return;
-        }
-
-        $kelasAsal = $siswa->kelas;
-        $siswa->update(['kelas' => $kelasBaru]);
-
-        KenaikanKelas::create([
-            'user_id' => $siswa->id,
-            'tahun_ajaran_id' => $tahunAjaran->id,
-            'kelas_asal' => $kelasAsal,
-            'kelas_tujuan' => $kelasBaru,
-        ]);
-    }
-
-    private function kelasDiampu()
-    {
-        $guru = auth()->user();
-
-        if ($guru->hasRole('guru') && ! $guru->hasRole('admin')) {
-            return WaliKelas::where('guru_id', $guru->id)->pluck('kelas')->unique();
-        }
-
-        return collect(['I (Satu)', 'II (Dua)', 'III (Tiga)', 'IV (Empat)', 'V (Lima)', 'VI (Enam)']);
-    }
-
-    private function bolehAksesKelas($kelas)
-    {
-        $guru = auth()->user();
-
-        if ($guru->hasRole('guru') && ! $guru->hasRole('admin')) {
-            return $this->kelasDiampu()->contains($kelas);
-        }
-
-        return true;
     }
 }

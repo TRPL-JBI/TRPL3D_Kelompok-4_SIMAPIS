@@ -10,15 +10,7 @@ class TemplateRaporController extends Controller
 {
     public function index()
     {
-        $templates = TemplateRapor::orderByRaw("CASE kelas ".
-                "WHEN 'I (Satu)' THEN 1 ".
-                "WHEN 'II (Dua)' THEN 2 ".
-                "WHEN 'III (Tiga)' THEN 3 ".
-                "WHEN 'IV (Empat)' THEN 4 ".
-                "WHEN 'V (Lima)' THEN 5 ".
-                "WHEN 'VI (Enam)' THEN 6 ".
-                "ELSE 7 END")
-            ->get();
+        $templates = TemplateRapor::orderByDesc('is_aktif')->orderBy('id')->get();
 
         return view('template_rapor.index', compact('templates'));
     }
@@ -35,10 +27,32 @@ class TemplateRaporController extends Controller
         $data['logo_path'] = $this->storeLogo($request);
         $data['logo_tut_wuri_path'] = $this->storeLogo($request, 'logo_tut_wuri');
 
+        // Template pertama otomatis aktif supaya rapor tetap punya format.
+        $data['is_aktif'] = ! TemplateRapor::aktif()->exists();
+
         TemplateRapor::create($data);
 
         return redirect()->route('template-rapor.index')
-            ->with('status', 'Template rapor berhasil ditambahkan.');
+            ->with('status', $data['is_aktif']
+                ? 'Template rapor berhasil ditambahkan dan langsung dijadikan aktif.'
+                : 'Template rapor berhasil ditambahkan sebagai template cadangan.');
+    }
+
+    /**
+     * Jadikan satu template sebagai template aktif. Template lain otomatis
+     * dinonaktifkan supaya hanya satu template yang dipakai saat cetak.
+     */
+    public function aktifkan($id)
+    {
+        $template = TemplateRapor::findOrFail($id);
+
+        // Pakai whereKey()->update() supaya UPDATE selalu terkirim, walau atribut
+        // is_aktif di memori objek sudah true dan tidak ditandai dirty.
+        TemplateRapor::aktif()->update(['is_aktif' => false]);
+        TemplateRapor::whereKey($template->id)->update(['is_aktif' => true]);
+
+        return redirect()->route('template-rapor.index')
+            ->with('status', 'Template "'.$template->nama_sekolah.'" sekarang dipakai untuk semua kelas.');
     }
 
     public function edit($id)
@@ -52,7 +66,7 @@ class TemplateRaporController extends Controller
     {
         $template = TemplateRapor::findOrFail($id);
 
-        $data = $this->validateData($request, $id);
+        $data = $this->validateData($request);
 
         if ($request->hasFile('logo')) {
             if ($template->logo_path) {
@@ -88,14 +102,20 @@ class TemplateRaporController extends Controller
 
         $template->delete();
 
+        // Kalau template yang dihapus sedang aktif, alihkan ke template lain
+        // supaya rapor tetap punya format.
+        if (! TemplateRapor::aktif()->exists() && TemplateRapor::exists()) {
+            TemplateRapor::whereKey(TemplateRapor::orderBy('id')->first()->id)
+                ->update(['is_aktif' => true]);
+        }
+
         return redirect()->route('template-rapor.index')
             ->with('status', 'Template rapor berhasil dihapus.');
     }
 
-    private function validateData(Request $request, $ignoreId = null)
+    private function validateData(Request $request)
     {
         $rules = [
-            'kelas' => ['required', 'in:I (Satu),II (Dua),III (Tiga),IV (Empat),V (Lima),VI (Enam)', 'unique:template_rapors,kelas,'.($ignoreId ?? 'NULL')],
             'nama_sekolah' => 'required|string|max:255',
             'instansi_pemerintah' => 'nullable|string|max:255',
             'dinas_pendidikan' => 'nullable|string|max:255',

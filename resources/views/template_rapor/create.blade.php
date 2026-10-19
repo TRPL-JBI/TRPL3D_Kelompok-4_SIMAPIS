@@ -17,19 +17,9 @@
     <header class="tb"><div class="tb-L"><button class="hbg" id="hbg"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="{{ asset('images/logo-sd.png') }}" alt=""><span class="tb-sem">Tambah Template Rapor</span></div><div class="tb-av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div></header>
     <main class="pc">
         <h1 class="pg-title">Tambah Template Rapor</h1>
-        <p class="pg-sub">Buat format rapor standar untuk setiap kelas.</p>
+        <p class="pg-sub">Buat format rapor standar. Template ini dipakai untuk semua kelas tanpa perbedaan.</p>
         <form method="POST" action="{{ route('template-rapor.store') }}" class="form-card" enctype="multipart/form-data">
             @csrf
-            <div class="form-group">
-                <label class="form-label">Kelas</label>
-                <select name="kelas" class="form-select">
-                    <option value="">-- Pilih Kelas --</option>
-                    @foreach(['I (Satu)', 'II (Dua)', 'III (Tiga)', 'IV (Empat)', 'V (Lima)', 'VI (Enam)'] as $k)
-                        <option value="{{ $k }}" {{ old('kelas') == $k ? 'selected' : '' }}>{{ $k }}</option>
-                    @endforeach
-                </select>
-                @error('kelas')<span class="form-error">{{ $message }}</span>@enderror
-            </div>
             <div class="form-group">
                 <label class="form-label">Nama Sekolah</label>
                 <input type="text" name="nama_sekolah" class="form-input" placeholder="SD Negeri 2 Bengkak" value="{{ old('nama_sekolah') }}">

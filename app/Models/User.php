@@ -69,6 +69,11 @@ class User extends Authenticatable
         return $this->hasMany(Rapor::class, 'user_id');
     }
 
+    public function kenaikanKelas(): HasMany
+    {
+        return $this->hasMany(KenaikanKelas::class, 'user_id');
+    }
+
     /**
      * Relasi untuk melacak admin yang menginput user ini
      */

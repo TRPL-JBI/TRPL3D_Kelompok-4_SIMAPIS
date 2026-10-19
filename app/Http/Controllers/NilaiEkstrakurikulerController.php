@@ -2,28 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MengaturKelasDiampu;
 use App\Models\Ekstrakurikuler;
 use App\Models\NilaiEkstrakurikuler;
-use App\Models\TahunAjaran;
 use App\Models\User;
-use App\Models\WaliKelas;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class NilaiEkstrakurikulerController extends Controller
 {
+    use MengaturKelasDiampu;
+
     private const PREDIKAT_LIST = ['Baik', 'Cukup', 'Kurang'];
 
     public function index(Request $request)
     {
         $kelasDiampu = $this->kelasDiampu();
-        $tahunAjarans = TahunAjaran::orderBy('tahun_awal', 'desc')
-            ->orderByRaw("CASE WHEN semester = 'Ganjil' THEN 0 ELSE 1 END")
-            ->get();
+        $tahunAjarans = $this->tahunAjaransDipilih();
         $ekstras = Ekstrakurikuler::orderBy('nama_ekstra')->get();
 
         $kelas = $request->query('kelas');
-        $tahunAjaranId = $request->query('tahun_ajaran_id');
+        $tahunAjaranId = $request->query('tahun_ajaran_id') ?? $this->tahunAjaranAktif()?->id;
         $userId = $request->query('user_id');
 
         $siswa = collect();
@@ -64,7 +63,7 @@ class NilaiEkstrakurikulerController extends Controller
         $siswa = User::findOrFail($request->user_id);
 
         // Validasi guru hanya boleh input siswa di kelas yang diampu
-        abort_unless($this->bolehAksesKelas($siswa->kelas), 403);
+        abort_unless($this->bolehAksesKelas($siswa->kelas, $request->tahun_ajaran_id), 403);
 
         // Cegah duplikat: ekstra sama untuk siswa sama di tahun ajaran sama
         $exists = NilaiEkstrakurikuler::where('user_id', $request->user_id)
@@ -94,7 +93,7 @@ class NilaiEkstrakurikulerController extends Controller
     {
         $nilai = NilaiEkstrakurikuler::findOrFail($id);
 
-        abort_unless($this->bolehAksesKelas($nilai->user->kelas), 403);
+        abort_unless($this->bolehAksesKelas($nilai->user->kelas, $nilai->tahun_ajaran_id), 403);
 
         $kelas = $nilai->user->kelas;
         $tahunAjaranId = $nilai->tahun_ajaran_id;
@@ -105,18 +104,6 @@ class NilaiEkstrakurikulerController extends Controller
             'kelas' => $kelas,
             'tahun_ajaran_id' => $tahunAjaranId,
         ])->with('status', 'Nilai ekstrakurikuler berhasil dihapus.');
-    }
-
-    private function kelasDiampu()
-    {
-        $guru = auth()->user();
-
-        return WaliKelas::where('guru_id', $guru->id)->pluck('kelas');
-    }
-
-    private function bolehAksesKelas($kelas)
-    {
-        return $this->kelasDiampu()->contains($kelas);
     }
 
     private function deskripsiOtomatis($predikat)

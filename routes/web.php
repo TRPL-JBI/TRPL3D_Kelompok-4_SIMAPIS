@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\WafController;
+use App\Http\Controllers\AkademikController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -17,8 +18,8 @@ use App\Http\Controllers\NilaiPengetahuanController;
 use App\Http\Controllers\NilaiRaporController;
 use App\Http\Controllers\PrestasiController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\RaporKelasController;
 use App\Http\Controllers\RaporController;
+use App\Http\Controllers\RaporKelasController;
 use App\Http\Controllers\TahunAjaranController;
 use App\Http\Controllers\TemplateRaporController;
 use App\Http\Controllers\UserController;
@@ -143,6 +144,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/template-rapor', [TemplateRaporController::class, 'store'])->name('template-rapor.store');
         Route::get('/template-rapor/{id}/edit', [TemplateRaporController::class, 'edit'])->name('template-rapor.edit');
         Route::put('/template-rapor/{id}', [TemplateRaporController::class, 'update'])->name('template-rapor.update');
+        Route::post('/template-rapor/{id}/aktifkan', [TemplateRaporController::class, 'aktifkan'])->name('template-rapor.aktifkan');
         Route::delete('/template-rapor/{id}', [TemplateRaporController::class, 'destroy'])->name('template-rapor.destroy');
 
         // ── MATA PELAJARAN (admin only) ─────────────────────
@@ -190,12 +192,23 @@ Route::middleware('auth')->group(function () {
         Route::get('/rapor-kelas', [RaporKelasController::class, 'index'])->name('rapor-kelas.index');
         Route::post('/rapor-kelas/nilai', [RaporKelasController::class, 'updateNilai'])->name('rapor-kelas.nilai.update');
         Route::post('/rapor-kelas/catatan', [RaporKelasController::class, 'updateCatatan'])->name('rapor-kelas.catatan.update');
+
+        // ── AKADEMIK — SATU MENU GABUNGAN ───────────────────
+        Route::get('/akademik', [AkademikController::class, 'index'])->name('akademik.index');
+        Route::get('/akademik/nilai/{siswaId}', [AkademikController::class, 'nilai'])->name('akademik.nilai');
+        Route::post('/akademik/nilai/{siswaId}', [AkademikController::class, 'update'])->name('akademik.nilai.update');
+
+        // ── KEPUTUSAN AKHIR KELAS ───────────────────────────
+        Route::post('/akademik/keputusan', [AkademikController::class, 'simpanKeputusan'])->name('akademik.keputusan');
+        Route::post('/akademik/keputusan/batal', [AkademikController::class, 'batalkanKeputusan'])->name('akademik.keputusan.batal');
     });
 
     // ── CETAK RAPOR PDF ─────────────────────────────────────
-    Route::get('/cetak-rapor', [CetakRaporController::class, 'index'])->name('cetak-rapor.index');
-    Route::post('/cetak-rapor/siswa', [CetakRaporController::class, 'generate'])->name('cetak-rapor.generate');
-    Route::post('/cetak-rapor/massal', [CetakRaporController::class, 'generateMassal'])->name('cetak-rapor.massal');
+    Route::middleware('role:guru,admin')->group(function () {
+        Route::get('/cetak-rapor', [CetakRaporController::class, 'index'])->name('cetak-rapor.index');
+        Route::post('/cetak-rapor/siswa', [CetakRaporController::class, 'generate'])->name('cetak-rapor.generate');
+        Route::post('/cetak-rapor/massal', [CetakRaporController::class, 'generateMassal'])->name('cetak-rapor.massal');
+    });
 
     // ── PRESTASI ───────────────────────────────────────────
     Route::post('/prestasi/extract-ocr', [PrestasiController::class, 'extractOCR'])->name('prestasi.ocr');

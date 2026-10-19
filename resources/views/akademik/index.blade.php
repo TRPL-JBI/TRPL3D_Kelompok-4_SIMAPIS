@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Akademik - SIMAPIS</title>
+    <link rel="icon" href="{{ asset('images/logo-sd.webp') }}" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        /* Jarak antar field diseragamkan lewat satu token --gap. */
+        :root { --gap: 12px; --gap-ketat: 6px; }
+
+        .filter-group { display:flex; gap:var(--gap); flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
+        .filter-group .form-group { margin-bottom:0; flex:1; min-width:180px; }
+
+        /* ── Aksi: tinggi tetap agar link & tombol selalu rata ── */
+        .btn-aksi { display:inline-flex; align-items:center; justify-content:center; gap:5px; height:32px; padding:0 12px; border-radius:6px; font-size:12px; font-weight:600; text-decoration:none; border:none; cursor:pointer; font-family:var(--font); box-sizing:border-box; white-space:nowrap; }
+        .btn-aksi svg { width:14px; height:14px; flex-shrink:0; }
+        .btn-nilai { background:#1D4ED8; color:#fff; }
+        .btn-cetak { background:var(--green); color:#fff; }
+        .btn-cetak:hover, .btn-nilai:hover { opacity:.9; }
+        .aksi-cell { display:grid; grid-template-columns:1fr 1fr; gap:var(--gap); }
+        .aksi-cell form { display:flex; margin:0; }
+        .aksi-cell .btn-aksi { width:100%; }
+
+        /* ── Chip kelengkapan: grid rapat 2x2, bukan field form ── */
+        .chip-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--gap-ketat); }
+        .chip { display:block; text-align:center; padding:3px 8px; border-radius:20px; font-size:11px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .chip-ok { background:#D1FAE5; color:#065F46; }
+        .chip-kosong { background:#F3F4F6; color:var(--sub); }
+
+        /* ── Keterangan siswa & select keputusan ── */
+        .sub-teks { display:block; margin-top:2px; font-size:11px; color:var(--sub); line-height:1.4; }
+        .select-keputusan { width:100%; padding:7px 10px; border:1px solid var(--bd); border-radius:6px; font-size:12px; color:var(--navy); background:var(--w); font-family:var(--font); outline:none; }
+        .baris-zip form { display:flex; align-items:flex-end; gap:var(--gap); }
+        .baris-zip .btn-aksi { height:41px; padding:0 18px; transform:translateY(6px); }
+
+        /* ── Keputusan akhir kelas ── */
+        .baris-keputusan { display:flex; align-items:center; gap:var(--gap); flex-wrap:wrap; margin-bottom:var(--gap); }
+        .baris-keputusan .form-label { margin-bottom:0; }
+        .baris-keputusan .grouped { display:flex; gap:var(--gap-ketat); }
+        .btn-pilih { background:var(--sbg); color:var(--navy); }
+        .btn-pilih:hover { background:#D9DCF0; }
+        .btn-simpan-keputusan { background:var(--navy); color:#fff; }
+        .btn-simpan-keputusan:hover { opacity:.9; }
+        .btn-batal-keputusan { background:#FEE2E2; color:var(--red); }
+        .btn-batal-keputusan:hover { background:#FECACA; }
+        .btn-simpan-baris { background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; height:32px; }
+        .btn-simpan-baris:hover { background:#D1FAE5; }
+        .sel-keputusan { display:flex; gap:var(--gap-ketat); align-items:center; }
+        .sel-keputusan select { flex:1; min-width:0; }
+        .badge-keputusan { display:inline-block; margin-top:3px; padding:1px 7px; border-radius:20px; font-size:10px; font-weight:600; }
+        .badge-naik { background:#D1FAE5; color:#065F46; }
+        .badge-tinggal { background:#FEF3C7; color:#92400E; }
+        .badge-kosong { background:#F3F4F6; color:var(--sub); }
+
+        /* ── Perataan kolom ── */
+        .tabel-siswa td { vertical-align:middle; }
+        .tabel-siswa .c-no, .tabel-siswa .c-kelas { text-align:center; }
+        .tabel-siswa th.c-no, .tabel-siswa th.c-kelas { text-align:center; }
+    </style>
+</head>
+<body>
+<div class="overlay" id="ov"></div>
+@include('partials.sidebar-dispatcher')
+<div class="main">
+    <header class="tb"><div class="tb-L"><button class="hbg" id="hbg"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="{{ asset('images/logo-sd.png') }}" alt=""><span class="tb-sem">Akademik</span></div><div class="tb-av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div></header>
+    <main class="pc">
+        <h1 class="pg-title">Akademik</h1>
+        <p class="pg-sub">Pilih tahun ajaran dan kelas, lalu isi nilai, edit, atau cetak rapor setiap siswa dari satu halaman.</p>
+
+        @if(session('status'))
+        <div class="status-toast">{{ session('status') }}</div>
+        @endif
+
+        @if($tahunAjarans->isEmpty())
+        <div class="card" style="padding:20px;border-left:4px solid #F59E0B;">
+            <strong>Belum ada tahun ajaran aktif.</strong>
+            <p class="form-hint" style="margin-top:6px;">Aktifkan satu tahun ajaran terlebih dahulu. Hanya tahun ajaran aktif yang dapat dipakai untuk menginput nilai dan rapor.</p>
+        </div>
+        @endif
+
+        <form method="GET" action="{{ route('akademik.index') }}" class="card" style="padding:20px;">
+            <div class="filter-group">
+                <div class="form-group">
+                    <label class="form-label">Tahun Ajaran</label>
+                    <select name="tahun_ajaran_id" class="form-select" required>
+                        <option value="">-- Pilih Tahun Ajaran --</option>
+                        @foreach($tahunAjarans as $ta)
+                            <option value="{{ $ta->id }}" {{ (string) $tahunAjaranId === (string) $ta->id ? 'selected' : '' }}>{{ $ta->getLabelAttribute() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kelas</label>
+                    <select name="kelas" class="form-select" required>
+                        <option value="">-- Pilih Kelas --</option>
+                        @foreach($kelasDiampu as $k)
+                            <option value="{{ $k }}" {{ $kelas === $k ? 'selected' : '' }}>{{ $k }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div style="display:flex;gap:var(--gap);">
+                    <button type="submit" class="btn-submit">Tampilkan</button>
+                    @if($kelas || $tahunAjaranId)
+                        <a href="{{ route('akademik.index') }}" class="btn btn-reset">Reset</a>
+                    @endif
+                </div>
+            </div>
+        </form>
+
+        @if($kelas && $tahunAjaranId)
+            @php
+                $isGenap = $taTerpilih && $taTerpilih->semester === 'Genap';
+                $totalMapel = $mapelAktif->count();
+            @endphp
+
+            @if($siswa->isNotEmpty())
+            <div class="baris-zip" style="margin-bottom:20px;">
+                <form method="POST" action="{{ route('cetak-rapor.massal') }}" onsubmit="return confirm('Cetak rapor seluruh siswa di kelas {{ $kelas }}?');">
+                    @csrf
+                    <input type="hidden" name="kelas" value="{{ $kelas }}">
+                    <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
+@if($isGenap)
+                    <div class="form-group" style="margin-bottom:0;width:270px;">
+                        <label class="form-label">Cetak Semua (ZIP)</label>
+                        <p class="form-hint" style="margin-top:4px;">Memakai keputusan akhir yang sudah tersimpan di bawah.</p>
+                    </div>
+                    @endif
+                    <button type="submit" class="btn-aksi btn-cetak">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Cetak Semua (ZIP)
+                    </button>
+                </form>
+            </div>
+            @endif
+
+            @if($isGenap && $siswa->isNotEmpty())
+            <form method="POST" action="{{ route('akademik.keputusan') }}" id="form-keputusan" onsubmit="return confirm('Simpan keputusan akhir kelas untuk siswa yang dipilih?');">
+                @csrf
+                <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
+                <div class="baris-keputusan">
+                    <span class="form-label">Kenaikan massal:</span>
+                    <div class="grouped">
+                        <button type="button" class="btn-aksi btn-pilih" data-pilih="naik">Semua Naik Kelas</button>
+                        <button type="button" class="btn-aksi btn-pilih" data-pilih="tidak">Semua Tinggal Kelas</button>
+                        <button type="button" class="btn-aksi btn-pilih" data-pilih="">Kosongkan</button>
+                    </div>
+                    <button type="submit" class="btn-aksi btn-simpan-keputusan">Simpan Keputusan</button>
+                </div>
+            </form>
+            @endif
+
+            <div class="card-table">
+                <table class="tabel-siswa">
+                    <thead>
+                        <tr>
+                            <th class="c-no" style="width:48px;">No</th>
+                            <th style="width:150px;">NISN</th>
+                            <th>Nama Siswa</th>
+                            <th class="c-kelas" style="width:96px;">Kelas</th>
+                            <th style="width:212px;">Kelengkapan</th>
+                            @if($isGenap)<th style="width:150px;">Keputusan</th>@endif
+                            <th style="width:244px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @forelse($siswa as $i => $s)
+                        @php
+                            $nilai = $nilaiRingkas[$s->id] ?? null;
+                            $terisi = $nilai['terisi'] ?? 0;
+                            $lengkapNilai = $totalMapel > 0 && $terisi >= $totalMapel;
+                            $jumlahEkstra = $ekstraRingkas[$s->id] ?? 0;
+                            $adaAbsensi = $absensiMap->has($s->id);
+                            $adaCatatan = $catatanMap->has($s->id);
+                        @endphp
+                        <tr>
+                            <td class="c-no">{{ $i + 1 }}</td>
+                            <td>{{ $s->nomor_identitas }}</td>
+                            <td>
+                                <strong>{{ $s->nama }}</strong>
+                                @if($nilai && $nilai['rata'] !== null)
+                                    <span class="sub-teks">Rata-rata: {{ $nilai['rata'] }}</span>
+                                @endif
+                                @if($promosi = $promosiMap->get($s->id))
+                                    <span class="badge-keputusan badge-naik" title="Rapornya tetap milik kelas {{ $promosi->kelas_asal }}, kelas siswa sudah {{ $promosi->kelas_tujuan }}.">Naik ke {{ $promosi->kelas_tujuan }}</span>
+                                @endif
+                            </td>
+                            <td class="c-kelas">{{ $promosiMap->has($s->id) ? $promosiMap->get($s->id)->kelas_asal : $s->kelas }}</td>
+                            <td>
+                                <div class="chip-list">
+                                    <span class="chip {{ $lengkapNilai ? 'chip-ok' : 'chip-kosong' }}">Nilai {{ $terisi }}/{{ $totalMapel }}</span>
+                                    <span class="chip {{ $jumlahEkstra > 0 ? 'chip-ok' : 'chip-kosong' }}">Ekstra {{ $jumlahEkstra }}</span>
+                                    <span class="chip {{ $adaAbsensi ? 'chip-ok' : 'chip-kosong' }}">Absensi</span>
+                                    <span class="chip {{ $adaCatatan ? 'chip-ok' : 'chip-kosong' }}">Catatan</span>
+                                </div>
+                            </td>
+                            @if($isGenap)
+                            <td>
+                                @php $keputusan = $keputusanMap->get($s->id); @endphp
+                                <div class="sel-keputusan">
+                                    <select name="keputusan[{{ $s->id }}]" class="select-keputusan" form="form-keputusan" data-keputusan="{{ $s->id }}">
+                                        <option value="">-- Belum --</option>
+                                        <option value="naik" @selected($keputusan?->keputusan === 'naik')>Naik Kelas</option>
+                                        <option value="tidak" @selected($keputusan?->keputusan === 'tidak')>Tinggal Kelas</option>
+                                    </select>
+                                    <button type="submit" class="btn-aksi btn-simpan-baris" form="form-keputusan" data-simpan-baris="{{ $s->id }}" title="Simpan keputusan siswa ini saja">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    </button>
+                                </div>
+                                @if($keputusan)
+                                    <span class="badge-keputusan {{ $keputusan->naik() ? 'badge-naik' : 'badge-tinggal' }}">Tersimpan: {{ $keputusan->naik() ? 'Naik' : 'Tinggal' }}</span>
+                                    <form method="POST" action="{{ route('akademik.keputusan.batal') }}" style="display:inline" onsubmit="return confirm('Batalkan keputusan {{ $s->nama }} dan kembalikan kelasnya?');">
+                                        @csrf
+                                        <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
+                                        <input type="hidden" name="siswa_id" value="{{ $s->id }}">
+                                        <button type="submit" class="btn-batal-keputusan" style="border:none;background:none;padding:0;margin-top:3px;font-size:10px;font-weight:600;cursor:pointer;">Batalkan</button>
+                                    </form>
+                                @else
+                                    <span class="badge-keputusan badge-kosong">Belum diputuskan</span>
+                                @endif
+                            </td>
+                            @endif
+                            <td>
+                                <div class="aksi-cell">
+                                    <a class="btn-aksi btn-nilai" href="{{ route('akademik.nilai', ['siswaId' => $s->id, 'kelas' => $kelas, 'tahun_ajaran_id' => $tahunAjaranId]) }}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        {{ $terisi > 0 ? 'Edit Nilai' : 'Input Nilai' }}
+                                    </a>
+                                    <form id="cetak-{{ $s->id }}" method="POST" action="{{ route('cetak-rapor.generate') }}">
+                                        @csrf
+                                        <input type="hidden" name="siswa_id" value="{{ $s->id }}">
+                                        <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
+                                        <button type="submit" class="btn-aksi btn-cetak">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                            Cetak
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="{{ $isGenap ? 7 : 6 }}" class="empty">Tidak ada siswa di kelas ini.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        @else
+        <div class="status-toast" style="background:#e8f0fe;color:#1a56db;">Silakan pilih tahun ajaran dan kelas untuk menampilkan siswa.</div>
+        @endif
+    </main>
+</div>
+
+<script>
+(function () {
+    var selects = Array.prototype.slice.call(document.querySelectorAll('select[data-keputusan]'));
+
+    document.querySelectorAll('[data-pilih]').forEach(function (tombol) {
+        tombol.addEventListener('click', function () {
+            var nilai = tombol.getAttribute('data-pilih');
+
+            selects.forEach(function (s) { s.value = nilai; });
+        });
+    });
+
+    document.querySelectorAll('[data-simpan-baris]').forEach(function (tombol) {
+        tombol.addEventListener('click', function (e) {
+            var target = tombol.getAttribute('data-simpan-baris');
+            var pilihan = document.querySelector('select[data-keputusan="' + target + '"]');
+
+            if (!pilihan || pilihan.value === '') {
+                e.preventDefault();
+                window.alert('Pilih dulu keputusan naik atau tinggal kelas untuk siswa ini.');
+                return;
+            }
+
+            selects.forEach(function (s) {
+                if (s !== pilihan) { s.value = ''; }
+            });
+        });
+    });
+})();
+</script>
+
+</body>
+</html>

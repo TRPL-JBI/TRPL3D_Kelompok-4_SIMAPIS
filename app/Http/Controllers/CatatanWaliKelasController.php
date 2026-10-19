@@ -2,25 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MengaturKelasDiampu;
 use App\Models\CatatanWaliKelas;
-use App\Models\TahunAjaran;
 use App\Models\User;
-use App\Models\WaliKelas;
 use Illuminate\Http\Request;
 
 class CatatanWaliKelasController extends Controller
 {
+    use MengaturKelasDiampu;
+
     public function index(Request $request)
     {
-        $tahunAjarans = TahunAjaran::orderBy('tahun_awal', 'desc')
-            ->orderByRaw("CASE WHEN semester = 'Ganjil' THEN 0 ELSE 1 END")
-            ->get();
+        $tahunAjarans = $this->tahunAjaransDipilih();
 
         // Wali kelas hanya bisa input untuk kelas yang diampu
         $kelasDiampu = $this->kelasDiampu();
 
         $kelas = $request->query('kelas');
-        $tahunAjaranId = $request->query('tahun_ajaran_id');
+        $tahunAjaranId = $request->query('tahun_ajaran_id') ?? $this->tahunAjaranAktif()?->id;
 
         $siswa = collect();
         $catatanMap = collect();
@@ -63,7 +62,7 @@ class CatatanWaliKelasController extends Controller
             $siswa = User::findOrFail($userId);
 
             // Pastikan guru adalah wali kelas untuk kelas siswa tersebut
-            abort_unless($this->bolehAksesKelas($siswa->kelas), 403);
+            abort_unless($this->bolehAksesKelas($siswa->kelas, $tahunAjaranId), 403);
 
             CatatanWaliKelas::updateOrCreate(
                 [
@@ -78,17 +77,5 @@ class CatatanWaliKelasController extends Controller
         }
 
         return redirect()->back()->with('status', 'Catatan wali kelas berhasil disimpan.');
-    }
-
-    private function kelasDiampu()
-    {
-        $guru = auth()->user();
-
-        return WaliKelas::where('guru_id', $guru->id)->pluck('kelas')->unique();
-    }
-
-    private function bolehAksesKelas($kelas)
-    {
-        return $this->kelasDiampu()->contains($kelas);
     }
 }

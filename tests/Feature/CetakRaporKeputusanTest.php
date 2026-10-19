@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\KenaikanKelas;
 use App\Models\TahunAjaran;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,39 +41,25 @@ class CetakRaporKeputusanTest extends TestCase
         ]);
     }
 
-    public function test_tinggal_kelas_tidak_mengubah_kelas_siswa(): void
+    public function test_mencetak_rapor_tidak_mengubah_kelas_siswa(): void
     {
-        $ta = TahunAjaran::factory()->create(['semester' => 'Genap']);
+        $ta = TahunAjaran::factory()->aktif()->create(['semester' => 'Genap']);
         $siswa = User::factory()->create(['role' => 'siswa', 'kelas' => 'I (Satu)']);
 
-        $this->cetak($siswa->id, $ta, 'tidak')->assertOk();
+        $this->cetak($siswa->id, $ta, 'naik')->assertOk();
 
+        // Kelas hanya berubah lewat endpoint keputusan akhir, bukan saat cetak.
         $this->assertSame('I (Satu)', $siswa->fresh()->kelas);
         $this->assertDatabaseCount('kenaikan_kelas', 0);
     }
 
-    public function test_naik_kelas_raises_kelas_siswa_hanya_satu_kali(): void
+    public function test_mencetak_ulang_tidak_pernah_menulis_catatan_keputusan(): void
     {
-        $ta = TahunAjaran::factory()->create(['semester' => 'Genap']);
+        $ta = TahunAjaran::factory()->aktif()->create(['semester' => 'Genap']);
         $siswa = User::factory()->create(['role' => 'siswa', 'kelas' => 'I (Satu)']);
 
         $this->cetak($siswa->id, $ta, 'naik')->assertOk();
-        $this->assertSame('II (Dua)', $siswa->fresh()->kelas);
-
-        // cetak ulang tidak boleh menaikkan kelas lagi
         $this->cetak($siswa->id, $ta, 'naik')->assertOk();
-        $this->assertSame('II (Dua)', $siswa->fresh()->kelas);
-        $this->assertDatabaseCount('kenaikan_kelas', 1);
-    }
-
-    public function test_tinggal_kelas_membatalkan_naik_kelas_yang_telah_dicetak(): void
-    {
-        $ta = TahunAjaran::factory()->create(['semester' => 'Genap']);
-        $siswa = User::factory()->create(['role' => 'siswa', 'kelas' => 'I (Satu)']);
-
-        $this->cetak($siswa->id, $ta, 'naik')->assertOk();
-        $this->assertSame('II (Dua)', $siswa->fresh()->kelas);
-
         $this->cetak($siswa->id, $ta, 'tidak')->assertOk();
 
         $this->assertSame('I (Satu)', $siswa->fresh()->kelas);
@@ -83,7 +68,7 @@ class CetakRaporKeputusanTest extends TestCase
 
     public function test_semester_ganjil_tidak_mengubah_kelas_siswa(): void
     {
-        $ta = TahunAjaran::factory()->create(['semester' => 'Ganjil']);
+        $ta = TahunAjaran::factory()->aktif()->create(['semester' => 'Ganjil']);
         $siswa = User::factory()->create(['role' => 'siswa', 'kelas' => 'I (Satu)']);
 
         $this->cetak($siswa->id, $ta, 'naik')->assertOk();
@@ -94,7 +79,7 @@ class CetakRaporKeputusanTest extends TestCase
 
     public function test_keputusan_tidak_valid_ditolak(): void
     {
-        $ta = TahunAjaran::factory()->create(['semester' => 'Genap']);
+        $ta = TahunAjaran::factory()->aktif()->create(['semester' => 'Genap']);
         $siswa = User::factory()->create(['role' => 'siswa', 'kelas' => 'I (Satu)']);
 
         $this->cetak($siswa->id, $ta, 'ngawur')->assertSessionHasErrors('keputusan');
@@ -102,18 +87,13 @@ class CetakRaporKeputusanTest extends TestCase
         $this->assertSame('I (Satu)', $siswa->fresh()->kelas);
     }
 
-    public function test_catatan_kenaikan_kelas_menyimpan_kelas_asal_dan_tujuan(): void
+    public function test_rapor_tidak_dicetak_untuk_akun_bukan_siswa(): void
     {
-        $ta = TahunAjaran::factory()->create(['semester' => 'Genap']);
-        $siswa = User::factory()->create(['role' => 'siswa', 'kelas' => 'V (Lima)']);
+        $ta = TahunAjaran::factory()->aktif()->create(['semester' => 'Genap']);
+        $guru = User::factory()->create(['role' => 'guru', 'kelas' => 'I (Satu)']);
 
-        $this->cetak($siswa->id, $ta, 'naik')->assertOk();
+        $this->cetak($guru->id, $ta, 'naik')->assertNotFound();
 
-        $this->assertDatabaseHas('kenaikan_kelas', [
-            'user_id' => $siswa->id,
-            'tahun_ajaran_id' => $ta->id,
-            'kelas_asal' => 'V (Lima)',
-            'kelas_tujuan' => 'VI (Enam)',
-        ]);
+        $this->assertSame('I (Satu)', $guru->fresh()->kelas);
     }
 }

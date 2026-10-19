@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,12 @@ class Rapor extends Model
 {
     use HasFactory;
 
+    /** Arsip dibuat sistem saat keputusan akhir kelas disimpan. */
+    public const SUMBER_OTOMATIS = 'otomatis';
+
+    /** Arsip diunggah guru secara manual. */
+    public const SUMBER_MANUAL = 'manual';
+
     protected $table = 'rapors';
 
     protected $fillable = [
@@ -17,6 +24,12 @@ class Rapor extends Model
         'kelas',
         'semester',
         'tahun_ajaran',
+        'tahun_ajaran_id',
+        'kenaikan_kelas_id',
+        'keputusan',
+        'kelas_asal',
+        'archived_at',
+        'sumber',
         'rata_rata_nilai',
         'file_path',
         'rapor_path',
@@ -24,12 +37,44 @@ class Rapor extends Model
         'updated_by',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'archived_at' => 'datetime',
+            'rata_rata_nilai' => 'decimal:2',
+        ];
+    }
+
+    /**
+     * Hanya arsip yang dibekukan otomatis oleh sistem.
+     */
+    public function scopeOtomatis(Builder $query): Builder
+    {
+        return $query->where('sumber', self::SUMBER_OTOMATIS);
+    }
+
+    /**
+     * Arsip punya file PDF yang benar-benar tersimpan di disk lokal.
+     */
+    public function punyaPdf(): bool
+    {
+        return (bool) $this->rapor_path;
+    }
+
+    /**
+     * True kalau arsip ini dibekukan otomatis oleh sistem, bukan diunggah guru.
+     */
+    public function isOtomatis(): bool
+    {
+        return $this->sumber === self::SUMBER_OTOMATIS;
+    }
+
     /**
      * Accessor: file_path dibaca dari kolom rapor_path
      */
-    public function getFilePathAttribute($value): string
+    public function getFilePathAttribute($value): ?string
     {
-        return $this->attributes['rapor_path'] ?? $value ?? '';
+        return $this->attributes['rapor_path'] ?? $value ?? null;
     }
 
     /**
@@ -62,6 +107,22 @@ class Rapor extends Model
     public function updator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * Relasi ke tahun ajaran. Null untuk rapor yang diunggah sebelum kolom ini ada.
+     */
+    public function tahunAjaran(): BelongsTo
+    {
+        return $this->belongsTo(TahunAjaran::class, 'tahun_ajaran_id');
+    }
+
+    /**
+     * Relasi ke keputusan akhir kelas yang membekukan rapor ini.
+     */
+    public function kenaikanKelas(): BelongsTo
+    {
+        return $this->belongsTo(KenaikanKelas::class, 'kenaikan_kelas_id');
     }
 
     // Getter
@@ -100,7 +161,7 @@ class Rapor extends Model
         return (float) $this->rata_rata_nilai;
     }
 
-    public function getFilePath(): string
+    public function getFilePath(): ?string
     {
         return $this->file_path;
     }
@@ -131,6 +192,7 @@ class Rapor extends Model
     {
         $this->attributes['kelas'] = $kelas;
         $this->save();
+
         return $this->kelas;
     }
 
@@ -138,6 +200,7 @@ class Rapor extends Model
     {
         $this->attributes['semester'] = $semester;
         $this->save();
+
         return $this->semester;
     }
 

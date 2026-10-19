@@ -2,17 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MengaturKelasDiampu;
 use App\Models\CatatanWaliKelas;
 use App\Models\Ekstrakurikuler;
 use App\Models\Ketidakhadiran;
 use App\Models\MataPelajaran;
 use App\Models\NilaiEkstrakurikuler;
 use App\Models\NilaiPengetahuanRapor;
-use App\Models\TahunAjaran;
 use App\Models\User;
-use App\Models\WaliKelas;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /**
@@ -22,6 +20,8 @@ use Illuminate\Validation\Rule;
  */
 class NilaiRaporController extends Controller
 {
+    use MengaturKelasDiampu;
+
     private const PREDIKAT_LIST = ['Baik', 'Cukup', 'Kurang'];
 
     private const TOTAL_STEPS = 4;
@@ -29,12 +29,10 @@ class NilaiRaporController extends Controller
     public function index(Request $request)
     {
         $kelasDiampu = $this->kelasDiampu();
-        $tahunAjarans = TahunAjaran::orderBy('tahun_awal', 'desc')
-            ->orderByRaw("CASE WHEN semester = 'Ganjil' THEN 0 ELSE 1 END")
-            ->get();
+        $tahunAjarans = $this->tahunAjaransDipilih();
 
         $kelas = $request->query('kelas');
-        $tahunAjaranId = $request->query('tahun_ajaran_id');
+        $tahunAjaranId = $request->query('tahun_ajaran_id') ?? $this->tahunAjaranAktif()?->id;
         $mapelId = $request->query('mapel_id');
         $step = (int) $request->query('step', 1);
         if ($step < 1 || $step > self::TOTAL_STEPS) {
@@ -103,11 +101,11 @@ class NilaiRaporController extends Controller
                     ->whereIn('mapel_id', $mapels->pluck('id'))
                     ->count()
                 : 0;
- 
+
             $progress[1] = $totalSiswa > 0
                 && $totalMapelAktif > 0
                 && $totalNilaiTerisi >= ($totalSiswa * $totalMapelAktif);
- 
+
             // Step 2-4 dianggap selesai jika SEMUA siswa di kelas ini
             // sudah punya minimal 1 baris data masing-masing.
             $progress[2] = $totalSiswa > 0 && $nilaiBySiswa->count() >= $totalSiswa;
@@ -145,7 +143,7 @@ class NilaiRaporController extends Controller
 
         $tahunAjaranId = $request->tahun_ajaran_id;
         $mapel = MataPelajaran::findOrFail($request->mapel_id);
-        $this->authorizeKelas($mapel->kelas);
+        $this->authorizeKelas($mapel->kelas, $tahunAjaranId);
 
         foreach ($request->input('nilai', []) as $userId => $nilai) {
             if ($nilai === null || $nilai === '') {
@@ -180,7 +178,7 @@ class NilaiRaporController extends Controller
         ]);
 
         $siswa = User::findOrFail($request->user_id);
-        $this->authorizeKelas($siswa->kelas);
+        $this->authorizeKelas($siswa->kelas, $request->tahun_ajaran_id);
 
         $exists = NilaiEkstrakurikuler::where('user_id', $request->user_id)
             ->where('tahun_ajaran_id', $request->tahun_ajaran_id)
@@ -205,7 +203,7 @@ class NilaiRaporController extends Controller
     public function destroyEkstra($id)
     {
         $nilai = NilaiEkstrakurikuler::findOrFail($id);
-        $this->authorizeKelas($nilai->user->kelas);
+        $this->authorizeKelas($nilai->user->kelas, $nilai->tahun_ajaran_id);
 
         $kelas = $nilai->user->kelas;
         $tahunAjaranId = $nilai->tahun_ajaran_id;
@@ -242,13 +240,13 @@ class NilaiRaporController extends Controller
             }
 
             $siswa = User::findOrFail($userId);
-            $this->authorizeKelas($siswa->kelas);
+            $this->authorizeKelas($siswa->kelas, $request->tahun_ajaran_id);
 
             Ketidakhadiran::updateOrCreate(
                 ['user_id' => $userId, 'tahun_ajaran_id' => $tahunAjaranId],
                 [
                     'sakit' => $sakit !== null && $sakit !== '' ? $sakit : 0,
-                    'izin' => $izin !== null && $izin !== ''? $izin : 0,
+                    'izin' => $izin !== null && $izin !== '' ? $izin : 0,
                     'tanpa_keterangan' => $tanpaKeterangan !== null && $tanpaKeterangan !== '' ? $tanpaKeterangan : 0,
                 ]
             );
@@ -274,7 +272,7 @@ class NilaiRaporController extends Controller
             }
 
             $siswa = User::findOrFail($userId);
-            $this->authorizeKelas($siswa->kelas);
+            $this->authorizeKelas($siswa->kelas, $request->tahun_ajaran_id);
 
             CatatanWaliKelas::updateOrCreate(
                 ['user_id' => $userId, 'tahun_ajaran_id' => $tahunAjaranId],
@@ -292,16 +290,6 @@ class NilaiRaporController extends Controller
             'tahun_ajaran_id' => $tahunAjaranId,
             'step' => $step,
         ])->with('status', $status);
-    }
-
-    private function kelasDiampu(): Collection
-    {
-        return WaliKelas::where('guru_id', auth()->id())->pluck('kelas')->unique();
-    }
-
-    private function authorizeKelas($kelas): void
-    {
-        abort_unless($this->kelasDiampu()->contains($kelas), 403, 'Kelas bukan bagian dari kelas yang Anda ampu.');
     }
 
     private function generateDeskripsi($nilai): string

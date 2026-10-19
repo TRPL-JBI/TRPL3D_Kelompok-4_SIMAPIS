@@ -2,30 +2,30 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MengaturKelasDiampu;
 use App\Models\MataPelajaran;
 use App\Models\NilaiPengetahuanRapor;
-use App\Models\TahunAjaran;
 use App\Models\User;
-use App\Models\WaliKelas;
 use Illuminate\Http\Request;
 
 class NilaiPengetahuanController extends Controller
 {
+    use MengaturKelasDiampu;
+
     /**
      * Menampilkan halaman input nilai pengetahuan.
      * Guru memilih kelas, tahun ajaran, lalu mapel → form bulk input per siswa.
      */
     public function index(Request $request)
     {
-        $guru = auth()->user();
-
-        $tahunAjarans = TahunAjaran::orderBy('tahun_awal', 'desc')->orderByRaw("CASE WHEN semester = 'Ganjil' THEN 0 ELSE 1 END")->get();
+        $tahunAjarans = $this->tahunAjaransDipilih();
 
         // Sesuai SKPL FR-15, hanya wali kelas yang mengampu kelas tersebut
-        // yang dapat menginput nilai (admin tidak memiliki hak akses ini).
-        $kelasDiampu = WaliKelas::where('guru_id', $guru->id)->pluck('kelas');
+        // pada tahun ajaran aktif yang dapat menginput nilai (admin tidak
+        // memiliki hak akses ini).
+        $kelasDiampu = $this->kelasDiampu();
 
-        $tahunAjaranId = $request->query('tahun_ajaran_id');
+        $tahunAjaranId = $request->query('tahun_ajaran_id') ?? $this->tahunAjaranAktif()?->id;
         $kelas = $request->query('kelas');
         $mapelId = $request->query('mapel_id');
 
@@ -34,12 +34,17 @@ class NilaiPengetahuanController extends Controller
         $nilaiMap = collect();
 
         if ($tahunAjaranId && $kelas) {
+            $this->authorizeKelas($kelas, $tahunAjaranId);
+
             $mapels = MataPelajaran::where('kelas', $kelas)
                 ->where('is_aktif', true)
                 ->orderBy('nama_mapel')
                 ->get();
 
             if ($mapelId) {
+                $mapel = $mapels->firstWhere('id', (int) $mapelId);
+                abort_unless($mapel, 404, 'Mata pelajaran tidak ditemukan pada kelas ini.');
+
                 $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))
                     ->where('kelas', $kelas)
                     ->orderBy('nama')
@@ -81,8 +86,8 @@ class NilaiPengetahuanController extends Controller
         $mapelId = $request->mapel_id;
         $mapel = MataPelajaran::findOrFail($mapelId);
 
-        // Validasi guru hanya boleh input untuk kelas yang diampu
-        $this->authorizeKelas($mapel->kelas);
+        // Validasi guru hanya boleh input untuk kelas yang diampu pada tahun ajaran aktif
+        $this->authorizeKelas($mapel->kelas, $tahunAjaranId);
 
         $bulk = $request->input('nilai', []);
 
@@ -105,14 +110,6 @@ class NilaiPengetahuanController extends Controller
         }
 
         return redirect()->back()->with('status', 'Nilai pengetahuan berhasil disimpan.');
-    }
-
-    private function authorizeKelas($kelas)
-    {
-        $guru = auth()->user();
-
-        $diampu = WaliKelas::where('guru_id', $guru->id)->pluck('kelas');
-        abort_unless($diampu->contains($kelas), 403);
     }
 
     private function generateDeskripsi($nilai)

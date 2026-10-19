@@ -70,11 +70,8 @@
                     <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
                     @if($isGenap)
                     <div class="form-group" style="display:inline-block;margin-right:8px;min-width:260px;vertical-align:middle;">
-                        <label class="form-label">Keputusan Akhir Tahun — untuk Cetak Semua (ZIP)</label>
-                        <select name="keputusan" class="form-select">
-                            <option value="naik" {{ old('keputusan') == 'tidak' ? '' : 'selected' }}>Naik Kelas</option>
-                            <option value="tidak" {{ old('keputusan') == 'tidak' ? 'selected' : '' }}>Tidak Naik Kelas</option>
-                        </select>
+                        <label class="form-label">Keputusan Akhir Tahun</label>
+                        <p class="form-hint" style="margin-top:4px;">Menentukan penanda pada rapor. Diisi di menu Akademik oleh wali kelas.</p>
                     </div>
                     @endif
                     <button type="submit" class="btn-print btn-print-all">
@@ -102,12 +99,7 @@
                             <td><strong>{{ $s->nama }}</strong></td>
                             <td>{{ $s->kelas }}</td>
                             @if($isGenap)
-                            <td>
-                                <select name="keputusan" class="form-select" form="cetak-{{ $s->id }}">
-                                    <option value="naik" selected>Naik Kelas</option>
-                                    <option value="tidak">Tidak Naik Kelas</option>
-                                </select>
-                            </td>
+                            <td><span style="font-size:12px;color:var(--sub);">Di isi wali kelas</span></td>
                             @endif
                             <td>
                                 <form id="cetak-{{ $s->id }}" method="POST" action="{{ route('cetak-rapor.generate') }}">

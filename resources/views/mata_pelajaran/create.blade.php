@@ -31,6 +31,15 @@
                 @error('kode')<span class="form-error">{{ $message }}</span>@enderror
             </div>
             <div class="form-group">
+                <label class="form-check">
+                    <input type="checkbox" name="semua_kelas" value="1" id="semuaKelas" {{ old('semua_kelas', '1') ? 'checked' : '' }}>
+                    <span style="font-size:13px;font-weight:500;color:var(--navy);margin-left:8px;">Terapkan ke semua kelas (I sampai VI)</span>
+                </label>
+                <span style="font-size:12px;color:#888;display:block;margin-top:4px;">
+                    Dipakai untuk mapel yang sama di semua kelas, misalnya Matematika atau Bahasa Indonesia. Kalau ada kelas yang berbeda, hapus mapelnya lewat filter kelas di halaman daftar.
+                </span>
+            </div>
+            <div class="form-group" id="grpKelas" style="{{ old('semua_kelas', '1') ? 'display:none;' : '' }}">
                 <label class="form-label">Kelas</label>
                 <select name="kelas" class="form-select">
                     <option value="">-- Pilih Kelas --</option>
@@ -38,6 +47,7 @@
                         <option value="{{ $k }}" {{ old('kelas') == $k ? 'selected' : '' }}>{{ $k }}</option>
                     @endforeach
                 </select>
+                <span style="font-size:12px;color:#888;">Pilih kelas ini kalau mapel hanya dipakai di satu kelas.</span>
                 @error('kelas')<span class="form-error">{{ $message }}</span>@enderror
             </div>
             <div class="form-group">
@@ -66,5 +76,18 @@
     </main>
 </div>
 
+<script>
+(function () {
+    var cb = document.getElementById('semuaKelas');
+    var grp = document.getElementById('grpKelas');
+    var sel = grp.querySelector('select[name="kelas"]');
+    function sync() {
+        grp.style.display = cb.checked ? 'none' : '';
+        sel.disabled = cb.checked;
+    }
+    cb.addEventListener('change', sync);
+    sync();
+})();
+</script>
 </body>
 </html>

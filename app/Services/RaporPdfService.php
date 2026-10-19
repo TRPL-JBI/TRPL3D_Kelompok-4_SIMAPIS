@@ -11,6 +11,7 @@ use App\Models\TemplateRapor;
 use App\Models\User;
 use App\Models\WaliKelas;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Generate rapor PDF Kurikulum Merdeka (format mengikuti contoh rapor SD).
@@ -33,10 +34,24 @@ class RaporPdfService
      * Generate rapor PDF dari data nilai siswa.
      *
      * @param  string  $keputusan  keputusan naik kelas untuk semester Genap: 'naik' | 'tidak'
+     * @param  string|null  $kelasRapor  kelas yang dipakai untuk rapor. Kalau siswa sudah
+     *                                   naik kelas, ini tetap kelas asal semester Genap.
+     * @param  string  $direktori  folder tujuan relatif terhadap disk tujuan.
+     * @param  string  $disk  disk penyimpanan: "public" untuk hasil cetak guru,
+     *                        "local" untuk arsip rapor siswa.
      */
-    public function generate(User $siswa, $tahunAjaran, string $semester, string $keputusan = 'naik'): string
-    {
-        $mapels = MataPelajaran::where('kelas', $siswa->kelas)
+    public function generate(
+        User $siswa,
+        $tahunAjaran,
+        string $semester,
+        string $keputusan = 'naik',
+        ?string $kelasRapor = null,
+        string $direktori = 'rapors-cetak',
+        string $disk = 'public'
+    ): string {
+        $kelasRapor ??= $siswa->kelas;
+
+        $mapels = MataPelajaran::where('kelas', $kelasRapor)
             ->where('is_aktif', true)
             ->orderBy('nama_mapel')
             ->get();
@@ -59,10 +74,11 @@ class RaporPdfService
             ->where('tahun_ajaran_id', $tahunAjaran->id)
             ->first();
 
-        $template = TemplateRapor::where('kelas', $siswa->kelas)->first();
+        // Template tidak lagi per kelas: yang dipakai adalah template berstatus aktif.
+        $template = TemplateRapor::yangDipakai();
 
         $wali = WaliKelas::where('tahun_ajaran_id', $tahunAjaran->id)
-            ->where('kelas', $siswa->kelas)
+            ->where('kelas', $kelasRapor)
             ->with('guru')
             ->first();
 
@@ -116,7 +132,8 @@ class RaporPdfService
             'tanggal' => now()->translatedFormat('d F Y'),
             'isGenap' => $semester === 'Genap',
             'isNaik' => $keputusan !== 'tidak',
-            'kelasTeks' => $this->kelasTeks($siswa->kelas, $keputusan),
+            'kelasRapor' => $kelasRapor,
+            'kelasTeks' => $this->kelasTeks($kelasRapor, $keputusan),
         ];
 
         $pdf = Pdf::loadView('cetak_rapor.pdf', $data);
@@ -127,13 +144,11 @@ class RaporPdfService
         ]);
 
         $filename = 'rapor_'.$siswa->nomor_identitas.'_'.time().'.pdf';
-        $destPath = storage_path('app/public/rapors-cetak/'.$filename);
-        if (! is_dir(dirname($destPath))) {
-            mkdir(dirname($destPath), 0775, true);
-        }
-        $pdf->save($destPath);
+        $relativePath = $direktori.'/'.$filename;
 
-        return 'rapors-cetak/'.$filename;
+        Storage::disk($disk)->put($relativePath, $pdf->output());
+
+        return $relativePath;
     }
 
     private function logoDataUri(?string $path): ?string

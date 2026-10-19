@@ -253,7 +253,7 @@
             <td class="c1 lbl" width="28mm">Nama Peserta Didik</td>
             <td class="c2 val" width="28mm">: {{ $siswa->nama }}</td>
             <td class="c3 lbl" width="28mm">Kelas</td>
-            <td class="c4 val" width="28mm">: {{ $siswa->kelas }}</td>
+            <td class="c4 val" width="28mm">: {{ $kelasRapor ?? $siswa->kelas }}</td>
         </tr>
         <tr>
             <td class="c1 lbl" width="28mm">NISN/NIS</td>

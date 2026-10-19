@@ -24,6 +24,10 @@
         .tb-rapor-left{display:flex;gap:10px;flex:1;min-width:250px;align-items:stretch}
         .search-box{display:flex;flex:1;max-width:100%;background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;}
         .search-box input{flex:1;border:none;padding:10px 14px;outline:none;font-family:var(--font);font-size:13px;}
+        .badge-keputusan{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+        .badge-naik{background:#D1FAE5;color:#065F46;}
+        .badge-tinggal{background:#FEF3C7;color:#92400E;}
+        .badge-arsip{background:#E0E7FF;color:#3730A3;}
     </style>
 </head>
 <body>
@@ -92,6 +96,9 @@
                     <div class="card-info">
                         <div class="nm">{{ $item->getNama() }}</div>
                         <div class="sub">NISN: {{ $item->getNisn() }}</div>
+                        @if($item->isOtomatis())
+                        <span class="badge-keputusan badge-arsip">Arsip Otomatis</span>
+                        @endif
                     </div>
                 </div>
                 
@@ -99,7 +106,18 @@
                     <div class="card-arsip-item"><span>Semester</span><strong>{{ ucfirst($item->semester) }}</strong></div>
                     <div class="card-arsip-item"><span>Th. Pelajaran</span><strong>{{ $item->tahun_ajaran }}</strong></div>
                     <div class="card-arsip-item"><span>Kelas</span><strong>{{ $item->kelas }}</strong></div>
-                    <div class="card-arsip-item"><span>Dibuat Oleh</span><strong>{{ $item->getCreatedBy() }}</strong></div>
+                    <div class="card-arsip-item">
+                        <span>{{ $item->isOtomatis() ? 'Diarsipkan' : 'Dibuat Oleh' }}</span>
+                        <strong>{{ $item->isOtomatis() ? ($item->archived_at ? $item->archived_at->format('d-m-Y') : '-') : $item->getCreatedBy() }}</strong>
+                    </div>
+                    @if($item->isOtomatis() && $item->keputusan)
+                    <div class="card-arsip-item">
+                        <span>Keputusan</span>
+                        <strong>
+                            <span class="badge-keputusan {{ $item->keputusan === 'naik' ? 'badge-naik' : 'badge-tinggal' }}">{{ $item->keputusan === 'naik' ? 'Naik' : 'Tinggal' }}</span>
+                        </strong>
+                    </div>
+                    @endif
                 </div>
 
                 <div class="card-actions">

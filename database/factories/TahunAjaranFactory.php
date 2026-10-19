@@ -18,4 +18,9 @@ class TahunAjaranFactory extends Factory
             'is_active' => false,
         ];
     }
+
+    public function aktif(): static
+    {
+        return $this->state(fn () => ['is_active' => true]);
+    }
 }
