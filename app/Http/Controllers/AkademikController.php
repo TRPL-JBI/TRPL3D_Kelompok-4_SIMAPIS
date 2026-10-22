@@ -67,29 +67,69 @@ class AkademikController extends Controller
         $catatanMap = collect();
         $keputusanMap = collect();
         $promosiMap = collect();
+        $kelasHasilMap = collect();
 
         if ($kelas && $tahunAjaranId) {
             $this->authorizeKelas($kelas, $tahunAjaranId);
 
-            // Siswa yang sudah naik kelas tetap ikut ditampilkan di kelas
-            // asalnya supaya rapornya masih bisa dilihat dan dicetak. Daftar ini
-            // hilang dengan sendirinya begitu admin menetapkan tahun ajaran baru,
-            // karena catatan keputusannya terikat pada tahun ajaran yang lama.
-            $promosiMap = KenaikanKelas::where('tahun_ajaran_id', $tahunAjaranId)
-                ->where('kelas_asal', $kelas)
-                ->where('keputusan', KenaikanKelas::NAIK)
-                ->get()
-                ->keyBy('user_id');
+            $taTerpilih = $tahunAjarans->firstWhere('id', $tahunAjaranId);
 
-            $idsNaik = $promosiMap->keys();
+            // Keputusan pada tahun ajaran ini (bila Genap) dipakai untuk menandai
+            // siswa yang naik, sedangkan kelas historis tiap siswa dihitung
+            // dengan aturan kelas-per-tahun supaya tahun ajaran lama tetap
+            // menampilkan siswa di kelas asalnya.
+            $keputusanTahunIni = $taTerpilih
+                ? KenaikanKelas::where('tahun_ajaran_id', $taTerpilih->id)->get()
+                : collect();
 
-            $siswa = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))
-                ->where(function ($q) use ($kelas, $idsNaik) {
+            $promosiMap = $taTerpilih
+                ? $keputusanTahunIni
+                    ->where('keputusan', KenaikanKelas::NAIK)
+                    ->where('kelas_asal', $kelas)
+                    ->keyBy('user_id')
+                : collect();
+
+            // Kandidat: siswa yang kini tercatat di kelas itu, siswa dengan
+            // keputusan pada kelas asal, dan siswa yang keputusannya menyasar
+            // kelas ini (kelas_tujuan) pada tahun keputusan itu sendiri.
+            $idsKandidat = $taTerpilih
+                ? KenaikanKelas::where('kelas_asal', $kelas)->pluck('user_id')
+                    ->merge(
+                        KenaikanKelas::where('tahun_ajaran_id', $taTerpilih->id)
+                            ->where('kelas_tujuan', $kelas)
+                            ->pluck('user_id')
+                    )
+                    ->unique()
+                : collect();
+
+            $kandidat = User::whereHas('roles', fn ($q) => $q->where('kode', 'siswa'))
+                ->where(function ($q) use ($kelas, $idsKandidat) {
                     $q->where('kelas', $kelas)
-                        ->orWhereIn('id', $idsNaik);
+                        ->orWhereIn('id', $idsKandidat);
                 })
                 ->orderBy('nama')
                 ->get();
+
+            if ($taTerpilih) {
+                $kelasHasilMap = $service->petaKelasTahun($kandidat, $taTerpilih);
+
+                // Siswa tampil bila kelasnya PADA TAHUN ITU sama dengan kelas
+                // yang sedang dibuka. Pada tahun keputusan itu sendiri siswa
+                // tetap tampil di kelas asal DAN kelas tujuannya (perilaku
+                // lama dipertahankan agar rapor Genap masih bisa dibuka dari
+                // kedua sisi).
+                $siswa = $kandidat->filter(function ($s) use ($kelas, $kelasHasilMap, $keputusanTahunIni) {
+                    if (($kelasHasilMap->get($s->id) ?? $s->kelas) === $kelas) {
+                        return true;
+                    }
+
+                    $keputusan = $keputusanTahunIni->firstWhere('user_id', $s->id);
+
+                    return $keputusan !== null
+                        && $keputusan->kelas_tujuan === $kelas
+                        && $s->kelas === $kelas;
+                })->values();
+            }
 
             $mapelAktif = MataPelajaran::where('kelas', $kelas)
                 ->where('is_aktif', true)
@@ -126,9 +166,11 @@ class AkademikController extends Controller
                 ->keyBy('user_id');
         }
 
-        $taTerpilih = $tahunAjaranId
-            ? $tahunAjarans->firstWhere('id', $tahunAjaranId)
-            : null;
+        if (! isset($taTerpilih)) {
+            $taTerpilih = $tahunAjaranId
+                ? $tahunAjarans->firstWhere('id', $tahunAjaranId)
+                : null;
+        }
 
         // Keputusan akhir kelas yang sudah tersimpan, untuk ditampilkan sebagai
         // status dan dipakai sebagai nilai awal select di tabel.
@@ -150,6 +192,7 @@ class AkademikController extends Controller
             'catatanMap',
             'keputusanMap',
             'promosiMap',
+            'kelasHasilMap',
             'kelasBerikut',
         ));
     }

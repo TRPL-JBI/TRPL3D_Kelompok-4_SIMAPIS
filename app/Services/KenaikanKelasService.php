@@ -194,23 +194,19 @@ class KenaikanKelasService
     /**
      * Kelas yang menjadi subjek rapor pada tahun ajaran ini.
      *
-     * Urutan caranya: keputusan pada tahun ajaran itu sendiri, lalu keputusan
-     * semester lain dalam tahun ajaran yang sama. Kedua tahap itu penting karena
-     * satu tahun ajaran punya dua semester — ketika Genap diputuskan naik kelas,
-     * rapor Ganjilnya harus tetap mengarah ke kelas asal, bukan ke kelas
-     * hasil kenaikan yang sudah tersimpan di users.kelas. Bila tidak ada
-     * keputusan sama sekali, dipakai kelas siswa saat ini.
+     * Memakai aturan kelas-per-tahun yang sama dengan petaKelasTahun: kelas
+     * siswa pada tahun Y adalah kelas_asal dari keputusan paling awal yang
+     * urutannya >= Y. Ini otomatis menangani dua kasus penting sekaligus:
+     *  - keputusan pada tahun yang sama (Genap) => rapor Ganjil satu tahun itu
+     *    tetap memakai kelas asal, bukan kelas hasil kenaikan;
+     *  - keputusan baru pada tahun berikutnya => rapor tahun sebelumnya tetap
+     *    di kelas asal, karena kelas hasil naik belum berlaku saat itu.
+     * Bila tidak ada keputusan sama sekali, dipakai kelas siswa saat ini.
      */
     public function kelasRapor(User $siswa, TahunAjaran $tahunAjaran): string
     {
-        $keputusan = $this->keputusanTersimpan($siswa, $tahunAjaran)
-            ?? KenaikanKelas::where('user_id', $siswa->id)
-                ->whereHas('tahunAjaran', fn ($t) => $t
-                    ->where('tahun_awal', $tahunAjaran->tahun_awal)
-                    ->where('tahun_akhir', $tahunAjaran->tahun_akhir))
-                ->first();
-
-        return $keputusan?->kelas_asal ?? (string) $siswa->kelas;
+        return $this->petaKelasTahun([$siswa], $tahunAjaran)->get($siswa->id)
+            ?? (string) $siswa->kelas;
     }
 
     /**
@@ -281,5 +277,61 @@ class KenaikanKelasService
             ->whereIn('user_id', $ids)
             ->get()
             ->keyBy('user_id');
+    }
+
+    /**
+     * Urutan kronologis sebuah tahun ajaran: makin besar makin baru.
+     * Ganjil selalu mendahului Genap pada tahun ajaran yang sama, jadi
+     * Ganjil 2027/2028 < Genap 2027/2028 < Ganjil 2028/2029.
+     */
+    public static function urutanTahun(TahunAjaran $tahunAjaran): int
+    {
+        return ((int) $tahunAjaran->tahun_awal) * 10 + ($tahunAjaran->semester === 'Genap' ? 1 : 0);
+    }
+
+    /**
+     * Kelas setiap siswa pada tahun ajaran tertentu, keyedBy user_id.
+     *
+     * Kelas hasil kenaikan baru berlaku mulai tahun ajaran berikutnya. Maka
+     * kelas siswa pada tahun Y = kelas_asal dari keputusan paling awal yang
+     * urutannya >= Y; bila tidak ada (siswa belum pernah diputuskan setelah
+     * Y), dipakai kelas terkini di users.kelas.
+     *
+     * Sekumpulan keputusan dihitung sekali untuk seluruh siswa agar tidak
+     * menimbulkan N+1 query.
+     */
+    public function petaKelasTahun(Collection|array $siswa, TahunAjaran $tahunAjaran): \Illuminate\Support\Collection
+    {
+        $ids = collect($siswa)->pluck('id');
+
+        if ($ids->isEmpty()) {
+            return collect();
+        }
+
+        $batas = self::urutanTahun($tahunAjaran);
+
+        $keputusan = KenaikanKelas::whereIn('user_id', $ids)
+            ->with('tahunAjaran')
+            ->get()
+            ->filter(fn ($k) => $k->tahunAjaran !== null
+                && self::urutanTahun($k->tahunAjaran) >= $batas)
+            ->groupBy('user_id')
+            ->map(fn ($rows) => $rows
+                ->sortBy(fn ($k) => self::urutanTahun($k->tahunAjaran))
+                ->first());
+
+        return collect($siswa)->keyBy('id')->map(
+            fn ($s) => $keputusan->get($s->id)?->kelas_asal ?? (string) $s->kelas
+        );
+    }
+
+    /**
+     * Keputusan yang tercatat tepat pada tahun ajaran ini saja (bukan tahun
+     * lain), keyedBy user_id. Berbeda dengan petaKeputusan yang dipakai untuk
+     * menampilkan select, helper ini tidak melakukan query tambahan.
+     */
+    public function keputusanPadaTahun(Collection|array $siswa, TahunAjaran $tahunAjaran): Collection
+    {
+        return $this->petaKeputusan($siswa, $tahunAjaran);
     }
 }

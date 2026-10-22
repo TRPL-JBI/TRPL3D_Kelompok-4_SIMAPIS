@@ -209,6 +209,7 @@
                             $jumlahEkstra = $ekstraRingkas[$s->id] ?? 0;
                             $adaAbsensi = $absensiMap->has($s->id);
                             $adaCatatan = $catatanMap->has($s->id);
+                            $kelasTampil = $kelasHasilMap->get($s->id) ?? $s->kelas;
                         @endphp
                         <tr>
                             <td class="c-no">{{ $i + 1 }}</td>
@@ -224,7 +225,7 @@
                                     @endif
                                 </div>
                             </td>
-                            <td class="c-kelas">{{ $promosiMap->has($s->id) ? $promosiMap->get($s->id)->kelas_asal : $s->kelas }}</td>
+                            <td class="c-kelas">{{ $kelasTampil }}</td>
                             <td>
                                 <div class="chip-list">
                                     <span class="chip {{ $lengkapNilai ? 'chip-ok' : 'chip-kosong' }}">Nilai {{ $terisi }}/{{ $totalMapel }}</span>
@@ -240,7 +241,7 @@
                                     <select name="keputusan[{{ $s->id }}]" class="select-keputusan" form="form-keputusan"
                                             data-keputusan="{{ $s->id }}"
                                             data-nama="{{ $s->nama }}"
-                                            data-kelas="{{ $promosiMap->has($s->id) ? $promosiMap->get($s->id)->kelas_asal : $s->kelas }}"
+                                            data-kelas="{{ $kelasTampil }}"
                                             data-naik-ke="{{ $kelasBerikut }}">
                                         <option value="">-- Belum --</option>
                                         <option value="naik" @selected($keputusan?->keputusan === 'naik')>Naik Kelas</option>

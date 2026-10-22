@@ -462,8 +462,14 @@ class KeputusanAkhirTest extends TestCase
             ->assertOk()
             ->assertSee($this->siswa->nama);
 
-        // Admin menetapkan tahun ajaran baru: tahun lama tidak aktif lagi.
-        $baru = TahunAjaran::factory()->create(['semester' => 'Ganjil', 'is_active' => true]);
+        // Admin menetapkan tahun ajaran baru (setahun setelah Genap keputusan):
+        // tahun lama tidak aktif lagi.
+        $baru = TahunAjaran::factory()->create([
+            'tahun_awal' => (string) ((int) $this->genap->tahun_awal + 1),
+            'tahun_akhir' => (string) ((int) $this->genap->tahun_akhir + 1),
+            'semester' => 'Ganjil',
+            'is_active' => true,
+        ]);
         TahunAjaran::where('id', '!=', $baru->id)->update(['is_active' => false]);
 
         // Guru belum ditugaskan di kelas mana pun pada tahun baru, jadi kelas
@@ -478,6 +484,77 @@ class KeputusanAkhirTest extends TestCase
 
         $this->actingAs($this->guru)
             ->get('/akademik?tahun_ajaran_id='.$baru->id.'&kelas='.urlencode(self::KELAS))
+            ->assertOk()
+            ->assertDontSee($this->siswa->nama);
+    }
+
+    /**
+     * Kelas hasil kenaikan baru berlaku mulai tahun ajaran BERIKUTNYA. Maka
+     * saat guru membuka tahun ajaran sebelum keputusan, siswa harus tetap
+     * berada di kelas asalnya dan tidak muncul di kelas hasil naiknya.
+     */
+    public function test_tahun_ajaran_lama_tetap_menampilkan_siswa_di_kelas_asal(): void
+    {
+        $awal = $this->genap->tahun_awal;
+        $akhir = $this->genap->tahun_akhir;
+
+        // Ganjil satu tahun ajaran dengan Genap tempat keputusan dibuat.
+        $ganjil = TahunAjaran::factory()->create([
+            'tahun_awal' => $awal,
+            'tahun_akhir' => $akhir,
+            'semester' => 'Ganjil',
+        ]);
+        WaliKelas::create(['tahun_ajaran_id' => $ganjil->id, 'kelas' => self::KELAS, 'guru_id' => $this->guru->id]);
+        WaliKelas::create(['tahun_ajaran_id' => $ganjil->id, 'kelas' => self::KELAS_LAIN, 'guru_id' => $this->guru->id]);
+
+        $this->putuskan([$this->siswa->id => 'naik'])->assertSessionHasNoErrors();
+        $this->assertSame(self::KELAS_LAIN, $this->siswa->fresh()->kelas);
+
+        // Admin membuka kembali tahun ajaran Ganjil yang lebih lama: satu-satunya
+        // tahun aktif, karena halaman Akademik hanya melayani tahun aktif.
+        $ganjil->update(['is_active' => true]);
+        $this->genap->update(['is_active' => false]);
+
+        // Di Ganjil satu tahun ajaran yang sama (sebelum kenaikan berlaku),
+        // siswa tetap tampil di kelas asal.
+        $this->actingAs($this->guru)
+            ->get('/akademik?tahun_ajaran_id='.$ganjil->id.'&kelas='.urlencode(self::KELAS))
+            ->assertOk()
+            ->assertSee($this->siswa->nama);
+
+        // Dan TIDAK muncul di kelas hasil naik pada tahun itu.
+        $this->actingAs($this->guru)
+            ->get('/akademik?tahun_ajaran_id='.$ganjil->id.'&kelas='.urlencode(self::KELAS_LAIN))
+            ->assertOk()
+            ->assertDontSee($this->siswa->nama);
+    }
+
+    /**
+     * Tahun ajaran sebelum keputusan (mis. Genap tahun sebelumnya) juga harus
+     * menampilkan siswa di kelas asalnya, bukan di kelas hasil naiknya.
+     */
+    public function test_tahun_ajaran_sebelum_keputusan_tidak_menampilkan_kelas_hasil_naik(): void
+    {
+        $sebelum = TahunAjaran::factory()->create([
+            'tahun_awal' => (string) ((int) $this->genap->tahun_awal - 1),
+            'tahun_akhir' => (string) ((int) $this->genap->tahun_akhir - 1),
+            'semester' => 'Genap',
+        ]);
+        WaliKelas::create(['tahun_ajaran_id' => $sebelum->id, 'kelas' => self::KELAS, 'guru_id' => $this->guru->id]);
+        WaliKelas::create(['tahun_ajaran_id' => $sebelum->id, 'kelas' => self::KELAS_LAIN, 'guru_id' => $this->guru->id]);
+
+        $this->putuskan([$this->siswa->id => 'naik'])->assertSessionHasNoErrors();
+
+        $sebelum->update(['is_active' => true]);
+        $this->genap->update(['is_active' => false]);
+
+        $this->actingAs($this->guru)
+            ->get('/akademik?tahun_ajaran_id='.$sebelum->id.'&kelas='.urlencode(self::KELAS))
+            ->assertOk()
+            ->assertSee($this->siswa->nama);
+
+        $this->actingAs($this->guru)
+            ->get('/akademik?tahun_ajaran_id='.$sebelum->id.'&kelas='.urlencode(self::KELAS_LAIN))
             ->assertOk()
             ->assertDontSee($this->siswa->nama);
     }
