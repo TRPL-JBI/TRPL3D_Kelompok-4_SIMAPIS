@@ -38,7 +38,6 @@
                     <option value="{{ $k }}" {{ request('kelas') == $k ? 'selected' : '' }}>{{ $k }}</option>
                 @endforeach
             </select>
-            <!-- <button type="submit" class="btn-submit">Filter</button> -->
         </form>
 
         @if(! request('kelas'))
