@@ -20,6 +20,8 @@
     font-family:var(--font);font-size:12.5px;font-weight:600;color:var(--navy);
     text-align:left;transition:background var(--ease);}
 .ng-btn:hover{background:rgba(8,10,60,.06);}
+.ng-btn.act{background:var(--navy);color:var(--w);}
+.ng-btn.act:hover{background:var(--navy);}
 .ng-btn .L{display:flex;align-items:center;gap:8px;}
 .ng-btn .L svg{width:15px;height:15px;flex-shrink:0;}
 .ng-btn .ch{width:13px;height:13px;flex-shrink:0;transition:transform .2s;color:var(--sub);}
