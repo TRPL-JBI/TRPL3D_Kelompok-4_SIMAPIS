@@ -58,9 +58,15 @@
         .badge-kosong { background:#F3F4F6; color:var(--sub); }
 
         /* ── Perataan kolom ── */
-        .tabel-siswa td { vertical-align:middle; }
+        .tabel-siswa { table-layout: auto; width: 100%; }
+        .tabel-siswa td { vertical-align:middle; padding: 12px 16px; line-height: 1.5; }
+        .tabel-siswa th { padding: 14px 16px; white-space: nowrap; }
         .tabel-siswa .c-no, .tabel-siswa .c-kelas { text-align:center; }
         .tabel-siswa th.c-no, .tabel-siswa th.c-kelas { text-align:center; }
+        .tabel-siswa .c-no { width: 1%; white-space: nowrap; }
+        .tabel-siswa td.nama-siswa { vertical-align: top; white-space: nowrap; }
+        .tabel-siswa .nama-wrap { display:flex; flex-direction:column; gap:2px; }
+        .tabel-siswa .nama-wrap strong { white-space: nowrap; }
 
         /* ── Modal konfirmasi keputusan akhir: selalu tepat di tengah layar ── */
         .modal-keputusan { position:fixed; inset:0; z-index:9999; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(15,23,42,.6); }
@@ -185,13 +191,13 @@
                 <table class="tabel-siswa">
                     <thead>
                         <tr>
-                            <th class="c-no" style="width:48px;">No</th>
-                            <th style="width:150px;">NISN</th>
+                            <th class="c-no">No</th>
+                            <th>NISN</th>
                             <th>Nama Siswa</th>
-                            <th class="c-kelas" style="width:96px;">Kelas</th>
-                            <th style="width:212px;">Kelengkapan</th>
-                            @if($isGenap)<th style="width:150px;">Keputusan</th>@endif
-                            <th style="width:244px;">Aksi</th>
+                            <th class="c-kelas">Kelas</th>
+                            <th>Kelengkapan</th>
+                            @if($isGenap)<th>Keputusan</th>@endif
+                            <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -207,14 +213,16 @@
                         <tr>
                             <td class="c-no">{{ $i + 1 }}</td>
                             <td>{{ $s->nomor_identitas }}</td>
-                            <td>
-                                <strong>{{ $s->nama }}</strong>
-                                @if($nilai && $nilai['rata'] !== null)
-                                    <span class="sub-teks">Rata-rata: {{ $nilai['rata'] }}</span>
-                                @endif
-                                @if($promosi = $promosiMap->get($s->id))
-                                    <span class="badge-keputusan badge-naik" title="Rapornya tetap milik kelas {{ $promosi->kelas_asal }}, kelas siswa sudah {{ $promosi->kelas_tujuan }}.">Naik ke {{ $promosi->kelas_tujuan }}</span>
-                                @endif
+                            <td class="nama-siswa">
+                                <div class="nama-wrap">
+                                    <strong>{{ $s->nama }}</strong>
+                                    @if($nilai && $nilai['rata'] !== null)
+                                        <span class="sub-teks">Rata-rata: {{ $nilai['rata'] }}</span>
+                                    @endif
+                                    @if($promosi = $promosiMap->get($s->id))
+                                        <span class="badge-keputusan badge-naik" title="Rapornya tetap milik kelas {{ $promosi->kelas_asal }}, kelas siswa sudah {{ $promosi->kelas_tujuan }}.">Naik ke {{ $promosi->kelas_tujuan }}</span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="c-kelas">{{ $promosiMap->has($s->id) ? $promosiMap->get($s->id)->kelas_asal : $s->kelas }}</td>
                             <td>
