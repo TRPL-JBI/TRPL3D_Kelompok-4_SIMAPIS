@@ -28,28 +28,161 @@
         }
     </style>
 </head>
-<body>
-<div class="overlay" id="ov"></div>
-@include('partials.sidebar-dispatcher')
-<div class="main"><header class="tb"><div class="tb-L"><button class="hbg" id="hbg"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="{{ asset('images/logo-sd.png') }}" alt=""><span class="tb-sem">Edit Admin</span></div><div class="tb-av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}</div></header>
-<main class="pc">
-<div class="header"><a href="{{ route('users.index', ['role' => 'admin']) }}"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></a></div>
-<div class="card-form">
-<div class="form-title">Edit Data Admin</div>
-<div class="form-desc">Ubah data identitas admin operator sistem.</div>
-<form action="{{ route('users.update', $user->id) }}" method="POST">@csrf @method('PUT')<input type="hidden" name="role" value="{{ $user->role }}">
-<div class="form-grid">
-<div class="form-group"><label class="form-label">Username</label><input type="text" name="nomor_identitas" class="form-input" value="{{ old('nomor_identitas', $user->nomor_identitas) }}" required>@error('nomor_identitas')<span class="form-error">{{ $message }}</span>@enderror</div>
-<div class="form-group"><label class="form-label">Nama Lengkap</label><input type="text" name="nama" class="form-input" value="{{ old('nama', $user->nama) }}" required>@error('nama')<span class="form-error">{{ $message }}</span>@enderror</div>
-<div class="form-group"><label class="form-label">Email</label><input type="email" name="email" class="form-input" value="{{ old('email', $user->email) }}" required>@error('email')<span class="form-error">{{ $message }}</span>@enderror</div>
-<div class="form-group"><label class="form-label">Password <span style="font-weight:400;color:var(--sub);">(kosongkan jika tidak diubah)</span></label><input type="password" name="password" class="form-input">@error('password')<span class="form-error">{{ $message }}</span>@enderror</div>
-<div class="form-group"><label class="form-label">Tempat Lahir</label><input type="text" name="tempat_lahir" class="form-input" value="{{ old('tempat_lahir', $user->tempat_lahir) }}" required>@error('tempat_lahir')<span class="form-error">{{ $message }}</span>@enderror</div>
-<div class="form-group"><label class="form-label">Tanggal Lahir</label><input type="date" name="tanggal_lahir" class="form-input" value="{{ old('tanggal_lahir', $user->tanggal_lahir?->format('Y-m-d')) }}" required>@error('tanggal_lahir')<span class="form-error">{{ $message }}</span>@enderror</div>
-<div class="form-group"><label class="form-label">Agama</label><select name="agama" class="form-select" required><option value="">-- Pilih --</option>@foreach(['Islam','Kristen','Katolik','Hindu','Budha','Konghucu'] as $a)<option value="{{ $a }}" {{ old('agama', $user->agama) == $a ? 'selected' : '' }}>{{ $a }}</option>@endforeach</select>@error('agama')<span class="form-error">{{ $message }}</span>@enderror</div>
-<div class="form-group"><label class="form-label">Jenis Kelamin</label><select name="jenis_kelamin" class="form-select" required><option value="">-- Pilih --</option><option value="L" {{ old('jenis_kelamin', $user->jenis_kelamin) == 'L' ? 'selected' : '' }}>Laki-laki</option><option value="P" {{ old('jenis_kelamin', $user->jenis_kelamin) == 'P' ? 'selected' : '' }}>Perempuan</option></select>@error('jenis_kelamin')<span class="form-error">{{ $message }}</span>@enderror</div>
-<div class="form-group roles-group"><label class="form-label">Peran Tambahan <small style="font-weight:400;color:var(--sub);">(opsional)</small></label><div class="roles-check">@php $primary = $user->role; $selected = old('roles', $user->roles->pluck('kode')->all()); @endphp@foreach(\App\Models\Role::orderBy('id')->get() as $r)@continue($r->kode === $primary)<label class="roles-check-item"><input type="checkbox" name="roles[]" value="{{ $r->kode }}" {{ in_array($r->kode, $selected) ? 'checked' : '' }}>{{ $r->label }}</label>@endforeach</div><div class="form-hint">Contoh: Operator sekaligus guru/wali kelas → centang "Guru".</div></div>
-</div>
-<div class="form-actions"><a href="{{ route('users.index', ['role' => 'admin']) }}" class="btn-cancel">Batal</a><button type="submit" class="btn-submit">Simpan Perubahan</button></div>
-</form></div></main></div>
-</body>
+    <body>
+        <div class="overlay" id="ov"></div>
+        @include('partials.sidebar-dispatcher')
+        <div class="main">
+            <header class="tb">
+                <div class="tb-L">
+                    <button class="hbg" id="hbg">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                    <img src="{{ asset('images/logo-sd.png') }}" alt="">
+                    <span class="tb-sem">Edit Admin</span>
+                </div>
+                <div class="tb-av">
+                    {{ strtoupper(substr(Auth::user()->nama,0,1)) }}
+                </div>
+            </header>
+
+            <main class="pc">
+                <div class="header">
+                    <a href="{{ route('users.index', ['role' => 'admin']) }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </a>
+                </div>
+                <div class="card-form">
+                    <div class="form-title">
+                        Edit Data Admin
+                    </div>
+                    <div class="form-desc">
+                        Ubah data identitas admin operator sistem.
+                    </div>
+                    <form action="{{ route('users.update', $user->id) }}" method="POST">
+                        @csrf @method('PUT')
+                        <input type="hidden" name="role" value="{{ $user->role }}">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Username
+                                </label>
+                                <input type="text" name="nomor_identitas" class="form-input" value="{{ old('nomor_identitas', $user->nomor_identitas) }}" required>
+                                @error('nomor_identitas')
+                                <span class="form-error">
+                                    {{ $message }}
+                                </span>
+                                @enderror
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Nama Lengkap
+                                </label>
+                                <input type="text" name="nama" class="form-input" value="{{ old('nama', $user->nama) }}" required>
+                                @error('nama')
+                                <span class="form-error">
+                                    {{ $message }}
+                                </span>
+                                @enderror
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Email
+                                </label>
+                                <input type="email" name="email" class="form-input" value="{{ old('email', $user->email) }}" required>
+                                @error('email')
+                                <span class="form-error">
+                                    {{ $message }}
+                                </span>
+                                @enderror
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Password 
+                                    <span style="font-weight:400;color:var(--sub);">
+                                        (kosongkan jika tidak diubah)
+                                    </span>
+                                </label>
+                                <input type="password" name="password" class="form-input">
+                                @error('password')
+                                <span class="form-error">
+                                    {{ $message }}
+                                </span>
+                                @enderror
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Tempat Lahir
+                                </label>
+                                <input type="text" name="tempat_lahir" class="form-input" value="{{ old('tempat_lahir', $user->tempat_lahir) }}" required>
+                                @error('tempat_lahir')
+                                <span class="form-error">
+                                    {{ $message }}
+                                </span>
+                                @enderror
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Tanggal Lahir
+                                </label>
+                                <input type="date" name="tanggal_lahir" class="form-input" value="{{ old('tanggal_lahir', $user->tanggal_lahir?->format('Y-m-d')) }}" required>
+                                @error('tanggal_lahir')
+                                <span class="form-error">
+                                    {{ $message }}
+                                </span>
+                                @enderror
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Agama
+                                </label>
+                                <select name="agama" class="form-select" required>
+                                    <option value="">
+                                        -- Pilih --
+                                    </option>
+                                    @foreach(['Islam','Kristen','Katolik','Hindu','Budha','Konghucu'] as $a)
+                                    <option value="{{ $a }}" {{ old('agama', $user->agama) == $a ? 'selected' : '' }}>{{ $a }}</option>
+                                    @endforeach
+                                </select>
+                                @error('agama')
+                                <span class="form-error">
+                                    {{ $message }}
+                                </span>
+                                @enderror
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Jenis Kelamin
+                                </label>
+                                <select name="jenis_kelamin" class="form-select" required>
+                                    <option value="">
+                                        -- Pilih --
+                                    </option>
+                                    <option value="L" {{ old('jenis_kelamin', $user->jenis_kelamin) == 'L' ? 'selected' : '' }}>Laki-laki</option>
+                                    <option value="P" {{ old('jenis_kelamin', $user->jenis_kelamin) == 'P' ? 'selected' : '' }}>Perempuan</option>
+                                </select>
+                                @error('jenis_kelamin')
+                                <span class="form-error">
+                                    {{ $message }}
+                                </span>
+                                @enderror
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <a href="{{ route('users.index', ['role' => 'admin']) }}" class="btn-cancel">
+                                Batal
+                            </a>
+                            <button type="submit" class="btn-submit">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </body>
 </html>

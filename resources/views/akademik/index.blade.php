@@ -158,7 +158,7 @@
                     <input type="hidden" name="kelas" value="{{ $kelas }}">
                     <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
 @if($isGenap)
-                    <div class="form-group" style="margin-bottom:0;width:270px;">
+                    <div class="form-group" style="margin-bottom:0;width:270px;margin-top:12px;">
                         <label class="form-label">Cetak Semua (ZIP)</label>
                         <p class="form-hint" style="margin-top:4px;">Memakai keputusan akhir yang sudah tersimpan di bawah.</p>
                     </div>
