@@ -98,18 +98,6 @@
                         </select>
                         @error('jenis_kelamin')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
-
-                <div class="form-group roles-group">
-                    <label class="form-label">Peran Tambahan <small style="font-weight:400;color:var(--sub);">(opsional)</small></label>
-                    <div class="roles-check">
-                        @php $primary = $user->role; $selected = old('roles', $user->roles->pluck('kode')->all()); @endphp
-                        @foreach(\App\Models\Role::orderBy('id')->get() as $r)
-                            @continue($r->kode === $primary)
-                            <label class="roles-check-item"><input type="checkbox" name="roles[]" value="{{ $r->kode }}" {{ in_array($r->kode, $selected) ? 'checked' : '' }}>{{ $r->label }}</label>
-                        @endforeach
-                    </div>
-                    <div class="form-hint">Contoh: Guru sekaligus operator sistem → centang "Administrator".</div>
-                </div>
                 </div>
                 <div class="form-actions">
                     <a href="{{ route('users.index', ['role' => 'guru']) }}" class="btn-cancel">Batal</a>

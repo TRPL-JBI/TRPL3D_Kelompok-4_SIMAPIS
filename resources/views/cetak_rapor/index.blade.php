@@ -70,7 +70,7 @@
                     <input type="hidden" name="tahun_ajaran_id" value="{{ $tahunAjaranId }}">
                     @if($isGenap)
                     <div class="form-group" style="display:inline-block;margin-right:8px;min-width:260px;vertical-align:middle;">
-                        <label class="form-label">Keputusan Akhir Tahun</label>
+                        <label class="form-label" style="margin-top:12px">Keputusan Akhir Tahun</label>
                         <p class="form-hint" style="margin-top:4px;">Menentukan penanda pada rapor. Diisi di menu Akademik oleh wali kelas.</p>
                     </div>
                     @endif

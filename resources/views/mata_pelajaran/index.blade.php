@@ -38,12 +38,12 @@
                     <option value="{{ $k }}" {{ request('kelas') == $k ? 'selected' : '' }}>{{ $k }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="btn-submit">Filter</button>
+            <!-- <button type="submit" class="btn-submit">Filter</button> -->
         </form>
 
         @if(! request('kelas'))
             <div class="status-toast" style="background:#FEF3C7;color:#92400E;margin-bottom:16px;">
-                Mapel yang dipakai bersama semua kelas bisa disesuaikan per kelas: filter kelas di atas, lalu hapus mapel itu hanya pada kelas yang berbeda. Menghapus mapel juga menghapus nilai siswa untuk mapel tersebut di kelas itu.
+                Mapel yang dipakai bersama semua kelas bisa disesuaikan per kelas (pada pilihan dropdown diatas), lalu hapus mapel itu hanya pada kelas yang berbeda. Menghapus mapel juga menghapus nilai siswa untuk mapel tersebut di kelas itu.
             </div>
         @endif
 
