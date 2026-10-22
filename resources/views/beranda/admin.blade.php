@@ -69,7 +69,6 @@
                     <div class="sc-ico" style="background:#EEF2FF;"><img src="{{ asset('images/icon-user.png') }}" alt="User"></div>
                 </div>
                 <div class="sc-val">{{ \App\Models\User::count() }}</div>
-                <div class="sc-tr up"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg><b>8.5%</b><span class="tr-t">Up from past year</span></div>
             </div>
             <div class="sc">
                 <div class="sc-top">
@@ -77,7 +76,6 @@
                     <div class="sc-ico" style="background:#D1FAE5;"><img src="{{ asset('images/icon-prestasi.png') }}" alt="Prestasi"></div>
                 </div>
                 <div class="sc-val">{{ \App\Models\Prestasi::count() }}</div>
-                <div class="sc-tr dn"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg><b>4.3%</b><span class="tr-t">Down from past year</span></div>
             </div>
             <div class="sc">
                 <div class="sc-top">
@@ -85,7 +83,6 @@
                     <div class="sc-ico" style="background:#FEF9C3;"><img src="{{ asset('images/icon-ijazah-rapor.png') }}" alt="Ijazah"></div>
                 </div>
                 <div class="sc-val">{{ \App\Models\Ijazah::count() }}</div>
-                <div class="sc-tr up"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg><b>1.3%</b><span class="tr-t">Up from past week</span></div>
             </div>
         </div>
         <div class="sg c1">
@@ -95,7 +92,6 @@
                     <div class="sc-ico" style="background:#FEF9C3;"><img src="{{ asset('images/icon-ijazah-rapor.png') }}" alt="Rapor"></div>
                 </div>
                 <div class="sc-val">{{ \App\Models\Rapor::count() }}</div>
-                <div class="sc-tr up"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg><b>2.6%</b><span class="tr-t">Up from past year</span></div>
             </div>
         </div>
     </main>
