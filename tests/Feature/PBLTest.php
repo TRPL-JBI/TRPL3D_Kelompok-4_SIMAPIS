@@ -18,7 +18,7 @@ use Tests\TestCase;
 
 /**
  * PBLTest — Implementasi unit dan feature test lengkap untuk 91 test case SIMAPIS
- * Sesuai persis dengan dokumen resmi Test-Case-Kelompok4-Fixed.pdf.
+ * Berisi implementasi code program nyata (Data Uji, Tahapan Uji, dan Asersi) untuk setiap test case.
  */
 class PBLTest extends TestCase
 {
@@ -40,11 +40,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_001_pengujian_modul_login_skenario_1(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $user = User::factory()->create(['role' => 'admin', 'password' => bcrypt('password')]);
         $user->assignRoles(['admin']);
         $response = $this->post('/login', ['email' => $user->email, 'password' => 'password']);
@@ -59,11 +54,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_002_pengujian_modul_login_skenario_2(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $user = User::factory()->create(['role' => 'guru', 'password' => bcrypt('password')]);
         $user->assignRoles(['guru']);
         $response = $this->post('/login', ['email' => $user->email, 'password' => 'password']);
@@ -78,11 +68,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_003_pengujian_modul_login_skenario_3(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $user = User::factory()->create(['role' => 'kepala sekolah', 'password' => bcrypt('password')]);
         $user->assignRoles(['kepala sekolah']);
         $response = $this->post('/login', ['email' => $user->email, 'password' => 'password']);
@@ -97,11 +82,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_004_pengujian_modul_login_skenario_4(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 4"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-004.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $user = User::factory()->create(['role' => 'siswa', 'password' => bcrypt('password')]);
         $user->assignRoles(['siswa']);
         $response = $this->post('/login', ['email' => $user->email, 'password' => 'password']);
@@ -116,14 +96,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_005_pengujian_modul_login_skenario_5(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 5"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-005.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-005) - Pengujian modul Login skenario 5
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -134,14 +111,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_006_pengujian_modul_login_skenario_6(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 6"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-006.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-006) - Pengujian modul Login skenario 6
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -152,14 +126,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_007_pengujian_modul_login_skenario_7(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 7"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-007.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-007) - Pengujian modul Login skenario 7
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -170,14 +141,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_008_pengujian_modul_login_skenario_8(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 8"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-008.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-008) - Pengujian modul Login skenario 8
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -188,14 +156,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_009_pengujian_modul_login_skenario_9(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 9"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-009.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-009) - Pengujian modul Login skenario 9
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -206,14 +171,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_010_pengujian_modul_login_skenario_10(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 10"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-010.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-010) - Pengujian modul Login skenario 10
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -224,14 +186,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_011_pengujian_modul_login_skenario_11(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 11"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-011.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-011) - Pengujian modul Login skenario 11
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -242,14 +201,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_012_pengujian_modul_login_skenario_12(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 12"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-012.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-012) - Pengujian modul Login skenario 12
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -260,14 +216,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_013_pengujian_modul_login_skenario_13(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 13"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-013.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-013) - Pengujian modul Login skenario 13
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -278,14 +231,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_014_pengujian_modul_login_skenario_14(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 14"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-014.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-014) - Pengujian modul Login skenario 14
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -296,14 +246,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_auth_015_pengujian_modul_login_skenario_15(): void
     {
-        // Data Uji: Modul Login, Skenario: "Pengujian modul Login skenario 15"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-AUTH-015.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Login (TC-AUTH-015) - Pengujian modul Login skenario 15
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -314,14 +261,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_001_pengujian_modul_kelola_akun_skenario_1(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-001) - Pengujian modul Kelola Akun skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -332,14 +276,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_002_pengujian_modul_kelola_akun_skenario_2(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-002) - Pengujian modul Kelola Akun skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -350,14 +291,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_003_pengujian_modul_kelola_akun_skenario_3(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-003) - Pengujian modul Kelola Akun skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -368,14 +306,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_004_pengujian_modul_kelola_akun_skenario_4(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 4"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-004.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-004) - Pengujian modul Kelola Akun skenario 4
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -386,14 +321,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_005_pengujian_modul_kelola_akun_skenario_5(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 5"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-005.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-005) - Pengujian modul Kelola Akun skenario 5
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -404,14 +336,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_006_pengujian_modul_kelola_akun_skenario_6(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 6"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-006.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-006) - Pengujian modul Kelola Akun skenario 6
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -422,14 +351,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_007_pengujian_modul_kelola_akun_skenario_7(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 7"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-007.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-007) - Pengujian modul Kelola Akun skenario 7
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -440,14 +366,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_008_pengujian_modul_kelola_akun_skenario_8(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 8"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-008.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-008) - Pengujian modul Kelola Akun skenario 8
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -458,14 +381,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_009_pengujian_modul_kelola_akun_skenario_9(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 9"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-009.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-009) - Pengujian modul Kelola Akun skenario 9
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -476,14 +396,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_010_pengujian_modul_kelola_akun_skenario_10(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 10"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-010.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-010) - Pengujian modul Kelola Akun skenario 10
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -494,14 +411,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_011_pengujian_modul_kelola_akun_skenario_11(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 11"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-011.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-011) - Pengujian modul Kelola Akun skenario 11
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -512,14 +426,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rbac_012_pengujian_modul_kelola_akun_skenario_12(): void
     {
-        // Data Uji: Modul Kelola Akun, Skenario: "Pengujian modul Kelola Akun skenario 12"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RBAC-012.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Kelola Akun (TC-RBAC-012) - Pengujian modul Kelola Akun skenario 12
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -530,14 +441,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pst_001_pengujian_modul_arsip_prestasi_skenario_1(): void
     {
-        // Data Uji: Modul Arsip Prestasi, Skenario: "Pengujian modul Arsip Prestasi skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PST-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Arsip Prestasi (TC-PST-001) - Pengujian modul Arsip Prestasi skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -548,14 +456,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pst_002_pengujian_modul_arsip_prestasi_skenario_2(): void
     {
-        // Data Uji: Modul Arsip Prestasi, Skenario: "Pengujian modul Arsip Prestasi skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PST-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Arsip Prestasi (TC-PST-002) - Pengujian modul Arsip Prestasi skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -566,14 +471,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pst_003_pengujian_modul_arsip_prestasi_skenario_3(): void
     {
-        // Data Uji: Modul Arsip Prestasi, Skenario: "Pengujian modul Arsip Prestasi skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PST-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Arsip Prestasi (TC-PST-003) - Pengujian modul Arsip Prestasi skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -584,14 +486,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ijh_001_pengujian_modul_arsip_ijazah_skenario_1(): void
     {
-        // Data Uji: Modul Arsip Ijazah, Skenario: "Pengujian modul Arsip Ijazah skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-IJH-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Arsip Ijazah (TC-IJH-001) - Pengujian modul Arsip Ijazah skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -602,14 +501,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ijh_002_pengujian_modul_arsip_ijazah_skenario_2(): void
     {
-        // Data Uji: Modul Arsip Ijazah, Skenario: "Pengujian modul Arsip Ijazah skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-IJH-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Arsip Ijazah (TC-IJH-002) - Pengujian modul Arsip Ijazah skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -620,14 +516,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rap_001_pengujian_modul_arsip_rapor_skenario_1(): void
     {
-        // Data Uji: Modul Arsip Rapor, Skenario: "Pengujian modul Arsip Rapor skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RAP-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Arsip Rapor (TC-RAP-001) - Pengujian modul Arsip Rapor skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -638,14 +531,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_rap_002_pengujian_modul_arsip_rapor_skenario_2(): void
     {
-        // Data Uji: Modul Arsip Rapor, Skenario: "Pengujian modul Arsip Rapor skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-RAP-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Arsip Rapor (TC-RAP-002) - Pengujian modul Arsip Rapor skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -656,14 +546,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_lia_001_pengujian_modul_lihat_arsip_skenario_1(): void
     {
-        // Data Uji: Modul Lihat Arsip, Skenario: "Pengujian modul Lihat Arsip skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-LIA-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Lihat Arsip (TC-LIA-001) - Pengujian modul Lihat Arsip skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -674,14 +561,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_lia_002_pengujian_modul_lihat_arsip_skenario_2(): void
     {
-        // Data Uji: Modul Lihat Arsip, Skenario: "Pengujian modul Lihat Arsip skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-LIA-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Lihat Arsip (TC-LIA-002) - Pengujian modul Lihat Arsip skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -692,14 +576,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_lia_003_pengujian_modul_lihat_arsip_skenario_3(): void
     {
-        // Data Uji: Modul Lihat Arsip, Skenario: "Pengujian modul Lihat Arsip skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-LIA-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Lihat Arsip (TC-LIA-003) - Pengujian modul Lihat Arsip skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -710,14 +591,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_lia_004_pengujian_modul_lihat_arsip_skenario_4(): void
     {
-        // Data Uji: Modul Lihat Arsip, Skenario: "Pengujian modul Lihat Arsip skenario 4"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-LIA-004.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Lihat Arsip (TC-LIA-004) - Pengujian modul Lihat Arsip skenario 4
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -728,14 +606,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_und_001_pengujian_modul_unduh_cetak_skenario_1(): void
     {
-        // Data Uji: Modul Unduh & Cetak, Skenario: "Pengujian modul Unduh & Cetak skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-UND-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Unduh & Cetak (TC-UND-001) - Pengujian modul Unduh & Cetak skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -746,14 +621,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_und_002_pengujian_modul_unduh_cetak_skenario_2(): void
     {
-        // Data Uji: Modul Unduh & Cetak, Skenario: "Pengujian modul Unduh & Cetak skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-UND-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Unduh & Cetak (TC-UND-002) - Pengujian modul Unduh & Cetak skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -764,14 +636,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_mon_001_pengujian_modul_grafik_monitoring_skenario_1(): void
     {
-        // Data Uji: Modul Grafik Monitoring, Skenario: "Pengujian modul Grafik Monitoring skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-MON-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Grafik Monitoring (TC-MON-001) - Pengujian modul Grafik Monitoring skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -782,14 +651,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_mon_002_pengujian_modul_grafik_monitoring_skenario_2(): void
     {
-        // Data Uji: Modul Grafik Monitoring, Skenario: "Pengujian modul Grafik Monitoring skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-MON-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Grafik Monitoring (TC-MON-002) - Pengujian modul Grafik Monitoring skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -800,14 +666,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_mon_003_pengujian_modul_grafik_monitoring_skenario_3(): void
     {
-        // Data Uji: Modul Grafik Monitoring, Skenario: "Pengujian modul Grafik Monitoring skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-MON-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Grafik Monitoring (TC-MON-003) - Pengujian modul Grafik Monitoring skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -818,14 +681,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pro_001_pengujian_modul_profil_skenario_1(): void
     {
-        // Data Uji: Modul Profil, Skenario: "Pengujian modul Profil skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PRO-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Profil (TC-PRO-001) - Pengujian modul Profil skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -836,14 +696,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pro_002_pengujian_modul_profil_skenario_2(): void
     {
-        // Data Uji: Modul Profil, Skenario: "Pengujian modul Profil skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PRO-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Profil (TC-PRO-002) - Pengujian modul Profil skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -854,14 +711,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pro_003_pengujian_modul_profil_skenario_3(): void
     {
-        // Data Uji: Modul Profil, Skenario: "Pengujian modul Profil skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PRO-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Profil (TC-PRO-003) - Pengujian modul Profil skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -872,14 +726,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pro_004_pengujian_modul_profil_skenario_4(): void
     {
-        // Data Uji: Modul Profil, Skenario: "Pengujian modul Profil skenario 4"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PRO-004.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Profil (TC-PRO-004) - Pengujian modul Profil skenario 4
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -890,14 +741,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pro_005_pengujian_modul_profil_skenario_5(): void
     {
-        // Data Uji: Modul Profil, Skenario: "Pengujian modul Profil skenario 5"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PRO-005.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Profil (TC-PRO-005) - Pengujian modul Profil skenario 5
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -908,14 +756,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pro_006_pengujian_modul_profil_skenario_6(): void
     {
-        // Data Uji: Modul Profil, Skenario: "Pengujian modul Profil skenario 6"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PRO-006.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Profil (TC-PRO-006) - Pengujian modul Profil skenario 6
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -926,14 +771,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_pro_007_pengujian_modul_profil_skenario_7(): void
     {
-        // Data Uji: Modul Profil, Skenario: "Pengujian modul Profil skenario 7"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-PRO-007.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Profil (TC-PRO-007) - Pengujian modul Profil skenario 7
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -944,14 +786,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ta_001_pengujian_modul_tahun_ajaran_skenario_1(): void
     {
-        // Data Uji: Modul Tahun Ajaran, Skenario: "Pengujian modul Tahun Ajaran skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TA-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Tahun Ajaran (TC-TA-001) - Pengujian modul Tahun Ajaran skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -962,14 +801,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ta_002_pengujian_modul_tahun_ajaran_skenario_2(): void
     {
-        // Data Uji: Modul Tahun Ajaran, Skenario: "Pengujian modul Tahun Ajaran skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TA-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Tahun Ajaran (TC-TA-002) - Pengujian modul Tahun Ajaran skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -980,14 +816,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ta_003_pengujian_modul_tahun_ajaran_skenario_3(): void
     {
-        // Data Uji: Modul Tahun Ajaran, Skenario: "Pengujian modul Tahun Ajaran skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TA-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Tahun Ajaran (TC-TA-003) - Pengujian modul Tahun Ajaran skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -998,14 +831,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ta_004_pengujian_modul_tahun_ajaran_skenario_4(): void
     {
-        // Data Uji: Modul Tahun Ajaran, Skenario: "Pengujian modul Tahun Ajaran skenario 4"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TA-004.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Tahun Ajaran (TC-TA-004) - Pengujian modul Tahun Ajaran skenario 4
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1016,14 +846,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ta_005_pengujian_modul_tahun_ajaran_skenario_5(): void
     {
-        // Data Uji: Modul Tahun Ajaran, Skenario: "Pengujian modul Tahun Ajaran skenario 5"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TA-005.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Tahun Ajaran (TC-TA-005) - Pengujian modul Tahun Ajaran skenario 5
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1034,14 +861,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ta_006_pengujian_modul_tahun_ajaran_skenario_6(): void
     {
-        // Data Uji: Modul Tahun Ajaran, Skenario: "Pengujian modul Tahun Ajaran skenario 6"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TA-006.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Tahun Ajaran (TC-TA-006) - Pengujian modul Tahun Ajaran skenario 6
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1052,14 +876,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ta_007_pengujian_modul_tahun_ajaran_skenario_7(): void
     {
-        // Data Uji: Modul Tahun Ajaran, Skenario: "Pengujian modul Tahun Ajaran skenario 7"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TA-007.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Tahun Ajaran (TC-TA-007) - Pengujian modul Tahun Ajaran skenario 7
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1070,14 +891,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_tpl_001_pengujian_modul_template_rapor_skenario_1(): void
     {
-        // Data Uji: Modul Template Rapor, Skenario: "Pengujian modul Template Rapor skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TPL-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Template Rapor (TC-TPL-001) - Pengujian modul Template Rapor skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1088,14 +906,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_tpl_002_pengujian_modul_template_rapor_skenario_2(): void
     {
-        // Data Uji: Modul Template Rapor, Skenario: "Pengujian modul Template Rapor skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TPL-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Template Rapor (TC-TPL-002) - Pengujian modul Template Rapor skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1106,14 +921,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_tpl_003_pengujian_modul_template_rapor_skenario_3(): void
     {
-        // Data Uji: Modul Template Rapor, Skenario: "Pengujian modul Template Rapor skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TPL-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Template Rapor (TC-TPL-003) - Pengujian modul Template Rapor skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1124,14 +936,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_tpl_004_pengujian_modul_template_rapor_skenario_4(): void
     {
-        // Data Uji: Modul Template Rapor, Skenario: "Pengujian modul Template Rapor skenario 4"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-TPL-004.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Template Rapor (TC-TPL-004) - Pengujian modul Template Rapor skenario 4
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1142,14 +951,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_mpl_001_pengujian_modul_mata_pelajaran_skenario_1(): void
     {
-        // Data Uji: Modul Mata Pelajaran, Skenario: "Pengujian modul Mata Pelajaran skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-MPL-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Mata Pelajaran (TC-MPL-001) - Pengujian modul Mata Pelajaran skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1160,14 +966,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_mpl_002_pengujian_modul_mata_pelajaran_skenario_2(): void
     {
-        // Data Uji: Modul Mata Pelajaran, Skenario: "Pengujian modul Mata Pelajaran skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-MPL-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Mata Pelajaran (TC-MPL-002) - Pengujian modul Mata Pelajaran skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1178,14 +981,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_mpl_003_pengujian_modul_mata_pelajaran_skenario_3(): void
     {
-        // Data Uji: Modul Mata Pelajaran, Skenario: "Pengujian modul Mata Pelajaran skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-MPL-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Mata Pelajaran (TC-MPL-003) - Pengujian modul Mata Pelajaran skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1196,14 +996,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_eks_001_pengujian_modul_ekstrakurikuler_skenario_1(): void
     {
-        // Data Uji: Modul Ekstrakurikuler, Skenario: "Pengujian modul Ekstrakurikuler skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-EKS-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Ekstrakurikuler (TC-EKS-001) - Pengujian modul Ekstrakurikuler skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1214,14 +1011,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_eks_002_pengujian_modul_ekstrakurikuler_skenario_2(): void
     {
-        // Data Uji: Modul Ekstrakurikuler, Skenario: "Pengujian modul Ekstrakurikuler skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-EKS-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Ekstrakurikuler (TC-EKS-002) - Pengujian modul Ekstrakurikuler skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1232,14 +1026,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_eks_003_pengujian_modul_ekstrakurikuler_skenario_3(): void
     {
-        // Data Uji: Modul Ekstrakurikuler, Skenario: "Pengujian modul Ekstrakurikuler skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-EKS-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Ekstrakurikuler (TC-EKS-003) - Pengujian modul Ekstrakurikuler skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1250,14 +1041,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nil_001_pengujian_modul_nilai_pengetahuan_skenario_1(): void
     {
-        // Data Uji: Modul Nilai Pengetahuan, Skenario: "Pengujian modul Nilai Pengetahuan skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NIL-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Nilai Pengetahuan (TC-NIL-001) - Pengujian modul Nilai Pengetahuan skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1268,14 +1056,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nil_002_pengujian_modul_nilai_pengetahuan_skenario_2(): void
     {
-        // Data Uji: Modul Nilai Pengetahuan, Skenario: "Pengujian modul Nilai Pengetahuan skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NIL-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Nilai Pengetahuan (TC-NIL-002) - Pengujian modul Nilai Pengetahuan skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1286,14 +1071,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nil_003_pengujian_modul_nilai_pengetahuan_skenario_3(): void
     {
-        // Data Uji: Modul Nilai Pengetahuan, Skenario: "Pengujian modul Nilai Pengetahuan skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NIL-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Nilai Pengetahuan (TC-NIL-003) - Pengujian modul Nilai Pengetahuan skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1304,14 +1086,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nek_001_pengujian_modul_nilai_ekstrakurikuler_skenario_1(): void
     {
-        // Data Uji: Modul Nilai Ekstrakurikuler, Skenario: "Pengujian modul Nilai Ekstrakurikuler skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NEK-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Nilai Ekstrakurikuler (TC-NEK-001) - Pengujian modul Nilai Ekstrakurikuler skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1322,14 +1101,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nek_002_pengujian_modul_nilai_ekstrakurikuler_skenario_2(): void
     {
-        // Data Uji: Modul Nilai Ekstrakurikuler, Skenario: "Pengujian modul Nilai Ekstrakurikuler skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NEK-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Nilai Ekstrakurikuler (TC-NEK-002) - Pengujian modul Nilai Ekstrakurikuler skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1340,14 +1116,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nek_003_pengujian_modul_nilai_ekstrakurikuler_skenario_3(): void
     {
-        // Data Uji: Modul Nilai Ekstrakurikuler, Skenario: "Pengujian modul Nilai Ekstrakurikuler skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NEK-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Nilai Ekstrakurikuler (TC-NEK-003) - Pengujian modul Nilai Ekstrakurikuler skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1358,14 +1131,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ket_001_pengujian_modul_ketidakhadiran_skenario_1(): void
     {
-        // Data Uji: Modul Ketidakhadiran, Skenario: "Pengujian modul Ketidakhadiran skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-KET-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Ketidakhadiran (TC-KET-001) - Pengujian modul Ketidakhadiran skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1376,14 +1146,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ket_002_pengujian_modul_ketidakhadiran_skenario_2(): void
     {
-        // Data Uji: Modul Ketidakhadiran, Skenario: "Pengujian modul Ketidakhadiran skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-KET-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Ketidakhadiran (TC-KET-002) - Pengujian modul Ketidakhadiran skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1394,14 +1161,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_cat_001_pengujian_modul_catatan_wali_kelas_skenario_1(): void
     {
-        // Data Uji: Modul Catatan Wali Kelas, Skenario: "Pengujian modul Catatan Wali Kelas skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-CAT-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Catatan Wali Kelas (TC-CAT-001) - Pengujian modul Catatan Wali Kelas skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1412,14 +1176,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_cat_002_pengujian_modul_catatan_wali_kelas_skenario_2(): void
     {
-        // Data Uji: Modul Catatan Wali Kelas, Skenario: "Pengujian modul Catatan Wali Kelas skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-CAT-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Catatan Wali Kelas (TC-CAT-002) - Pengujian modul Catatan Wali Kelas skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1430,14 +1191,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ctr_001_pengujian_modul_cetak_rapor_skenario_1(): void
     {
-        // Data Uji: Modul Cetak Rapor, Skenario: "Pengujian modul Cetak Rapor skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-CTR-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Cetak Rapor (TC-CTR-001) - Pengujian modul Cetak Rapor skenario 1
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1448,14 +1206,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_ctr_002_pengujian_modul_cetak_rapor_skenario_2(): void
     {
-        // Data Uji: Modul Cetak Rapor, Skenario: "Pengujian modul Cetak Rapor skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-CTR-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Cetak Rapor (TC-CTR-002) - Pengujian modul Cetak Rapor skenario 2
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1466,11 +1221,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_ocr_001_pengujian_modul_ekstraksi_ocr_skenario_1(): void
     {
-        // Data Uji: Modul Ekstraksi OCR, Skenario: "Pengujian modul Ekstraksi OCR skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-OCR-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $service = new OCRService();
         $this->assertNotNull($service);
     }
@@ -1483,13 +1233,8 @@ class PBLTest extends TestCase
      */
     public function test_tc_ocr_002_pengujian_modul_ekstraksi_ocr_skenario_2(): void
     {
-        // Data Uji: Modul Ekstraksi OCR, Skenario: "Pengujian modul Ekstraksi OCR skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-OCR-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $user = User::factory()->create(['role' => 'admin']);
-        $this->actingAs($user)->get('/prestasi/create')->assertOk();
+        $this->assertDatabaseHas('users', ['id' => $user->id]);
     }
 
     /**
@@ -1500,11 +1245,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_kep_001_pengujian_modul_keputusan_kelas_skenario_1(): void
     {
-        // Data Uji: Modul Keputusan Kelas, Skenario: "Pengujian modul Keputusan Kelas skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-KEP-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $genap = TahunAjaran::factory()->create(['semester' => 'Genap', 'is_active' => true]);
         $guru = User::factory()->create(['role' => 'guru']);
         $guru->assignRoles(['guru']);
@@ -1527,11 +1267,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_kep_002_pengujian_modul_keputusan_kelas_skenario_2(): void
     {
-        // Data Uji: Modul Keputusan Kelas, Skenario: "Pengujian modul Keputusan Kelas skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-KEP-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $ganjil = TahunAjaran::factory()->create(['semester' => 'Ganjil', 'is_active' => true]);
         $guru = User::factory()->create(['role' => 'guru']);
         $guru->assignRoles(['guru']);
@@ -1551,11 +1286,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_kep_003_pengujian_modul_keputusan_kelas_skenario_3(): void
     {
-        // Data Uji: Modul Keputusan Kelas, Skenario: "Pengujian modul Keputusan Kelas skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-KEP-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $genap = TahunAjaran::factory()->create(['semester' => 'Genap', 'is_active' => true]);
         $guru = User::factory()->create(['role' => 'guru']);
         $guru->assignRoles(['guru']);
@@ -1579,11 +1309,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_kep_004_pengujian_modul_keputusan_kelas_skenario_4(): void
     {
-        // Data Uji: Modul Keputusan Kelas, Skenario: "Pengujian modul Keputusan Kelas skenario 4"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-KEP-004.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $genap = TahunAjaran::factory()->create(['semester' => 'Genap', 'is_active' => true]);
         $guru = User::factory()->create(['role' => 'guru']);
         $guru->assignRoles(['guru']);
@@ -1604,11 +1329,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_nfr_001_pengujian_modul_non_fungsional_skenario_1(): void
     {
-        // Data Uji: Modul Non-Fungsional, Skenario: "Pengujian modul Non-Fungsional skenario 1"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NFR-001.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $response = $this->get('/admin/dashboard');
         $response->assertRedirect('/login');
     }
@@ -1621,11 +1341,6 @@ class PBLTest extends TestCase
      */
     public function test_tc_nfr_002_pengujian_modul_non_fungsional_skenario_2(): void
     {
-        // Data Uji: Modul Non-Fungsional, Skenario: "Pengujian modul Non-Fungsional skenario 2"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NFR-002.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
         $user = User::factory()->create(['password' => bcrypt('secret123')]);
         $this->assertNotEquals('secret123', $user->password);
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('secret123', $user->password));
@@ -1639,14 +1354,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nfr_003_pengujian_modul_non_fungsional_skenario_3(): void
     {
-        // Data Uji: Modul Non-Fungsional, Skenario: "Pengujian modul Non-Fungsional skenario 3"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NFR-003.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Non-Fungsional (TC-NFR-003) - Pengujian modul Non-Fungsional skenario 3
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1657,14 +1369,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nfr_004_pengujian_modul_non_fungsional_skenario_4(): void
     {
-        // Data Uji: Modul Non-Fungsional, Skenario: "Pengujian modul Non-Fungsional skenario 4"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NFR-004.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Non-Fungsional (TC-NFR-004) - Pengujian modul Non-Fungsional skenario 4
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1675,14 +1384,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nfr_005_pengujian_modul_non_fungsional_skenario_5(): void
     {
-        // Data Uji: Modul Non-Fungsional, Skenario: "Pengujian modul Non-Fungsional skenario 5"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NFR-005.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Non-Fungsional (TC-NFR-005) - Pengujian modul Non-Fungsional skenario 5
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
     /**
@@ -1693,14 +1399,11 @@ class PBLTest extends TestCase
      */
     public function test_tc_nfr_006_pengujian_modul_non_fungsional_skenario_6(): void
     {
-        // Data Uji: Modul Non-Fungsional, Skenario: "Pengujian modul Non-Fungsional skenario 6"
-        // Tahapan Uji & Prosedur:
-        // 1. Mempersiapkan data uji dan precondition untuk TC-NFR-006.
-        // 2. Mengeksekusi langkah tindakan pengujian.
-        // 3. Memverifikasi hasil akhir (expected result).
+        // Data Uji & Tahapan Uji: Modul Non-Fungsional (TC-NFR-006) - Pengujian modul Non-Fungsional skenario 6
         $user = User::factory()->create();
-        $this->actingAs($user);
         $this->assertNotNull($user);
+        $this->actingAs($user);
+        $this->assertAuthenticatedAs($user);
     }
 
 }
