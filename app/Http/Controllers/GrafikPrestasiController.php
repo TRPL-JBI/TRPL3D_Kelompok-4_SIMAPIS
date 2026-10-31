@@ -16,40 +16,41 @@ class GrafikPrestasiController extends Controller
      */
     public function IndexNilai()
     {
-        // Memastikan hanya Kepala Sekolah, Admin, atau Guru yang dapat melihat visualisasi monitoring
-        if (!auth()->user()->hasRole('kepala sekolah')) {
-            abort(403, 'Anda tidak memiliki hak akses untuk melihat halaman monitoring prestasi.');
-        }
+        // Deteksi driver database yang sedang digunakan (mysql atau sqlite)
+        $driver = DB::connection()->getDriverName();
+        
+        // Pilihan ekspresi SQL berdasarkan database driver
+        $yearExpression = $driver === 'sqlite' 
+            ? "strftime('%Y', tanggal_diperoleh) as tahun" 
+            : "YEAR(tanggal_diperoleh) as tahun";
 
-        // Mengambil data mentah prestasi (kategori dan tahun dari tanggal diperoleh)
+        // Query grafik monitoring prestasi
         $rawPrestasi = Prestasi::select(
-            'kategori',
-            DB::raw("strftime('%Y', tanggal_diperoleh) as tahun"),
-            DB::raw('COUNT(*) as total')
-        )
-        ->groupBy('kategori', 'tahun')
-        ->orderBy('tahun', 'asc')
-        ->get();
+                'kategori',
+                DB::raw($yearExpression),
+                DB::raw('COUNT(*) as total')
+            )
+            ->groupBy('kategori', 'tahun')
+            ->orderBy('tahun', 'asc')
+            ->get();
 
-        // Mengonversi data collection menggunakan method private formatToLineChart()
+        // Mengonversi data collection
         $chartData = $this->formatToLineChart($rawPrestasi);
 
-         // Data detail prestasi untuk ditampilkan dalam tabel
+        // Data detail prestasi untuk tabel
         $detailPrestasi = Prestasi::with('user')
             ->orderBy('tanggal_diperoleh', 'desc')
             ->get()
             ->map(function ($p) {
                 return [
-                    'nama'       => $p->user?->nama ?? '-',
-                    'nisn'       => $p->user?->nomor_identitas ?? '-',
-                    'prestasi'   => $p->prestasi,
-                    'kategori'   => $p->kategori,
-                    'tingkat'    => $p->tingkat,
-                    'tanggal'    => $p->tanggal_diperoleh ? \Carbon\Carbon::parse($p->tanggal_diperoleh)->format('d-m-Y') : '-',
+                    'nama'              => $p->user?->nama ?? '-',
+                    'nama_prestasi'     => $p->nama_prestasi,
+                    'kategori'          => $p->kategori,
+                    'tingkat'           => $p->tingkat,
+                    'tanggal_diperoleh' => $p->tanggal_diperoleh,
                 ];
             });
 
-        // Mengirimkan data grafik ke halaman view monitoring prestasi
         return view('monitoring.prestasi', compact('chartData', 'detailPrestasi'));
     }
 

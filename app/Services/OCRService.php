@@ -57,7 +57,7 @@ class OCRService
             'tanggal'       => 'Data tidak ditemukan',
         ];
 
-        if ($found = $this->parseRegex($text, '/(?:Lomba|Juara|Prestasi|Kejuaraan)\s+([^\n]{3,80})/i')) {
+        if ($found = $this->parseRegex($text, '/(?:Sebagai|Lomba|Juara|Prestasi|Kejuaraan)\s+([^\n]{3,80})/i')) {
             $data['nama_prestasi'] = $found;
         }
 
@@ -85,7 +85,7 @@ class OCRService
             'tahun_lulus'   => 'Data tidak ditemukan',
         ];
 
-        if ($found = $this->parseRegex($text, '/(?:Nomor Induk Siswa|NIS|N\s*I\s*S)\b[\s\S]*?(\d{4,})/i')) {
+        if ($found = $this->parseRegex($text, '/(?:Nomor Induk Siswa|NIS|Nomor Induk|N\s*I\s*S)\b[\s\S]*?(\d{4,})/i')) {
             $data['nis'] = $found;
         }
 
@@ -93,7 +93,7 @@ class OCRService
             $data['npsn'] = $found;
         }
 
-        if ($found = $this->parseRegex($text, '/(?:Nomor\s+Ijazah|No\.?\s*Ijazah)\b[\s\S]*?([\w\d\/\.\-\s]{5,50})/i')) {
+        if ($found = $this->parseRegex($text, '/(?:No.|Nomor\s+Ijazah|No\.?\s*Ijazah)\b[\s\S]*?([\w\d\/\.\-\s]{5,50})/i')) {
             $data['nomor_ijazah'] = trim($found);
         }
 

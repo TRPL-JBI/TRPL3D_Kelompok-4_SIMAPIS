@@ -19,53 +19,44 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Field 'email' di form login kita, nilainya bisa berupa
-            // nomor_identitas (NISN/NIP) atau email — disesuaikan dengan
-            // kolom 'email' di tabel users yang sudah ada.
-            // Jika Anda ingin login via nomor_identitas, ganti ke 'nomor_identitas'.
-            'email'    => ['required', 'string'],
+            'login'    => ['required', 'string'],
             'password' => ['required', 'string'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // Jika form menginputkan 'username' atau 'email', gabungkan ke atribut 'login'
+        if ($this->has('username') && ! $this->has('login')) {
+            $this->merge(['login' => $this->input('username')]);
+        } elseif ($this->has('email') && ! $this->has('login')) {
+            $this->merge(['login' => $this->input('email')]);
+        }
     }
 
     public function messages(): array
     {
         return [
-            'email.required'    => 'Username atau email wajib diisi.',
+            'login.required'    => 'Username atau email wajib diisi.',
             'password.required' => 'Password wajib diisi.',
         ];
     }
 
-    /**
-     * Proses autentikasi.
-     * Mencoba login via kolom 'email' terlebih dahulu.
-     * Jika gagal, coba via kolom 'nomor_identitas'.
-     */
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
 
-        $credentials = [
-            'email'    => $this->string('email'),
-            'password' => $this->string('password'),
-        ];
+        $loginInput = $this->input('login');
+        
+        // Tentukan atribut yang dicocokkan (Email atau NIP/NISN pada nomor_identitas)
+        $fieldType = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'nomor_identitas';
 
-        // Coba login via email
-        $authenticated = Auth::attempt($credentials, $this->boolean('remember'));
-
-        // Jika gagal, coba login via nomor_identitas (NISN/NIP)
-        if (!$authenticated) {
-            $authenticated = Auth::attempt([
-                'nomor_identitas' => $this->string('email'),
-                'password'        => $this->string('password'),
-            ], $this->boolean('remember'));
-        }
-
-        if (!$authenticated) {
+        if (! Auth::attempt([$fieldType => $loginInput, 'password' => $this->input('password')], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            // Lempar error validasi dengan key 'login'
             throw ValidationException::withMessages([
-                'email' => __('Username/email atau password yang Anda masukkan salah.'),
+                'login' => 'Username/email atau password yang Anda masukkan salah.',
             ]);
         }
 
@@ -74,24 +65,17 @@ class LoginRequest extends FormRequest
 
     public function ensureIsNotRateLimited(): void
     {
-        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
-        event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
-
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            'login' => 'Terlalu banyak percobaan login. Silakan coba lagi nanti.',
         ]);
     }
 
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')) . '|' . $this->ip());
+        return Str::transliterate(Str::lower($this->input('login')).'|'.$this->ip());
     }
 }

@@ -16,14 +16,20 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login');
     }
 
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request)
     {
         $request->authenticate();
         $request->session()->regenerate();
+        $user = Auth::user();
 
-        // Redirect langsung ke beranda role — TIDAK pakai intended()
-        // intended() bisa menyebabkan redirect ke URL lama yang salah
-        return redirect()->to($this->redirectByRole());
+        // Redireksi sesuai role pengujian SIMAPIS
+        return match ($user->role) {
+            'admin'          => redirect()->intended('/admin/dashboard'),
+            'guru'           => redirect()->intended('/guru/dashboard'),
+            'kepala sekolah' => redirect()->intended('/kepala-sekolah/dashboard'),
+            'siswa'          => redirect()->intended('/siswa/dashboard'),
+            default          => redirect()->intended('/dashboard'),
+        };
     }
 
     public function destroy(Request $request): RedirectResponse
