@@ -219,9 +219,10 @@ class PrestasiController extends Controller
         }
 
         if (! $user->hasRole(['admin', 'siswa', 'kepala sekolah'])) {
-            abort(403);
+            abort(403, 'Anda tidak berhak mengunduh dokumen ini.');
         }
 
+        $disk = Storage::disk('public')->exists($prestasi->file_path) ? 'public' : 'local';
         $absolutePath = Storage::disk('local')->path($prestasi->file_path);
 
         if (!file_exists($absolutePath)) {

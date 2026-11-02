@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\TemplateRapor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\Rule;
 
 class TemplateRaporController extends Controller
 {
@@ -20,22 +22,28 @@ class TemplateRaporController extends Controller
         return view('template_rapor.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $data = $this->validateData($request);
+        // Ambil data yang divalidasi dari request
+        $validated = $this->validateData($request);
 
-        $data['logo_path'] = $this->storeLogo($request);
-        $data['logo_tut_wuri_path'] = $this->storeLogo($request, 'logo_tut_wuri');
+        // Jika field 'kelas' tidak dikirim dari form, set otomatis dari request/default
+        if (!$request->has('kelas') || empty($validated['kelas'])) {
+            $validated['kelas'] = $request->input('kelas', 'I (Satu)');
+        }
 
-        // Template pertama otomatis aktif supaya rapor tetap punya format.
-        $data['is_aktif'] = ! TemplateRapor::aktif()->exists();
+        // Upload file logo jika ada
+        $validated['logo_path'] = $this->storeLogo($request, 'logo');
+        $validated['logo_tut_wuri_path'] = $this->storeLogo($request, 'logo_tut_wuri');
 
-        TemplateRapor::create($data);
+        // Set status aktif otomatis
+        $validated['is_aktif'] = ! TemplateRapor::where('is_aktif', true)->exists();
+
+        // Simpan ke database
+        TemplateRapor::create($validated);
 
         return redirect()->route('template-rapor.index')
-            ->with('status', $data['is_aktif']
-                ? 'Template rapor berhasil ditambahkan dan langsung dijadikan aktif.'
-                : 'Template rapor berhasil ditambahkan sebagai template cadangan.');
+            ->with('status', 'Template rapor berhasil ditambahkan.');
     }
 
     /**
@@ -62,27 +70,27 @@ class TemplateRaporController extends Controller
         return view('template_rapor.edit', compact('template'));
     }
 
-    public function update($id, Request $request)
+    public function update(Request $request, $id): RedirectResponse
     {
         $template = TemplateRapor::findOrFail($id);
 
-        $data = $this->validateData($request);
+        $validated = $this->validateData($request, $template->id);
 
         if ($request->hasFile('logo')) {
             if ($template->logo_path) {
                 Storage::disk('public')->delete($template->logo_path);
             }
-            $data['logo_path'] = $this->storeLogo($request);
+            $validated['logo_path'] = $this->storeLogo($request, 'logo');
         }
 
         if ($request->hasFile('logo_tut_wuri')) {
             if ($template->logo_tut_wuri_path) {
                 Storage::disk('public')->delete($template->logo_tut_wuri_path);
             }
-            $data['logo_tut_wuri_path'] = $this->storeLogo($request, 'logo_tut_wuri');
+            $validated['logo_tut_wuri_path'] = $this->storeLogo($request, 'logo_tut_wuri');
         }
 
-        $template->update($data);
+        $template->update($validated);
 
         return redirect()->route('template-rapor.index')
             ->with('status', 'Template rapor berhasil diperbarui.');
@@ -113,28 +121,25 @@ class TemplateRaporController extends Controller
             ->with('status', 'Template rapor berhasil dihapus.');
     }
 
-    private function validateData(Request $request)
+    private function validateData(Request $request, $ignoreId = null): array
     {
-        $rules = [
-            'nama_sekolah' => 'required|string|max:255',
-            'instansi_pemerintah' => 'nullable|string|max:255',
-            'dinas_pendidikan' => 'nullable|string|max:255',
-            'alamat_sekolah' => 'nullable|string|max:500',
-            'kepala_sekolah' => 'nullable|string|max:255',
-            'nip_kepala_sekolah' => 'nullable|string|max:30',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'logo_tut_wuri' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-        ];
-
-        return $request->validate($rules);
+        return $request->validate([
+            'nama_sekolah'        => ['required', 'string', 'max:255'],
+            'instansi_pemerintah' => ['required', 'string', 'max:255'],
+            'dinas_pendidikan'    => ['required', 'string', 'max:255'],
+            'alamat_sekolah'      => ['required', 'string', 'max:500'],
+            'kepala_sekolah'      => ['required', 'string', 'max:255'],
+            'nip_kepala_sekolah'  => ['required', 'string', 'max:255'],
+            'logo'                => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
+            'logo_tut_wuri'       => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
+        ]);
     }
 
-    private function storeLogo(Request $request, string $input = 'logo')
+    private function storeLogo(Request $request, string $fieldName): ?string
     {
-        if (! $request->hasFile($input)) {
-            return null;
+        if ($request->hasFile($fieldName)) {
+            return $request->file($fieldName)->store('template_logos', 'public');
         }
-
-        return $request->file($input)->store('template-rapors', 'public');
+        return null;
     }
 }

@@ -112,22 +112,24 @@ class TahunAjaranController extends Controller
 
         foreach ($kelasList as $kelas) {
             $fieldName = 'guru_' . Str::slug($kelas, '_');
-            $guruId = $request->input($fieldName);
+        
+            // Ambil guru_id dari form slug (guru_i_satu) ATAU dari input array wali[kelas]
+            $guruId = $request->input($fieldName) ?? $request->input("wali.{$kelas}");
 
             // Hapus assignment lama untuk kelas ini di tahun ajaran ini
             WaliKelas::where('tahun_ajaran_id', $ta->id)->where('kelas', $kelas)->delete();
 
-            // Buat assignment baru
+            // Buat assignment baru jika guruId diisi
             if ($guruId) {
                 WaliKelas::create([
                     'tahun_ajaran_id' => $ta->id,
-                    'kelas' => $kelas,
-                    'guru_id' => $guruId,
+                    'kelas'           => $kelas,
+                    'guru_id'         => $guruId,
                 ]);
             }
         }
 
-        return redirect()->route('tahun-ajaran.wali-kelas', $ta->id)
+        return redirect()->route('tahun-ajaran.index')
             ->with('status', 'Wali kelas berhasil diperbarui.');
     }
 }
