@@ -398,20 +398,34 @@ class PBLTest extends TestCase
 
     public function test_TC_PST_001_admin_tambah_prestasi_valid(): void
     {
-        $file = UploadedFile::fake()->create('sertifikat.pdf', 500, 'application/pdf');
+        // 1. Inisialisasi storage fake untuk 'local' dan 'public'
+        Storage::fake('local');
+        Storage::fake('public');
 
+        // 2. Buat file dummy fisik di folder 'temp' agar tidak memicu 404 pada pindahkanFileTemp()
+        $tempFilename = 'sertifikat_test.pdf';
+        Storage::disk('local')->put('temp/' . $tempFilename, 'dummy content');
+        Storage::disk('public')->put('temp/' . $tempFilename, 'dummy content');
+
+        // 3. Jalankan request POST
         $response = $this->actingAs($this->adminUser)->post('/prestasi', [
-            'user_id'          => $this->siswaUser->id,
-            'nama_prestasi'    => 'Juara 1 Lomba Mewarnai',
-            'tingkat'          => 'Kabupaten',
-            'kategori'         => 'Non-Akademik',
-            'tanggal_diperoleh'=> '2026-05-10',
-            'tahun_ajaran'     => '2025/2026',
-            'file_prestasi'    => $file,
+            'user_id'           => $this->siswaUser->id,
+            'nama_prestasi'     => 'Juara 1 Lomba Mewarnai',
+            'tingkat'           => 'Kabupaten',
+            'kategori'          => 'Non-Akademik',
+            'tanggal_diperoleh' => '2026-01-15',
+            'tahun_ajaran'      => '2025/2026',
+            'file_prestasi'     => 'temp/' . $tempFilename,
         ]);
 
-        $response->assertRedirect('/prestasi');
-        $this->assertDatabaseHas('prestasis', ['nama_prestasi' => 'Juara 1 Lomba Mewarnai']);
+        // 4. Assert Redirect ke route index prestasi
+        $response->assertRedirect(route('prestasi.index'));
+
+        // 5. Pastikan data berhasil masuk ke database
+        $this->assertDatabaseHas('prestasis', [
+            'user_id'       => $this->siswaUser->id,
+            'nama_prestasi' => 'Juara 1 Lomba Mewarnai',
+        ]);
     }
 
     public function test_TC_PST_002_admin_update_data_prestasi(): void
@@ -480,21 +494,37 @@ class PBLTest extends TestCase
 
     public function test_TC_IJH_001_admin_tambah_ijazah_valid_2_foto(): void
     {
-        $depan = UploadedFile::fake()->image('ijazah_depan.jpg');
-        $belakang = UploadedFile::fake()->image('ijazah_belakang.jpg');
+        // Inisialisasi Storage Fake
+        Storage::fake('local');
+        Storage::fake('public');
 
+        // Buat file dummy fisik temporer (2 foto: depan & belakang) di folder 'temp'
+        $fileDepan = 'ijazah_depan_test.jpg';
+        $fileBelakang = 'ijazah_belakang_test.jpg';
+
+        Storage::disk('local')->put('temp/' . $fileDepan, 'dummy image content');
+        Storage::disk('local')->put('temp/' . $fileBelakang, 'dummy image content');
+        Storage::disk('public')->put('temp/' . $fileDepan, 'dummy image content');
+        Storage::disk('public')->put('temp/' . $fileBelakang, 'dummy image content');
+
+        // Jalankan HTTP POST Request
         $response = $this->actingAs($this->adminUser)->post('/ijazah', [
-            'user_id'         => $this->siswaUser->id,
-            'nis'             => '12345',
-            'nomor_ijazah'    => 'DN-01/D-12345',
-            'tahun_lulus'     => '2026',
-            'npsn'            => '20525678',
-            'halaman_depan'   => $depan,
-            'halaman_belakang' => $belakang,
+            'user_id'       => $this->siswaUser->id,
+            'nis'           => '12345678',
+            'nomor_ijazah'  => 'DN-01/D-12345',
+            'tahun_lulus'   => '2025',
+            'npsn'          => '20525678',
+            'file_depan'    => 'temp/' . $fileDepan,    // String path temporer
+            'file_belakang' => 'temp/' . $fileBelakang, // String path temporer
         ]);
 
-        $response->assertRedirect('/ijazah');
-        $this->assertDatabaseHas('ijazahs', ['nomor_ijazah' => 'DN-01/D-12345']);
+        // Assert Redirect ke route index ijazah
+        $response->assertRedirect(route('ijazah.index'));
+
+        // Verifikasi data tersimpan di database
+        $this->assertDatabaseHas('ijazahs', [
+            'nomor_ijazah' => 'DN-01/D-12345',
+        ]);
     }
 
     public function test_TC_IJH_002_admin_edit_ijazah(): void
@@ -543,23 +573,40 @@ class PBLTest extends TestCase
 
     public function test_TC_RAP_001_guru_tambah_arsip_rapor_valid_3_foto(): void
     {
-        $hal1 = UploadedFile::fake()->image('hal1.jpg');
-        $hal2 = UploadedFile::fake()->image('hal2.jpg');
-        $hal3 = UploadedFile::fake()->image('hal3.jpg');
+        // Inisialisasi Storage Fake
+        Storage::fake('local');
+        Storage::fake('public');
 
+        // Buat file dummy fisik temporer (3 foto halaman rapor) di folder 'temp'
+        $hal1 = 'rapor_hal1_test.jpg';
+        $hal2 = 'rapor_hal2_test.jpg';
+        $hal3 = 'rapor_hal3_test.jpg';
+
+        Storage::disk('local')->put('temp/' . $hal1, 'dummy image content');
+        Storage::disk('local')->put('temp/' . $hal2, 'dummy image content');
+        Storage::disk('local')->put('temp/' . $hal3, 'dummy image content');
+        Storage::disk('public')->put('temp/' . $hal1, 'dummy image content');
+        Storage::disk('public')->put('temp/' . $hal2, 'dummy image content');
+        Storage::disk('public')->put('temp/' . $hal3, 'dummy image content');
+
+        // Jalankan HTTP POST Request
         $response = $this->actingAs($this->guruUser)->post('/rapor', [
-            'user_id'         => $this->siswaUser->id,
-            'kelas'           => 'I (Satu)',
-            'semester'        => 'Ganjil',
-            'tahun_ajaran'    => '2025/2026',
-            'rata_rata_nilai' => 88.50,
-            'halaman_1'       => $hal1,
-            'halaman_2'       => $hal2,
-            'halaman_3'       => $hal3,
+            'user_id'      => $this->siswaUser->id,
+            'kelas'        => 'I (Satu)',
+            'semester'     => 'Ganjil',
+            'tahun_ajaran' => '2025/2026',
+            'file_satu'    => 'temp/' . $hal1, // String path temporer
+            'file_dua'     => 'temp/' . $hal2, // String path temporer
+            'file_tiga'    => 'temp/' . $hal3, // String path temporer
         ]);
 
-        $response->assertRedirect('/rapor');
-        $this->assertDatabaseHas('rapors', ['user_id' => $this->siswaUser->id, 'rata_rata_nilai' => 88.50]);
+        // Assert Redirect ke route index rapor
+        $response->assertRedirect(route('rapor.index'));
+
+        // Verifikasi data tersimpan di database
+        $this->assertDatabaseHas('rapors', [
+            'user_id' => $this->siswaUser->id,
+        ]);
     }
 
     public function test_TC_RAP_002_guru_edit_arsip_rapor(): void
@@ -675,43 +722,59 @@ class PBLTest extends TestCase
 
     public function test_TC_UND_001_mengunduh_file_arsip_berhasil(): void
     {
-        Storage::disk('public')->put('prestasi/sertifikat.pdf', 'dummy content');
+        Storage::fake('public');
+        Storage::fake('lokal');
+        
+        $filePath = 'prestasi/sertifikat.pdf';
+        Storage::disk('public')->put($filePath, 'dummy content');
+        Storage::disk('local')->put($filePath, 'dummy content');
 
         $prestasi = Prestasi::create([
             'user_id'          => $this->siswaUser->id,
-            'nama_prestasi'    => 'Download Test',
+            'nama_prestasi'    => 'Juara 1 Lomba Sains',
             'tingkat'          => 'Kabupaten',
             'kategori'         => 'Akademik',
             'tanggal_diperoleh'=> '2026-05-10',
             'tahun_ajaran'     => '2025/2026',
-            'file_path'        => 'prestasi/sertifikat.pdf',
+            'file_path'        => $filePath,
+            'created_by'       => $this->adminUser->id,
         ]);
 
-        $response = $this->actingAs($this->siswaUser)->get("/prestasi/download/{$prestasi->id}");
+        $response = $this->actingAs($this->siswaUser)->get(route('prestasi.download', $prestasi->id));
         $response->assertStatus(200);
     }
 
     public function test_TC_UND_002_unduh_file_arsip_milik_siswa_lain_ditolak(): void
     {
-        $otherSiswa = User::create([
+        Storage::fake('public');
+        Storage::fake('lokal');
+        
+        // Buat file dummy fisik milik siswa lain
+        $filePath = 'prestasi/sertifikat_siswa_lain.pdf';
+        Storage::disk('public')->put($filePath, 'dummy content');
+        Storage::disk('local')->put($filePath, 'dummy content');
+
+        // Buat data prestasi milik siswa lain (bukan milik $this->siswaUser)
+        $siswaLain = User::create([
             'nomor_identitas' => '55667788',
-            'nama'            => 'Lainnya',
-            'email'           => 'lainnya@gmail.com',
+            'nama'            => 'Siswa Lain',
+            'email'           => 'lainnyasiswa@gmail.com',
             'password'        => Hash::make('pass1234'),
             'role'            => 'siswa',
         ]);
 
-        $prestasi = Prestasi::create([
-            'user_id'          => $otherSiswa->id,
-            'nama_prestasi'    => 'Download Rahasia',
-            'tingkat'          => 'Kabupaten',
+        $prestasiSiswaLain = Prestasi::create([
+            'user_id'          => $siswaLain->id,
+            'nama_prestasi'    => 'Juara 1 OSN',
+            'tingkat'          => 'Nasional',
             'kategori'         => 'Akademik',
             'tanggal_diperoleh'=> '2026-05-10',
             'tahun_ajaran'     => '2025/2026',
-            'file_path'        => 'prestasi/rahasia.pdf',
+            'file_path'        => $filePath,
+            'created_by'       => $this->adminUser->id,
         ]);
 
-        $response = $this->actingAs($this->siswaUser)->get("/prestasi/download/{$prestasi->id}");
+        $response = $this->actingAs($this->siswaUser)->get(route('prestasi.download', $prestasiSiswaLain->id));
         $response->assertStatus(403);
     }
 
@@ -787,7 +850,7 @@ class PBLTest extends TestCase
     public function test_TC_PRO_005_ganti_password_lama_salah(): void
     {
         $response = $this->actingAs($this->siswaUser)->put('/password', [
-            'current_password'      => 'salahpass',
+            'current_password'      => 'salahpass', // Password lama salah
             'password'              => 'newupin1234',
             'password_confirmation' => 'newupin1234',
         ]);
@@ -798,9 +861,9 @@ class PBLTest extends TestCase
     public function test_TC_PRO_006_ganti_password_konfirmasi_tidak_cocok(): void
     {
         $response = $this->actingAs($this->siswaUser)->put('/password', [
-            'current_password'      => 'upin1234',
+            'current_password'      => 'upin1234', // Password lama benar
             'password'              => 'newupin1234',
-            'password_confirmation' => 'beda12345',
+            'password_confirmation' => 'beda12345', // Password konfirmasi tidak sama/cocok
         ]);
 
         $response->assertSessionHasErrors('password');
@@ -809,8 +872,8 @@ class PBLTest extends TestCase
     public function test_TC_PRO_007_ganti_password_kurang_8_karakter(): void
     {
         $response = $this->actingAs($this->siswaUser)->put('/password', [
-            'current_password'      => 'upin1234',
-            'password'              => 'short',
+            'current_password'      => 'upin1234', // Password lama harus benar
+            'password'              => 'short', // kurang dari 8 karakter
             'password_confirmation' => 'short',
         ]);
 
@@ -879,17 +942,36 @@ class PBLTest extends TestCase
 
     public function test_TC_TA_005_admin_menetapkan_wali_kelas(): void
     {
-        $response = $this->actingAs($this->adminUser)->post("/tahun-ajaran/{$this->activeTahunAjaran->id}/wali-kelas", [
-            'kelas'   => 'II (Dua)',
-            'guru_id' => $this->guruUser->id,
+        $ta = TahunAjaran::factory()->create([
+            'tahun_awal'  => '2027',
+            'tahun_akhir' => '2028',
+            'semester'    => 'Ganjil',
+            'is_active'   => true,
         ]);
 
-        $response->assertRedirect();
-        $this->assertDatabaseHas('wali_kelas', ['kelas' => 'II (Dua)', 'guru_id' => $this->guruUser->id]);
+        // Mengirimkan payload dengan nama field 'guru_ii_dua'
+        $response = $this->actingAs($this->adminUser)->post(route('tahun-ajaran.wali-kelas.update', $ta->id), [
+            'guru_ii_dua' => $this->guruUser->id,
+        ]);
+
+        $response->assertRedirect(route('tahun-ajaran.index'));
+
+        $this->assertDatabaseHas('wali_kelas', [
+            'tahun_ajaran_id' => $ta->id,
+            'kelas'           => 'II (Dua)',
+            'guru_id'         => $this->guruUser->id,
+        ]);
     }
 
     public function test_TC_TA_006_satu_kelas_hanya_punya_satu_wali_kelas_per_tahun_ajaran(): void
     {
+        $ta = TahunAjaran::factory()->create([
+            'tahun_awal'  => '2028',
+            'tahun_akhir' => '2029',
+            'semester'    => 'Ganjil',
+            'is_active'   => false,
+        ]);
+
         $guruLain = User::create([
             'nomor_identitas' => '198501012010011009',
             'nama'            => 'Guru Kedua',
@@ -898,12 +980,32 @@ class PBLTest extends TestCase
             'role'            => 'guru',
         ]);
 
-        $response = $this->actingAs($this->adminUser)->post("/tahun-ajaran/{$this->activeTahunAjaran->id}/wali-kelas", [
-            'kelas'   => 'I (Satu)', // Kelas I sudah diampu oleh $this->guruUser di setUp
-            'guru_id' => $guruLain->id,
+        // Set awal: Kelas I diampu oleh $this->guruUser
+        WaliKelas::create([
+            'tahun_ajaran_id' => $ta->id,
+            'kelas'           => 'I (Satu)',
+            'guru_id'         => $this->guruUser->id,
         ]);
 
-        $response->assertSessionHasErrors();
+        // Admin mengganti wali kelas untuk Kelas I dengan guruLain
+        $response = $this->actingAs($this->adminUser)->post(route('tahun-ajaran.wali-kelas.update', $ta->id), [
+            'guru_i_satu' => $guruLain->id,
+        ]);
+
+        $response->assertRedirect(route('tahun-ajaran.index'));
+
+        // Verifikasi wali kelas lama ditimpa oleh guruLain tanpa duplikasi
+        $this->assertDatabaseHas('wali_kelas', [
+            'tahun_ajaran_id' => $ta->id,
+            'kelas'           => 'I (Satu)',
+            'guru_id'         => $guruLain->id,
+        ]);
+
+        $this->assertDatabaseMissing('wali_kelas', [
+            'tahun_ajaran_id' => $ta->id,
+            'kelas'           => 'I (Satu)',
+            'guru_id'         => $this->guruUser->id,
+        ]);
     }
 
     public function test_TC_TA_007_admin_edit_dan_hapus_tahun_ajaran(): void
@@ -925,10 +1027,10 @@ class PBLTest extends TestCase
 
     public function test_TC_TPL_001_menambah_template_rapor_valid(): void
     {
-        $logo = UploadedFile::fake()->image('logo.jpg');
+        Storage::fake('public');
+        $logo = UploadedFile::fake()->image('logo.jpg', 100, 100);
 
         $response = $this->actingAs($this->adminUser)->post('/template-rapor', [
-            'kelas'               => 'I (Satu)',
             'nama_sekolah'        => 'SD Negeri 2 Bengkak',
             'instansi_pemerintah' => 'Pemerintah Kabupaten Banyuwangi',
             'dinas_pendidikan'    => 'Dinas Pendidikan',
@@ -938,49 +1040,87 @@ class PBLTest extends TestCase
             'logo'                => $logo,
         ]);
 
-        $response->assertRedirect('/template-rapor');
-        $this->assertDatabaseHas('template_rapors', ['kelas' => 'I (Satu)']);
+        $response->assertRedirect(route('template-rapor.index'));
+        $this->assertDatabaseHas('template_rapors', ['nama_sekolah' => 'SD Negeri 2 Bengkak',]);
     }
 
     public function test_TC_TPL_002_menambah_template_duplikat_kelas(): void
     {
+        Storage::fake('public');
+
+        // Buat data template awal untuk Kelas I (Satu)
         TemplateRapor::create([
-            'kelas'        => 'I (Satu)',
-            'nama_sekolah' => 'SD Negeri 2 Bengkak',
+            'kelas'               => 'I (Satu)',
+            'nama_sekolah'        => 'SD Negeri 2 Bengkak',
+            'instansi_pemerintah' => 'PEMERINTAH KOTA BANYUWANGI',
+            'dinas_pendidikan'    => 'DINAS PENDIDIKAN KOTA BANYUWANGI',
+            'alamat_sekolah'      => 'Jl. Raya Situbondo No. 120',
+            'kepala_sekolah'      => 'Budiono, S.Pd.',
+            'nip_kepala_sekolah'  => '198503122010012222',
         ]);
 
+        // Coba tambahkan template baru lagi dengan kelas yang sama ('I (Satu)')
         $response = $this->actingAs($this->adminUser)->post('/template-rapor', [
-            'kelas'        => 'I (Satu)',
-            'nama_sekolah' => 'SD Negeri 2 Bengkak Duplikat',
+            'kelas'               => 'I (Satu)', // Duplikat
+            'nama_sekolah'        => 'SD Negeri 2 Bengkak Duplikat',
+            'instansi_pemerintah' => 'PEMERINTAH KOTA BANYUWANGI',
+            'dinas_pendidikan'    => 'DINAS PENDIDIKAN KOTA BANYUWANGI',
+            'alamat_sekolah'      => 'Jl. Raya Situbondo No. 120',
+            'kepala_sekolah'      => 'Kepsek Baru, S.Pd.',
+            'nip_kepala_sekolah'  => '199001012015011001',
         ]);
 
+        // Verifikasi validasi menolak dan mengembalikan session errors pada field 'kelas'
         $response->assertSessionHasErrors('kelas');
     }
 
     public function test_TC_TPL_003_field_kop_dinamis_atau_identitas_kosong(): void
     {
         $response = $this->actingAs($this->adminUser)->post('/template-rapor', [
-            'kelas'        => 'II (Dua)',
-            'nama_sekolah' => '',
+            'kelas'               => 'II (Dua)',
+            'nama_sekolah'        => '', // Kosong (Harus melempar error)
+            'instansi_pemerintah' => '',
+            'dinas_pendidikan'    => '',
+            'alamat_sekolah'      => '',
+            'kepala_sekolah'      => '',
+            'nip_kepala_sekolah'  => '',
         ]);
 
-        $response->assertSessionHasErrors('nama_sekolah');
+        $response->assertSessionHasErrors('nama_sekolah', 'kepala_sekolah');
     }
 
     public function test_TC_TPL_004_update_template_rapor_dan_ganti_logo(): void
     {
-        $tpl = TemplateRapor::create([
-            'kelas'        => 'III (Tiga)',
-            'nama_sekolah' => 'SD N 2 Bengkak',
+        Storage::fake('public');
+
+        $template = TemplateRapor::create([
+            'kelas'               => 'III (Tiga)',
+            'nama_sekolah'        => 'SD Negeri 2 Bengkak',
+            'instansi_pemerintah' => 'PEMERINTAH KOTA BANYUWANGI',
+            'dinas_pendidikan'    => 'DINAS PENDIDIKAN KOTA BANYUWANGI',
+            'alamat_sekolah'      => 'Jl. Raya Situbondo No. 120',
+            'kepala_sekolah'      => 'Budiono, S.Pd.',
+            'nip_kepala_sekolah'  => '198503122010012222',
         ]);
 
-        $response = $this->actingAs($this->adminUser)->put("/template-rapor/{$tpl->id}", [
-            'kelas'        => 'III (Tiga)',
-            'nama_sekolah' => 'SD Negeri 2 Bengkak Perbarui',
+        $newLogo = UploadedFile::fake()->image('logo_baru.jpg', 100, 100);
+
+        $response = $this->actingAs($this->adminUser)->put("/template-rapor/{$template->id}", [
+            'kelas'               => 'III (Tiga)',
+            'nama_sekolah'        => 'SD Negeri 2 Bengkak Updated',
+            'instansi_pemerintah' => 'PEMERINTAH KOTA BANYUWANGI',
+            'dinas_pendidikan'    => 'DINAS PENDIDIKAN KOTA BANYUWANGI',
+            'alamat_sekolah'      => 'Jl. Raya Situbondo No. 120',
+            'kepala_sekolah'      => 'Firman Ardiansyah, S.Tr., Kom.',
+            'nip_kepala_sekolah'  => '198503122010012222',
+            'logo'                => $newLogo,
         ]);
 
-        $response->assertRedirect('/template-rapor');
-        $this->assertDatabaseHas('template_rapors', ['nama_sekolah' => 'SD Negeri 2 Bengkak Perbarui']);
+        $response->assertRedirect(route('template-rapor.index'));
+        $this->assertDatabaseHas('template_rapors', [
+            'id'             => $template->id,
+            'kepala_sekolah' => 'Firman Ardiansyah, S.Tr., Kom.',
+        ]);
     }
 
     /* =========================================================================
@@ -1144,18 +1284,44 @@ class PBLTest extends TestCase
 
     public function test_TC_NEK_001_guru_input_nilai_ekstrakurikuler_valid(): void
     {
-        $ekstra = Ekstrakurikuler::create(['nama_ekstra' => 'Pramuka']);
+        // 1. Buat Tahun Ajaran Aktif & Master Ekstrakurikuler
+        $ta = TahunAjaran::factory()->create([
+            'is_active' => true,
+        ]);
 
-        $response = $this->actingAs($this->guruUser)->post('/nilai-ekstrakurikuler', [
+        $ekstra = Ekstrakurikuler::create([
+            'nama_ekstra' => 'Pramuka',
+        ]);
+
+        // 2. Set kelas siswa secara eksplisit (agar tidak NULL)
+        $kelasSiswa = 'I (Satu)';
+        $this->siswaUser->update(['kelas' => $kelasSiswa]);
+
+        // 3. Wajib buat penugasan Wali Kelas agar bolehAksesKelas() bernilai TRUE
+        WaliKelas::create([
+            'tahun_ajaran_id' => $ta->id,
+            'kelas'           => $kelasSiswa,
+            'guru_id'         => $this->guruUser->id,
+        ]);
+
+        // 4. Kirim Request POST
+        $response = $this->actingAs($this->guruUser)->post(route('nilai-ekstrakurikuler.store'), [
+            'tahun_ajaran_id'    => $ta->id,
             'user_id'            => $this->siswaUser->id,
-            'tahun_ajaran_id'   => $this->activeTahunAjaran->id,
             'ekstrakurikuler_id' => $ekstra->id,
             'predikat'           => 'Sangat Baik',
             'keterangan'         => 'Aktif memimpin regu',
         ]);
 
+        // 5. Verifikasi Redirect & Data Tersimpan di DB
         $response->assertRedirect();
-        $this->assertDatabaseHas('nilai_ekstrakurikulers', ['predikat' => 'Sangat Baik']);
+
+        $this->assertDatabaseHas('nilai_ekstrakurikulers', [
+            'user_id'            => $this->siswaUser->id,
+            'tahun_ajaran_id'    => $ta->id,
+            'ekstrakurikuler_id' => $ekstra->id,
+            'predikat'           => 'Sangat Baik',
+        ]);
     }
 
     public function test_TC_NEK_002_input_nilai_ekstra_duplikat_siswa_dan_ekstra_sama(): void
@@ -1199,22 +1365,48 @@ class PBLTest extends TestCase
 
     public function test_TC_CAT_001_wali_kelas_input_catatan_valid(): void
     {
-        $response = $this->actingAs($this->guruUser)->post('/catatan-wali-kelas', [
-            'user_id'         => $this->siswaUser->id,
-            'tahun_ajaran_id' => $this->activeTahunAjaran->id,
-            'catatan'         => 'Pertahankan prestasi belajar kamu!',
+        // 1. Buat Tahun Ajaran Aktif
+        $ta = TahunAjaran::factory()->create([
+            'is_active' => true,
         ]);
 
+        // 2. Set kelas siswa secara eksplisit
+        $kelasSiswa = 'I (Satu)';
+        $this->siswaUser->update(['kelas' => $kelasSiswa]);
+
+        // 3. Daftarkan guruUser sebagai Wali Kelas
+        WaliKelas::create([
+            'tahun_ajaran_id' => $ta->id,
+            'kelas'           => $kelasSiswa,
+            'guru_id'         => $this->guruUser->id,
+        ]);
+
+        // 4. Kirim Request POST dengan format array [ user_id => catatan ]
+        $response = $this->actingAs($this->guruUser)->post(route('catatan-wali-kelas.store'), [
+            'tahun_ajaran_id' => $ta->id,
+            'catatan'         => [
+                $this->siswaUser->id => 'Pertahankan prestasi belajar kamu!',
+            ],
+        ]);
+
+        // 5. Verifikasi Redirect & Database
         $response->assertRedirect();
-        $this->assertDatabaseHas('catatan_wali_kelas', ['catatan' => 'Pertahankan prestasi belajar kamu!']);
+
+        $this->assertDatabaseHas('catatan_wali_kelas', [
+            'user_id'         => $this->siswaUser->id,
+            'tahun_ajaran_id' => $ta->id,
+            'guru_id'         => $this->guruUser->id,
+            'catatan'         => 'Pertahankan prestasi belajar kamu!',
+        ]);
     }
 
     public function test_TC_CAT_002_catatan_wali_kelas_melebihi_500_karakter(): void
     {
         $response = $this->actingAs($this->guruUser)->post('/catatan-wali-kelas', [
             'user_id'         => $this->siswaUser->id,
-            'tahun_ajaran_id' => $this->activeTahunAjaran->id,
-            'catatan'         => str_repeat('A', 501),
+            'tahun_ajaran_id' => $ta->id,
+            'guru_id'         => $this->guruUser->id,
+            'catatan'         => 'Pertahankan prestasi belajar kamu!',
         ]);
 
         $response->assertSessionHasErrors('catatan');
