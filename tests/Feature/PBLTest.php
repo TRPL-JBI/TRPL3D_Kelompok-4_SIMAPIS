@@ -172,7 +172,7 @@ class PBLTest extends TestCase
         ]);
 
         // Sesuaikan key session error dengan yang dilempar controller ('login' atau 'username')
-        $response->assertSessionHasErrors(['password']); // data login/username benar, data password salah
+        $response->assertSessionHasErrors(['login']);
         $this->assertGuest();
     }
 
