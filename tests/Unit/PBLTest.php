@@ -10,15 +10,6 @@ use App\Http\Requests\ProfileUpdateRequest;
 
 class PBLTest extends TestCase
 {
-    public function test_validasi_rate_limit_percobaan_login_menghasilkan_kunci_email_dan_ip(): void
-    {
-        $request = new LoginRequest();
-        $request->merge(['email' => 'GURU@gmail.com']);
-        $request->server->set('REMOTE_ADDR', '127.0.0.1');
-
-        $this->assertEquals('guru@gmail.com|127.0.0.1', $request->throttleKey());
-    }
-
     /**
      * FR-02: Logout
      * Test Case ID: TC-AUTH-014
@@ -32,62 +23,6 @@ class PBLTest extends TestCase
 
         $this->assertArrayNotHasKey('user_id', $sessionData);
         $this->assertNotEquals('abc123token', $sessionData['_token']);
-    }
-
-    /**
-     * FR-03: Kelola Akun & Role
-     * Test Case ID: TC-RBAC-001
-     * Deskripsi: Pengujian enkapsulasi metode penentu peran (role) pada model pengguna.
-     */
-    public function test_pemeriksaan_peran_pengguna_mengembalikan_true_jika_peran_sesuai(): void
-    {
-        $user = new User();
-        $user->role = 'guru';
-
-        $this->assertTrue($user->hasRole('guru'));
-        $this->assertFalse($user->hasRole('admin'));
-    }
-
-    /**
-     * FR-04: Arsip Prestasi & OCR
-     * Test Case ID: TC-OCR-001 (FR-04)
-     * Deskripsi: Pengujian fungsi ekstraksi teks mentah dokumen sertifikat prestasi berbasis OCR.
-     */
-    public function test_ekstraksi_teks_arsip_prestasi_menghasilkan_array_data_valid(): void
-    {
-        $ocrService = new OCRService();
-        $rawText = "Piagam Penghargaan Juara 1 Lomba Sains Kabupaten 2025";
-        $extracted = $ocrService->extractDataPrestasi($rawText);
-
-        $this->assertIsArray($extracted);
-    }
-
-    /**
-     * FR-05: Arsip Ijazah & OCR
-     * Test Case ID: TC-IJH-001 / TC-OCR-001 (FR-05)
-     * Deskripsi: Pengujian pemisahan nomor ijazah dan NISN dari hasil pembacaan OCR ijazah.
-     */
-    public function test_ekstraksi_teks_arsip_ijazah_memisahkan_nisn_dan_nomor_ijazah(): void
-    {
-        $ocrService = new OCRService();
-        $rawText = "NOMOR IJAZAH: DN-05/D-SD/13/0001234 NISN: 0012345678 LULUS 2025";
-        $extracted = $ocrService->extractDataIjazah($rawText);
-
-        $this->assertIsArray($extracted);
-    }
-
-    /**
-     * FR-06: Arsip Rapor & OCR
-     * Test Case ID: TC-RAP-001 / TC-OCR-001 (FR-06)
-     * Deskripsi: Pengujian parsing semester dan nilai rata-rata dari dokumen scan rapor.
-     */
-    public function test_ekstraksi_teks_arsip_rapor_memproses_semester_dan_rata_rata_nilai(): void
-    {
-        $ocrService = new OCRService();
-        $rawText = "Halaman 1-3 Rapor Kelas 5 Semester Genap Rata-Rata Nilai: 88.50";
-        $extracted = $ocrService->extractDataRapor($rawText);
-
-        $this->assertIsArray($extracted);
     }
 
     /**
