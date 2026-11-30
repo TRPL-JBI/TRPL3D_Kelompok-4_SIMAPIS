@@ -43,11 +43,16 @@ class GrafikPrestasiController extends Controller
             ->get()
             ->map(function ($p) {
                 return [
+                    'nisn'              => $p->user?->nomor_identitas ?? '-',
                     'nama'              => $p->user?->nama ?? '-',
+                    'kelas'             => $p->user?->kelas ?? '-',
+                    'prestasi'          => $p->nama_prestasi,
+                    'tanggal'           => $p->tanggal_diperoleh,
                     'nama_prestasi'     => $p->nama_prestasi,
                     'kategori'          => $p->kategori,
                     'tingkat'           => $p->tingkat,
                     'tanggal_diperoleh' => $p->tanggal_diperoleh,
+                    'tahun_ajaran'      => $p->tahun_ajaran ?? '-',
                 ];
             });
 
