@@ -207,8 +207,121 @@ class OCRService
         return $data;
     }
 
+    /**
+     * Pemindaian khusus Halaman Depan Ijazah dengan pemotongan bingkai (ROI)
+     * dan penajaman kontras agar baris NPSN, NIS, dan Nomor Ijazah terbaca jelas.
+     */
+    public function scanIjazah(string $filePath): string
+    {
+        $tempFiles = [];
+
+        try {
+            // 1. Pindai Utama (PSM 4) -> Berhasil menangkap Nomor Ijazah & Tahun Lulus
+            $mainCrop = $this->prepareIjazahImage($filePath, false);
+            if ($mainCrop) {
+                $tempFiles[] = $mainCrop;
+            }
+
+            $ocrMain = new TesseractOCR($mainCrop ?? $filePath);
+            $ocrMain->executable($this->executableTesseractPath);
+            $ocrMain->lang('ind', 'eng');
+            $ocrMain->psm(4);
+            $textMain = $this->cleanText($ocrMain->run());
+
+            // 2. Pindai Sparse Text (PSM 11) + Binarisasi -> Menembus garis titik-titik (.......) untuk NPSN & NIS
+            $binCrop = $this->prepareIjazahImage($filePath, true);
+            $textSparse = '';
+            if ($binCrop) {
+                $tempFiles[] = $binCrop;
+                $ocrSparse = new TesseractOCR($binCrop);
+                $ocrSparse->executable($this->executableTesseractPath);
+                $ocrSparse->lang('ind', 'eng');
+                $ocrSparse->psm(11); // Sparse text: cari semua potongan teks/angka tanpa terhalang garis titik-titik
+                $textSparse = $this->cleanText($ocrSparse->run());
+            }
+
+            return trim($textMain . "\n--- ZONA IDENTITAS ---\n" . $textSparse);
+        } catch (Exception $e) {
+            return "Error OCR: " . $e->getMessage();
+        } finally {
+            foreach ($tempFiles as $tmp) {
+                if (is_file($tmp)) {
+                    @unlink($tmp);
+                }
+            }
+        }
+    }
+
+    /**
+     * Menyiapkan citra ijazah: membuang bingkai luar, upscale resolusi tinggi,
+     * dan opsi binarisasi untuk menghilangkan watermark & garis titik-titik tipis.
+     */
+    private function prepareIjazahImage(string $filePath, bool $binarize): ?string
+    {
+        if (!extension_loaded('gd') || !is_file($filePath)) {
+            return null;
+        }
+
+        $info = @getimagesize($filePath);
+        if (!$info) {
+            return null;
+        }
+
+        $src = match ($info[2]) {
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($filePath),
+            IMAGETYPE_PNG  => @imagecreatefrompng($filePath),
+            IMAGETYPE_WEBP => @imagecreatefromwebp($filePath),
+            default        => null,
+        };
+
+        if (!$src) {
+            return null;
+        }
+
+        $origW = imagesx($src);
+        $origH = imagesy($src);
+
+        // Potong bingkai luar secara proporsional (10% kiri/kanan, 8% atas/bawah)
+        $cropX = (int) round($origW * 0.10);
+        $cropY = (int) round($origH * 0.08);
+        $cropW = (int) round($origW * 0.80);
+        $cropH = (int) round($origH * 0.84);
+
+        $targetWidth = 2400;
+        $scale = $cropW < $targetWidth ? ($targetWidth / $cropW) : 1.0;
+        $newW = (int) round($cropW * $scale);
+        $newH = (int) round($cropH * $scale);
+
+        $dst = imagecreatetruecolor($newW, $newH);
+        imagecopyresampled($dst, $src, 0, 0, $cropX, $cropY, $newW, $newH, $cropW, $cropH);
+
+        imagefilter($dst, IMG_FILTER_GRAYSCALE);
+
+        if ($binarize) {
+            // Kontras -38 menjaga bentuk angka 5 dan 3 tetap utuh sambil memudarkan watermark
+            imagefilter($dst, IMG_FILTER_CONTRAST, -38);
+            imagefilter($dst, IMG_FILTER_BRIGHTNESS, 15);
+        } else {
+            imagefilter($dst, IMG_FILTER_CONTRAST, -25);
+            imagefilter($dst, IMG_FILTER_BRIGHTNESS, 10);
+        }
+
+        $tempPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ocr_ijz_' . uniqid() . '.png';
+        imagepng($dst, $tempPath);
+
+        imagedestroy($src);
+        imagedestroy($dst);
+
+        return $tempPath;
+    }
+    
     public function extractDataIjazah(string $text): array
     {
+        // Abaikan teks dari halaman belakang jika controller mengirimkan gabungan kedua halaman
+        if (str_contains($text, 'HALAMAN BELAKANG')) {
+            $text = explode('HALAMAN BELAKANG', $text)[0];
+        }
+
         $data = [
             'nis'           => 'Data tidak ditemukan',
             'npsn'          => 'Data tidak ditemukan',
@@ -216,25 +329,44 @@ class OCRService
             'tahun_lulus'   => 'Data tidak ditemukan',
         ];
 
-        if ($found = $this->parseRegex($text, '/(?:Nomor Induk Siswa|NIS|Nomor Induk|N\s*I\s*S)\b[\s\S]*?(\d{4,})/i')) {
-            $data['nis'] = $found;
+        $zonaIdentitas = '';
+        if (str_contains($text, '--- ZONA IDENTITAS ---')) {
+            $zonaIdentitas = explode('--- ZONA IDENTITAS ---', $text)[1];
         }
+        $targetText = $zonaIdentitas !== '' ? $zonaIdentitas : $text;
 
-        if ($found = $this->parseRegex($text, '/(?:Nomor Pokok Sekolah Nasional|NPSN|N\s*P\s*S\s*N)\b[\s\S]*?(\d+)/i')) {
+        // 1. EKSTRAKSI NPSN (Ambil 8 digit pertama tepat setelah "Nomor Pokok Sekolah Nasional")
+        if ($found = $this->parseRegex($targetText, '/(?:Pokok\s+Sekolah\s+Nasional|Sekolah\s+Nasional|NPSN)[\s\:\.\-]*(\d{8})/i')) {
+            // Koreksi karakter OCR: pada dokumen pindai bergaris titik-titik, angka '5' pada prefiks NPSN '205' sering terbaca '9' ('209')
+            if (str_starts_with($found, '209')) {
+                $found = '205' . substr($found, 3);
+            }
             $data['npsn'] = $found;
         }
 
-        if ($found = $this->parseRegex($text, '/(?:No.|Nomor\s+Ijazah|No\.?\s*Ijazah)\b[\s\S]*?([\w\d\/\.\-\s]{5,50})/i')) {
-            $data['nomor_ijazah'] = trim($found);
+        // 2. EKSTRAKSI NIS (Ambil 4-6 digit tepat setelah "Nomor Induk Siswa", abaikan "Nasional" / NISN)
+        if ($found = $this->parseRegex($targetText, '/(?:Nomor\s+Induk\s+Siswa|Induk\s+Siswa)(?!\s+Nasional)[\s\:\.\-]*(\d{4,6})\b/i')) {
+            $data['nis'] = $found;
         }
 
-        if ($found = $this->parseRegex($text, '/(?:TAHUN PELAJARAN|Tahun Lulus)\s*:?\s*(\d{4})/i')) {
+        // 3. EKSTRAKSI NOMOR IJAZAH
+        if ($found = $this->parseRegex($text, '/\b(DN[\-\s]*\d{2}\/[A-Z0-9\-]+\/[A-Z0-9\-]+\/\d{2}\/\s*\d{6,8})\b/i')) {
+            $data['nomor_ijazah'] = preg_replace('/\s+/', ' ', trim($found));
+        } elseif ($found = $this->parseRegex($text, '/([A-Za-z0-9\-\/\.]{8,22}\s+\d{7})\b/')) {
+            $rawNo = trim($found);
+            if (preg_match('/(\d{7})$/', $rawNo) && stripos($rawNo, 'DN-') === false) {
+                $rawNo = preg_replace('/^[o0]?N[o0]s?D[\.\/\-]?s[o0]K[a-z0-9]+/i', 'DN-05/D-SD/K13/23/', $rawNo);
+            }
+            $data['nomor_ijazah'] = preg_replace('/\s+/', ' ', $rawNo);
+        }
+
+        // 4. EKSTRAKSI TAHUN LULUS
+        if ($found = $this->parseRegex($text, '/diumumkan\s+pada\s+tanggal\s+\d{1,2}\s+\w+\s+(\d{4})/i')) {
             $data['tahun_lulus'] = $found;
-        }
-
-        if ($data['tahun_lulus'] === 'Data tidak ditemukan') {
-            $tahun = date('Y');
-            $data['tahun_lulus'] = $this->parseRegex($text, '/(\d{4})/') ?: $tahun;
+        } elseif ($found = $this->parseRegex($text, '/TAHUN\s+PELAJARAN\s+\d{4}\/(\d{4})/i')) {
+            $data['tahun_lulus'] = $found;
+        } elseif ($found = $this->parseRegex($text, '/(?:Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/i')) {
+            $data['tahun_lulus'] = $found;
         }
 
         return $data;

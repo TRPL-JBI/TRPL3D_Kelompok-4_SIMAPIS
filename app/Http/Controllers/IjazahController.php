@@ -107,11 +107,11 @@ class IjazahController extends Controller
         // OCR via Tesseract — SEBELUM file dipindah
         $fileDepan = $request->file('halaman_depan');
         $tempPathDepan = $fileDepan->getRealPath();
-        $rawTextDepan = $this->ocrService->scanDocument($tempPathDepan);
+        $rawTextDepan = $this->ocrService->scanIjazah($tempPathDepan);
 
         $fileBelakang = $request->file('halaman_belakang');
         $tempPathBelakang = $fileBelakang->getRealPath();
-        $rawTextBelakang = $this->ocrService->scanDocument($tempPathBelakang);
+        $rawTextBelakang = $this->ocrService->scanIjazah($tempPathBelakang);
 
         $rawText = $rawTextDepan . "\n--- HALAMAN BELAKANG ---\n" . $rawTextBelakang;
         $ocrData = $this->ocrService->extractDataIjazah($rawText);
