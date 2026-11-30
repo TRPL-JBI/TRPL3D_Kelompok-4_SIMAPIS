@@ -99,7 +99,7 @@ class TahunAjaranTest extends TestCase
         );
     }
 
-    public function test_tc_ta_001_admin_tambah_tahun_ajaran_valid(): void
+    public function test_tc_ta_001_admin_menambah_tahun_ajaran_baru_tanpa_mengaktifkan(): void
     {
         $response = $this->actingAs($this->adminUser)->post('/tahun-ajaran', [
             'tahun_awal'  => '2027',
@@ -112,7 +112,7 @@ class TahunAjaranTest extends TestCase
         $this->assertDatabaseHas('tahun_ajarans', ['tahun_awal' => '2027', 'tahun_akhir' => '2028']);
     }
 
-    public function test_tc_ta_002_tambah_tahun_ajaran_duplikat(): void
+    public function test_tc_ta_002_tambah_tahun_ajaran_dengan_tahun_awal_tahun_akhir_duplikat(): void
     {
         $response = $this->actingAs($this->adminUser)->post('/tahun-ajaran', [
             'tahun_awal'  => '2025',
@@ -123,7 +123,7 @@ class TahunAjaranTest extends TestCase
         $response->assertSessionHasErrors('tahun_awal');
     }
 
-    public function test_tc_ta_003_format_tahun_ajaran_salah(): void
+    public function test_tc_ta_003_tambah_tahun_ajaran_dengan_format_tidak_valid(): void
     {
         $response = $this->actingAs($this->adminUser)->post('/tahun-ajaran', [
             'tahun_awal'  => '202',
@@ -134,7 +134,7 @@ class TahunAjaranTest extends TestCase
         $response->assertSessionHasErrors(['tahun_awal', 'tahun_akhir']);
     }
 
-    public function test_tc_ta_004_mengaktifkan_tahun_ajaran_baru_nonaktifkan_lama(): void
+    public function test_tc_ta_004_mengaktifkan_tahun_ajaran_otomatis_menonaktifkan_tahun_ajaran_lain(): void
     {
         $taBaru = TahunAjaran::create([
             'tahun_awal'  => '2026',
@@ -155,7 +155,7 @@ class TahunAjaranTest extends TestCase
         $this->assertTrue((bool)$taBaru->fresh()->is_active);
     }
 
-    public function test_tc_ta_007_admin_edit_dan_hapus_tahun_ajaran(): void
+    public function test_tc_ta_007_admin_menghapus_tahun_ajaran_cascade_wali_kelas(): void
     {
         $ta = TahunAjaran::create([
             'tahun_awal'  => '2029',

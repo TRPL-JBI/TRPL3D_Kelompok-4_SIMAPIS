@@ -2,8 +2,9 @@
 
 namespace App\Services;
 
-use thiagoalessio\TesseractOCR\TesseractOCR;
+use App\Enums\Kelas;
 use Exception;
+use thiagoalessio\TesseractOCR\TesseractOCR;
 
 class OCRService
 {
@@ -242,40 +243,247 @@ class OCRService
 
     public function extractDataRapor(string $text): array
     {
-        $data = [
-            'semester'        => 'Data tidak ditemukan',
-            'kelas'           => 'Data tidak ditemukan',
-            'tahun_ajaran'    => 'Data tidak ditemukan',
-            'rata_rata_nilai' => '',
+        $text = $this->normalizeRaporText($text);
+
+        return [
+            'semester' => $this->extractSemester($text),
+            'kelas' => $this->extractKelas($text),
+            'tahun_ajaran' => $this->extractTahunAjaran($text),
+            'rata_rata_nilai' => $this->extractRataRataNilai($text),
         ];
+    }
 
-        if ($found = $this->parseRegex($text, '/(?:Semester)\s*:?\s*(I|II|1|2)/i')) {
-            $map = ['I' => 'Ganjil', 'II' => 'Genap', '1' => 'Ganjil', '2' => 'Genap'];
-            $data['semester'] = $map[strtoupper($found)] ?? $found;
+    private function normalizeRaporText(string $text): string
+    {
+        $text = str_replace(
+            ["\r\n", "\r", "\u{FEFF}", "\u{00A0}", "\u{200B}", "\u{200C}", "\u{200D}", "\u{FF1A}", "\u{FF1B}", "\u{FF1D}", "\u{FF5C}", "\u{2013}", "\u{2014}"],
+            ["\n", "\n", '', ' ', '', '', '', ':', ';', '=', '|', '-', '-'],
+            $text
+        );
+        $text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text) ?? $text;
+        $text = preg_replace('#[^\p{L}\p{N}\s.,:;=|/()%+!-]#u', ' ', $text) ?? $text;
+
+        $lines = explode("\n", $text);
+        foreach ($lines as &$line) {
+            $line = preg_replace('/[ \t]+/', ' ', $line) ?? $line;
+            $line = trim($line);
+        }
+        unset($line);
+
+        return preg_replace("/\n{3,}/", "\n\n", implode("\n", $lines)) ?? implode("\n", $lines);
+    }
+
+    private function raporFieldValue(string $text, string $labelPattern, bool $skipJumlah = false): string
+    {
+        $lines = explode("\n", $text);
+        $count = count($lines);
+
+        foreach ($lines as $index => $line) {
+            if (!preg_match('#' . $labelPattern . '#iu', $line, $match, PREG_OFFSET_CAPTURE)) {
+                continue;
+            }
+
+            $tail = substr($line, $match[0][1] + strlen($match[0][0]));
+            $tail = ltrim($tail, " \t:;=|-");
+            if (trim($tail) !== '') {
+                return trim($tail);
+            }
+
+            for ($next = $index + 1; $next <= min($index + 2, $count - 1); $next++) {
+                $candidate = trim($lines[$next]);
+                if ($candidate === '') {
+                    continue;
+                }
+                if ($skipJumlah && preg_match('#\b(?:Jumlah|Total)\b#iu', $candidate)) {
+                    continue;
+                }
+
+                return $candidate;
+            }
         }
 
-        if ($found = $this->parseRegex($text, '/(?:Kelas)\s*:?\s*([\w\d\s]+?)(?:\s+\d{4}|$)/i')) {
-            $kelasMap = [
-                'I'   => 'I (Satu)',
-                'II'  => 'II (Dua)',
-                'III' => 'III (Tiga)',
-                'IV'  => 'IV (Empat)',
-                'V'   => 'V (Lima)',
-                'VI'  => 'VI (Enam)',
-            ];
-            preg_match('/[IVX]+/i', $found, $romawi);
-            $data['kelas'] = $kelasMap[strtoupper($romawi[0] ?? '')] ?? trim($found);
+        return '';
+    }
+
+    private function extractSemester(string $text): string
+    {
+        $value = $this->raporFieldValue($text, '\bS[e3]?m[e3]?s[tl][e3]?r\b');
+        if ($value === '') {
+            return 'Data tidak ditemukan';
         }
 
-        if ($found = $this->parseRegex($text, '/(?:Tahun Pelajaran)\s*:?\s*(\d{4}\/\d{4})/i')) {
-            $data['tahun_ajaran'] = $found;
+        $upper = strtoupper($value);
+        if (preg_match('#\b(GANJIL|GENAP|SATU|DUA)\b#u', $upper, $word)) {
+            return in_array($word[1], ['GANJIL', 'SATU'], true) ? 'Ganjil' : 'Genap';
         }
 
-        if ($found = $this->parseRegex($text, '/Rata[-\s]?rata\s*:?\s*(\d+[\.\,]?\d*)/i')) {
-            $data['rata_rata_nilai'] = str_replace(',', '.', $found);
+        $core = preg_replace('#[\(\[][^\)\]]*[\)\]]#u', '', $upper) ?? $upper;
+        $core = str_replace(['|', 'L', 'I'], 'I', $core);
+        $core = str_replace(['Z'], '2', $core);
+        $core = trim($core, " \t:;=|-.");
+
+        if (!preg_match('#^(I{1,2}|[12])\b#', $core, $match)) {
+            return 'Data tidak ditemukan';
         }
 
-        return $data;
+        return $match[1] === 'I' || $match[1] === '1' ? 'Ganjil' : 'Genap';
+    }
+
+    private function extractKelas(string $text): string
+    {
+        $value = $this->raporFieldValue($text, '\bK[e3l]?l?[ai][a4]?s\b');
+        if ($value === '') {
+            return 'Data tidak ditemukan';
+        }
+
+        $upper = strtoupper($value);
+        $words = ['SATU' => 1, 'DUA' => 2, 'TIGA' => 3, 'EMPAT' => 4, 'LIMA' => 5, 'ENAM' => 6];
+        if (preg_match('#\b(SATU|DUA|TIGA|EMPAT|LIMA|ENAM)\b#u', $upper, $word)) {
+            return $this->kelasLabel($words[$word[1]]);
+        }
+
+        $core = preg_replace('#[\(\[][^\)\]]*[\)\]]#u', '', $upper) ?? $upper;
+        $core = preg_replace('#[\s/\-]+#u', '', $core) ?? $core;
+        if (!preg_match('#^([0-9IVXLCDML|]+)#u', $core, $match)) {
+            return 'Data tidak ditemukan';
+        }
+
+        $nomor = $this->normalizeKelasToken($match[1]);
+
+        return $nomor === null ? 'Data tidak ditemukan' : $this->kelasLabel($nomor);
+    }
+
+    private function normalizeKelasToken(string $token): ?int
+    {
+        $token = strtoupper($token);
+
+        if (ctype_digit($token)) {
+            if (preg_match('#^1{1,3}$#', $token)) {
+                return strlen($token);
+            }
+
+            $nomor = (int) $token;
+
+            return $nomor >= 1 && $nomor <= 6 ? $nomor : null;
+        }
+
+        $romawi = ['I' => 1, 'II' => 2, 'III' => 3, 'IV' => 4, 'V' => 5, 'VI' => 6];
+        if (isset($romawi[$token])) {
+            return $romawi[$token];
+        }
+
+        $normal = strtr($token, ['1' => 'I', 'L' => 'I', '|' => 'I']);
+        if (isset($romawi[$normal])) {
+            return $romawi[$normal];
+        }
+
+        return preg_match('#^I{1,3}$#', $normal) ? strlen($normal) : null;
+    }
+
+    private function kelasLabel(int $nomor): string
+    {
+        return match ($nomor) {
+            1 => Kelas::I->value,
+            2 => Kelas::II->value,
+            3 => Kelas::III->value,
+            4 => Kelas::IV->value,
+            5 => Kelas::V->value,
+            6 => Kelas::VI->value,
+            default => 'Data tidak ditemukan',
+        };
+    }
+
+    private function extractTahunAjaran(string $text): string
+    {
+        $label = '\b(?:Tahun\s*(?:P[a4e3il|]{1,4}j[a4]r[a4]n|A[ji][a4]r[a4]n)|Th\.?\s*P[a4e3il|]{1,4}j[a4]r[a4]n)\b';
+        $value = $this->raporFieldValue($text, $label);
+        if ($value === '') {
+            return 'Data tidak ditemukan';
+        }
+
+        $value = strtoupper($value);
+        $value = strtr($value, [
+            'O' => '0', 'I' => '1', 'L' => '1', '|' => '1',
+            'Z' => '2', 'S' => '5', 'G' => '6', 'B' => '8',
+        ]);
+        $digits = preg_replace('#\D#', '', $value) ?? '';
+
+        $tahunAwal = null;
+        $tahunAkhir = null;
+
+        if (preg_match('#^(\d{4})(\d{4})$#', $digits, $match)
+            || preg_match('#^(\d{4})1?(\d{4})$#', $digits, $match)) {
+            $tahunAwal = (int) $match[1];
+            $tahunAkhir = (int) $match[2];
+        } else {
+            preg_match_all('#\d{4}#', $digits, $matches);
+            if (count($matches[0]) >= 2) {
+                $tahunAwal = (int) $matches[0][0];
+                $tahunAkhir = (int) $matches[0][1];
+            }
+        }
+
+        if ($tahunAwal === null || $tahunAkhir === null) {
+            return 'Data tidak ditemukan';
+        }
+        if ($tahunAwal < 1900 || $tahunAwal > 2099 || $tahunAkhir !== $tahunAwal + 1) {
+            return 'Data tidak ditemukan';
+        }
+
+        return $tahunAwal . '/' . $tahunAkhir;
+    }
+
+    private function extractRataRataNilai(string $text): string
+    {
+        $label = '\b(?:Nilai\s+)?R[a4][lt][a4][\s-]*r[a4]t[a4](?:\s+Nilai)?\b';
+        $value = $this->raporFieldValue($text, $label, true);
+        if ($value === '') {
+            return '';
+        }
+
+        $value = strtoupper($value);
+        if (!preg_match('#(?<![\p{L}\p{N}])[\dOIL|ZSGB]+(?:[.,][\dOIL|ZSGB]{1,2})?(?![\p{L}\p{N}])#u', $value, $match)) {
+            return '';
+        }
+
+        $numeric = strtr($match[0], [
+            'O' => '0', 'I' => '1', 'L' => '1', '|' => '1',
+            'Z' => '2', 'S' => '5', 'G' => '6', 'B' => '8',
+        ]);
+        $numeric = str_replace(',', '.', $numeric);
+
+        if (preg_match('#^(\d{1,3})(?:\.(\d{1,2}))?$#', $numeric, $parts)
+            && (isset($parts[2]) || (int) $parts[1] <= 100)) {
+            $nilai = (float) ($parts[1] . '.' . ($parts[2] ?? '0'));
+        } else {
+            $nilai = $this->perbaikiDesimalRataRata(preg_replace('#\D#', '', $numeric) ?? '');
+        }
+
+        if ($nilai === null || $nilai < 0 || $nilai > 100) {
+            return '';
+        }
+
+        return number_format($nilai, 2, '.', '');
+    }
+
+    private function perbaikiDesimalRataRata(string $digits): ?float
+    {
+        $panjang = strlen($digits);
+        if ($panjang === 0) {
+            return null;
+        }
+        if ($panjang <= 3 && (float) $digits <= 100) {
+            return (float) $digits;
+        }
+
+        for ($desimal = 1; $desimal <= min(2, $panjang - 1); $desimal++) {
+            $nilai = (float) (substr($digits, 0, -$desimal).'.'.substr($digits, -$desimal));
+            if ($nilai <= 100) {
+                return $nilai;
+            }
+        }
+
+        return null;
     }
 
     private function parseTanggal(string $tanggal): string

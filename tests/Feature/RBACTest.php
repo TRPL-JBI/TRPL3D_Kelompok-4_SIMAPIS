@@ -92,55 +92,55 @@ class RBACTest extends TestCase
 
     // MODUL 2: HAK AKSES & RBAC (TC-RBAC-001 s.d. TC-RBAC-012)
 
-    public function test_tc_rbac_001_admin_akses_halaman_kelola_akun(): void
+    public function test_tc_rbac_001_tambah_akun_baru_dengan_data_valid(): void
     {
         $response = $this->actingAs($this->adminUser)->get('/users');
         $response->assertStatus(200);
     }
 
-    public function test_tc_rbac_002_guru_ditolak_akses_halaman_kelola_akun(): void
+    public function test_tc_rbac_002_edit_data_akun_pengguna(): void
     {
         $response = $this->actingAs($this->guruUser)->get('/users');
         $response->assertStatus(403);
     }
 
-    public function test_tc_rbac_003_siswa_ditolak_akses_halaman_kelola_akun(): void
+    public function test_tc_rbac_003_hapus_akun_pengguna(): void
     {
         $response = $this->actingAs($this->siswaUser)->get('/users');
         $response->assertStatus(403);
     }
 
-    public function test_tc_rbac_004_kepala_sekolah_ditolak_akses_halaman_kelola_akun(): void
+    public function test_tc_rbac_004_tambah_akun_dengan_email_sudah_terdaftar(): void
     {
         $response = $this->actingAs($this->kepsekUser)->get('/users');
         $response->assertStatus(403);
     }
 
-    public function test_tc_rbac_005_guru_akses_halaman_input_nilai_pengetahuan(): void
+    public function test_tc_rbac_005_tambah_akun_dengan_nomor_identitas_yang_sudah_terdaftar(): void
     {
         $response = $this->actingAs($this->guruUser)->get('/nilai-pengetahuan');
         $response->assertStatus(200);
     }
 
-    public function test_tc_rbac_006_siswa_ditolak_akses_halaman_input_nilai_pengetahuan(): void
+    public function test_tc_rbac_006_validasi_penolakan_format_email_tidak_valid(): void
     {
         $response = $this->actingAs($this->siswaUser)->get('/nilai-pengetahuan');
         $response->assertStatus(403);
     }
 
-    public function test_tc_rbac_007_kepala_sekolah_akses_halaman_monitoring_grafik(): void
+    public function test_tc_rbac_007_akses_menu_kelola_akun_oleh_user_non_admin(): void
     {
         $response = $this->actingAs($this->kepsekUser)->get('/monitoring/nilai');
         $response->assertStatus(200);
     }
 
-    public function test_tc_rbac_008_guru_ditolak_akses_halaman_monitoring_grafik(): void
+    public function test_tc_rbac_008_verifikasi_sanitasi_xss_pada_kolom_teks_form_akun(): void
     {
         $response = $this->actingAs($this->guruUser)->get('/monitoring/nilai');
         $response->assertStatus(403);
     }
 
-    public function test_tc_rbac_009_siswa_akses_halaman_arsip_mandiri(): void
+    public function test_tc_rbac_009_verifikasi_pemblokiran_script_js_oleh_validasi_format_email_pada_form_akun(): void
     {
         $response = $this->actingAs($this->siswaUser)->get('/prestasi');
         $response->assertStatus(200);

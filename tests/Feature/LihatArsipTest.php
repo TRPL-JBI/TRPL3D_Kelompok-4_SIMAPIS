@@ -109,7 +109,7 @@ class LihatArsipTest extends TestCase
         );
     }
 
-    public function test_tc_lia_001_siswa_melihat_arsip_prestasi_miliknya_saja(): void
+    public function test_tc_lia_001_siswa_melihat_arsip_prestasi_dan_rapor_miliknya_saja(): void
     {
         $prestasi = Prestasi::create([
             'user_id'          => $this->siswaUser->id,
@@ -125,7 +125,7 @@ class LihatArsipTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_tc_lia_002_siswa_tidak_dapat_melihat_arsip_siswa_lain(): void
+    public function test_tc_lia_002_siswa_ditolak_mengakses_arsip_milik_siswa_lain(): void
     {
         $otherSiswa = User::create([
             'nomor_identitas' => '99887766',
@@ -149,7 +149,7 @@ class LihatArsipTest extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_tc_lia_003_admin_guru_kepsek_melihat_seluruh_arsip(): void
+    public function test_tc_lia_003_admin_guru_dan_kepala_sekolah_melihat_arsip_siswa(): void
     {
         $prestasi = Prestasi::create([
             'user_id'          => $this->siswaUser->id,
@@ -166,7 +166,7 @@ class LihatArsipTest extends TestCase
         $this->actingAs($this->kepsekUser)->get("/prestasi/{$prestasi->id}")->assertStatus(200);
     }
 
-    public function test_tc_lia_004_pencarian_dan_filter_arsip(): void
+    public function test_tc_lia_004_ijazah_hanya_dapat_diakses_admin_dan_siswa(): void
     {
         $response = $this->actingAs($this->adminUser)->get('/prestasi?search=Lomba');
         $response->assertStatus(200);

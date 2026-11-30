@@ -103,19 +103,19 @@ class GrafikMonitoringTest extends TestCase
         );
     }
 
-    public function test_tc_mon_001_kepala_sekolah_melihat_grafik_nilai(): void
+    public function test_tc_mon_001_kepala_sekolah_melihat_grafik_nilai_per_tahun_ajaran(): void
     {
         $response = $this->actingAs($this->kepsekUser)->get('/monitoring/nilai');
         $response->assertStatus(200);
     }
 
-    public function test_tc_mon_002_kepala_sekolah_melihat_grafik_prestasi(): void
+    public function test_tc_mon_002_kepala_sekolah_melihat_grafik_prestasi_akademik_dan_non_akademik(): void
     {
         $response = $this->actingAs($this->kepsekUser)->get('/monitoring/prestasi');
         $response->assertStatus(200);
     }
 
-    public function test_tc_mon_003_rbac_grafik_monitoring_selain_kepsek_ditolak(): void
+    public function test_tc_mon_003_pengguna_non_kepala_sekolah_ditolak_mengakses_grafik_monitoring(): void
     {
         $this->actingAs($this->guruUser)->get('/monitoring/nilai')->assertStatus(403);
         $this->actingAs($this->adminUser)->get('/monitoring/nilai')->assertStatus(403);

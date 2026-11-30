@@ -107,7 +107,7 @@ class CatatanTest extends TestCase
         );
     }
 
-    public function test_tc_cat_001_wali_kelas_input_catatan_valid(): void
+    public function test_tc_cat_001_input_catatan_rapor_kurang_dari_atau_sama_dengan_500_karakter(): void
     {
         // Kirim Request POST dengan format array [ user_id => catatan ]
         $response = $this->actingAs($this->guruUser)->post(route('catatan-wali-kelas.store'), [
@@ -126,7 +126,7 @@ class CatatanTest extends TestCase
         ]);
     }
 
-    public function test_tc_cat_002_catatan_wali_kelas_melebihi_500_karakter(): void
+    public function test_tc_cat_002_input_catatan_lebih_dari_500_karakter(): void
     {
         $response = $this->actingAs($this->guruUser)->post(route('catatan-wali-kelas.store'), [
             'tahun_ajaran_id' => $this->activeTahunAjaran->id,

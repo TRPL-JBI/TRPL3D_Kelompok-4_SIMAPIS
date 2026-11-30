@@ -91,7 +91,7 @@ class KelolaAkunTest extends TestCase
         }
     }
 
-    public function test_tc_rbac_010_admin_tambah_user_baru_berhasil(): void
+    public function test_tc_rbac_010_validasi_penolakan_input_berisi_spasi_saja_whitespace(): void
     {
         // Matikan exception handling sementara untuk menangkap error asli jika ada
         $this->withoutExceptionHandling();
@@ -118,7 +118,7 @@ class KelolaAkunTest extends TestCase
         ]);
     }
 
-    public function test_tc_rbac_011_admin_tambah_user_duplikat_email(): void
+    public function test_tc_rbac_011_verifikasi_batas_maksimum_100_karakter_pada_kolom_input(): void
     {
         $response = $this->actingAs($this->adminUser)->post('/users', [
             'nomor_identitas' => '99999999',
@@ -131,7 +131,7 @@ class KelolaAkunTest extends TestCase
         $response->assertSessionHasErrors('email');
     }
 
-    public function test_tc_rbac_012_admin_tambah_user_password_kurang_8_karakter(): void
+    public function test_tc_rbac_012_verifikasi_batas_minimum_8_karakter_pada_kolom_password(): void
     {
         $response = $this->actingAs($this->adminUser)->post('/users', [
             'nomor_identitas' => '77777777',

@@ -108,7 +108,7 @@ class MataPelajaranTest extends TestCase
         );
     }
 
-    public function test_tc_mpl_001_admin_tambah_mata_pelajaran_valid(): void
+    public function test_tc_mpl_001_admin_menambah_mata_pelajaran_valid_per_kelas(): void
     {
         $response = $this->actingAs($this->adminUser)->post('/mata-pelajaran', [
             'nama_mapel' => 'Matematika',
@@ -121,7 +121,7 @@ class MataPelajaranTest extends TestCase
         $this->assertDatabaseHas('mata_pelajarans', ['kode' => 'MT01']);
     }
 
-    public function test_tc_mpl_002_tambah_mapel_nama_dan_kelas_duplikat(): void
+    public function test_tc_mpl_002_tambah_mapel_dengan_nama_dan_kelas_duplikat(): void
     {
         MataPelajaran::create([
             'nama_mapel' => 'Matematika',
@@ -159,7 +159,7 @@ class MataPelajaranTest extends TestCase
         $this->assertFalse((bool)$mapel->fresh()->is_aktif);
     }
     
-    public function test_tc_nil_001_guru_input_nilai_pengetahuan_valid_0_100(): void
+    public function test_tc_nil_001_input_nilai_pengetahuan_valid(): void
     {
         $mapel = MataPelajaran::create(['nama_mapel' => 'IPA', 'kode' => 'IPA01', 'kelas' => 'I (Satu)', 'is_aktif' => true]);
 
@@ -175,7 +175,7 @@ class MataPelajaranTest extends TestCase
         $this->assertDatabaseHas('nilai_pengetahuan_rapors', ['nilai' => 85.00]);
     }
 
-    public function test_tc_nil_002_input_nilai_pengetahuan_di_luar_rentang(): void
+    public function test_tc_nil_002_input_nilai_diluar_range_0_100_non_numerik(): void
     {
         $mapel = MataPelajaran::create(['nama_mapel' => 'IPS', 'kode' => 'IPS01', 'kelas' => 'I (Satu)', 'is_aktif' => true]);
 
@@ -190,7 +190,7 @@ class MataPelajaranTest extends TestCase
         $response->assertSessionHasErrors();
     }
 
-    public function test_tc_nil_003_input_nilai_pengetahuan_kelas_bukan_diampu_ditolak(): void
+    public function test_tc_nil_003_simpan_nilai_untuk_kelas_yang_bukan_diampu(): void
     {
         $guruLain = User::create([
             'nomor_identitas' => '198501012010011999',

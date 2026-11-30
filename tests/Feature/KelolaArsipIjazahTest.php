@@ -100,7 +100,7 @@ class KelolaArsipIjazahTest extends TestCase
         );
     }
 
-    public function test_tc_ijh_001_admin_tambah_ijazah_valid_2_foto(): void
+    public function test_tc_ijh_001_admin_menambah_ijazah_valid_2_foto(): void
     {
         // Inisialisasi Storage Fake
         Storage::fake('local');
@@ -135,7 +135,7 @@ class KelolaArsipIjazahTest extends TestCase
         ]);
     }
 
-    public function test_tc_ijh_002_admin_edit_ijazah(): void
+    public function test_tc_ijh_002_admin_mengubah_arsip_ijazah(): void
     {
         $ijazah = Ijazah::create([
             'user_id'      => $this->siswaUser->id,
