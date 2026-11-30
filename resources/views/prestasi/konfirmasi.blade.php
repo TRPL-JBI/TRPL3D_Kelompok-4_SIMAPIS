@@ -131,7 +131,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Kategori <span class="tag">(OCR)</span></label>
+                        <label class="form-label">Kategori</label>
                         <select name="kategori" class="form-select ocr" required>
                             <option value="">Pilih Kategori</option>
                             @foreach(['Akademik','Non-Akademik'] as $k)

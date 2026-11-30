@@ -31,46 +31,177 @@ class OCRService
 
     public function scanDocument(string $filePath): string
     {
+        $preprocessedPath = null;
+
         try {
+            // 1. Jalankan OCR pada gambar asli terlebih dahulu
             $ocr = new TesseractOCR($filePath);
             $ocr->executable($this->executableTesseractPath);
             $ocr->lang('ind', 'eng');
-
+            $ocr->psm(6); // Mode blok teks seragam agar banner/pita tidak dilewati
             $rawText = $ocr->run();
-            return $this->cleanText($rawText);
+            $cleanedText = $this->cleanText($rawText);
+
+            // 2. Jika kata kunci predikat (JUARA/MEDALI) tidak terbaca (misal tertutup pita warna),
+            // lakukan pra-pemrosesan kontras tinggi (Grayscale + High Contrast) lalu pindai ulang
+            if (!preg_match('/\b(JUARA|MEDALI|FINALIS)\b/i', $cleanedText)) {
+                $preprocessedPath = $this->preprocessImageForOcr($filePath);
+                if ($preprocessedPath && is_file($preprocessedPath)) {
+                    $ocrEnhanced = new TesseractOCR($preprocessedPath);
+                    $ocrEnhanced->executable($this->executableTesseractPath);
+                    $ocrEnhanced->lang('ind', 'eng');
+                    $ocrEnhanced->psm(6);
+                    $enhancedRaw = $ocrEnhanced->run();
+                    $enhancedCleaned = $this->cleanText($enhancedRaw);
+
+                    // Gabungkan teks asli dengan teks hasil peningkatan kontras agar informasi tidak ada yang hilang
+                    $cleanedText = $cleanedText . "\n" . $enhancedCleaned;
+                }
+            }
+
+            return $cleanedText;
         } catch (Exception $e) {
             return "Error OCR: " . $e->getMessage();
+        } finally {
+            // Hapus file sementara hasil preprocessing agar penyimpanan tetap bersih
+            if ($preprocessedPath && is_file($preprocessedPath)) {
+                @unlink($preprocessedPath);
+            }
         }
+    }
+
+    /**
+     * Pra-pemrosesan citra (Grayscale + Peningkatan Kontras + Upscale) menggunakan ekstensi GD bawaan PHP
+     * untuk memperjelas teks yang berada di dalam pita/banner berwarna.
+     */
+    private function preprocessImageForOcr(string $filePath): ?string
+    {
+        if (!extension_loaded('gd') || !is_file($filePath)) {
+            return null;
+        }
+
+        $info = @getimagesize($filePath);
+        if (!$info) {
+            return null;
+        }
+
+        $src = match ($info[2]) {
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($filePath),
+            IMAGETYPE_PNG  => @imagecreatefrompng($filePath),
+            IMAGETYPE_WEBP => @imagecreatefromwebp($filePath),
+            default        => null,
+        };
+
+        if (!$src) {
+            return null;
+        }
+
+        $width = imagesx($src);
+        $height = imagesy($src);
+
+        // Upscale 1.5x jika lebar gambar di bawah 1600px agar huruf tipis (seperti 'I') terbaca tajam
+        $scale = $width < 1600 ? 1.5 : 1.0;
+        $newW = (int) round($width * $scale);
+        $newH = (int) round($height * $scale);
+
+        $dst = imagecreatetruecolor($newW, $newH);
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $width, $height);
+
+        // Ubah ke Grayscale dan tingkatkan kontras agar teks di pita kuning menjadi hitam tegas
+        imagefilter($dst, IMG_FILTER_GRAYSCALE);
+        imagefilter($dst, IMG_FILTER_CONTRAST, -35);
+
+        $tempPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ocr_prep_' . uniqid() . '.png';
+        imagepng($dst, $tempPath);
+
+        imagedestroy($src);
+        imagedestroy($dst);
+
+        return $tempPath;
     }
 
     private function cleanText(string $rawText): string
     {
-        return trim(preg_replace('/[^\w\s\.\-\/\:\,\(\)]/', '', $rawText));
+        // Pertahankan karakter '!' dan '|' sementara agar 'JUARA !' atau 'JUARA |' bisa dinormalisasi menjadi 'JUARA I'
+        return trim(preg_replace('/[^\w\s\.\-\/\:\,\(\)\!\|]/', '', $rawText));
     }
 
     public function extractDataPrestasi(string $text): array
     {
         $data = [
             'nama_prestasi' => 'Data tidak ditemukan',
-            'tingkat'       => 'Data tidak ditemukan',
-            'kategori'      => 'Data tidak ditemukan',
-            'tanggal'       => 'Data tidak ditemukan',
+            'tingkat'       => '',
+            'tanggal'       => '',
         ];
 
-        if ($found = $this->parseRegex($text, '/(?:Sebagai|Lomba|Juara|Prestasi|Kejuaraan)\s+([^\n]{3,80})/i')) {
-            $data['nama_prestasi'] = $found;
+        // 1. CEK POLA GABUNGAN SEBARIS (Contoh: "JUARA 1 PIDATO", "JUARA 2 DOSEN DENGAN SINTA TERBANYAK")
+        // Abaikan jika setelah "JUARA I" langsung diikuti kata "MIPA" pada baris berikutnya (khusus format OSN-W)
+        if (preg_match('/\b(J?UARA\s+(?:HARAPAN\s+|UMUM\s+)?(?:[1-3]|I{1,3}|SATU|DUA|TIGA))\s+(?!MIPA\b|KELAS\b)([A-Za-z][A-Za-z\s\&\-]{2,55})(?=\r?\n|$)/i', $text, $mGabung)) {
+            $pred = strtoupper(trim($mGabung[1]));
+            if (strpos($pred, 'UARA') === 0) $pred = 'J' . $pred;
+
+            $cabang = trim($mGabung[2]);
+            $cabang = preg_replace('/(?:\s+|\b)(?:PADA|DALAM|DI|ATAS|UNTUK|OLEH|YANG)$/i', '', $cabang);
+
+            $data['nama_prestasi'] = trim("{$pred} {$cabang}");
+        } else {
+            // 2. POLA TERPISAH (Predikat di atas/pita warna, nama lomba di baris bawahnya)
+            $predikat = '';
+            if (preg_match('/\b(J?UARA\s*(?:HARAPAN\s*|UMUM\s*)?(?:[1-3]|I{1,3}|l{1,3}|\||!|SATU|DUA|TIGA)?|FINALIS|PESERTA\s+TERBAIK|MEDALI\s+(?:EMAS|PERAK|PERUNGGU))\b/i', $text, $mPredikat)) {
+                $rawPredikat = strtoupper(trim($mPredikat[1]));
+                if (strpos($rawPredikat, 'UARA') === 0) $rawPredikat = 'J' . $rawPredikat;
+
+                // Normalisasi jika angka/huruf peringkat hilang atau terbaca simbol ('JUARA', 'JUARA !', 'JUARA |', 'JUARA L')
+                $rawPredikat = preg_replace('/^JUARA\s*(?:[L\|!]|1|I)?$/', 'JUARA I', $rawPredikat);
+                $rawPredikat = preg_replace('/^JUARA\s*(?:II|2)$/', 'JUARA II', $rawPredikat);
+                $rawPredikat = preg_replace('/^JUARA\s*(?:III|3)$/', 'JUARA III', $rawPredikat);
+
+                $predikat = $rawPredikat;
+            }
+
+            $kegiatan = '';
+            $stopWords = '(?=\s+(?:kelas|mata\s+pelajaran|se[-\s]|tingkat|level|kecamatan|kabupaten|kota|provinsi|dalam\s+rangka|pada\s+tanggal|tahun\s+\d{4})\b|[\,\(\.\n]|$)';
+
+            if (preg_match('/\b(Olimpiade\s+Sains\s+Nasional|Kompetisi\s+Sains\s+Nasional)\b/i', $text, $mOsn)) {
+                $kegiatan = ucwords(strtolower(trim($mOsn[1])));
+                if (preg_match('/\b(MIPA|Matematika|IPA|IPS|Bahasa\s+Inggris)\b/i', $text, $mBidang)) {
+                    $kegiatan .= ' ' . strtoupper(trim($mBidang[1]));
+                }
+            } elseif (preg_match('/\b(Olimpiade|Lomba|Kejuaraan|Kompetisi|Turnamen|Festival|Pekan\s+Olahraga|FLS2N|O2SN|OSN)\s+([^\n]{2,60}?)' . $stopWords . '/i', $text, $mKegiatan)) {
+                $jenis = ucfirst(strtolower(trim($mKegiatan[1])));
+                if (in_array(strtoupper($jenis), ['FLS2N', 'O2SN', 'OSN'])) $jenis = strtoupper($jenis);
+                $kegiatan = trim($jenis . ' ' . $mKegiatan[2]);
+            } elseif (preg_match('/(?:Sebagai|Atas\s+Prestasi)\s*:?\s*([^\n]{3,60}?)' . $stopWords . '/i', $text, $mFallback)) {
+                $kegiatan = trim($mFallback[1]);
+            }
+
+            if ($predikat !== '' && $kegiatan !== '') {
+                $data['nama_prestasi'] = "{$predikat} {$kegiatan}";
+            } elseif ($predikat !== '') {
+                $data['nama_prestasi'] = $predikat;
+            } elseif ($kegiatan !== '') {
+                $data['nama_prestasi'] = $kegiatan;
+            }
         }
 
-        if ($found = $this->parseRegex($text, '/(?:Se-|Tingkat|Level)\b[\s\S]*?\b(Kecamatan|Kabupaten|Provinsi|Nasional|Internasional)\b/i')) {
-            $data['tingkat'] = $found;
+        // 3. EKSTRAKSI TINGKAT (Prioritas 1: Eksplisit "Se-..." atau "Tingkat ...")
+        if (preg_match('/(?:Se[-\s]*|Tingkat\s+(?:Sekolah\s+Dasar\s+)?(?:Se[-\s]*)?|Level\s*:?\s*)\b(Kecamatan|Kabupaten|Kota|Provinsi|Nasional|Internasional)\b/i', $text, $mTingkat)) {
+            $data['tingkat'] = ucfirst(strtolower($mTingkat[1]));
+        } else {
+            // Prioritas 2 (Fallback): Ambil dari keterangan wilayah (misal: "Kota Tasikmalaya"), abaikan kata "Nasional" pada OSN
+            $textTanpaOsn = preg_replace('/\b(?:Olimpiade|Kompetisi)\s+Sains\s+Nasional\b/i', '', $text);
+            if (preg_match('/\b(Kecamatan|Kabupaten|Kota|Provinsi|Nasional|Internasional)\b/i', $textTanpaOsn, $mTingkatFallback)) {
+                $data['tingkat'] = ucfirst(strtolower($mTingkatFallback[1]));
+            }
         }
 
-        if ($found = $this->parseRegex($text, '/(?:Kategori)\s+(Akademik|Non.?Akademik)/i')) {
-            $data['kategori'] = $found;
-        }
-
-        if ($found = $this->parseRegex($text, '/(\d{1,2}\s+\w+\s+\d{4})/i')) {
+        // 4. EKSTRAKSI TANGGAL
+        $bulanPattern = 'Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+        if ($found = $this->parseRegex($text, '/(\d{1,2}\s+(?:' . $bulanPattern . ')\s+\d{4})/i')) {
             $data['tanggal'] = $this->parseTanggal($found);
+        } elseif ($found = $this->parseRegex($text, '/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/')) {
+            $parts = preg_split('/[\/\-]/', $found);
+            $data['tanggal'] = "{$parts[2]}-" . str_pad($parts[1], 2, '0', STR_PAD_LEFT) . "-" . str_pad($parts[0], 2, '0', STR_PAD_LEFT);
         }
 
         return $data;
@@ -112,14 +243,14 @@ class OCRService
     public function extractDataRapor(string $text): array
     {
         $data = [
-            'semester'       => 'Data tidak ditemukan',
-            'kelas'          => 'Data tidak ditemukan',
-            'tahun_ajaran'   => 'Data tidak ditemukan',
+            'semester'        => 'Data tidak ditemukan',
+            'kelas'           => 'Data tidak ditemukan',
+            'tahun_ajaran'    => 'Data tidak ditemukan',
             'rata_rata_nilai' => '',
         ];
 
         if ($found = $this->parseRegex($text, '/(?:Semester)\s*:?\s*(I|II|1|2)/i')) {
-            $map = ['I'=>'Ganjil', 'II'=>'Genap', '1'=>'Ganjil', '2'=>'Genap'];
+            $map = ['I' => 'Ganjil', 'II' => 'Genap', '1' => 'Ganjil', '2' => 'Genap'];
             $data['semester'] = $map[strtoupper($found)] ?? $found;
         }
 
@@ -154,7 +285,6 @@ class OCRService
             'Mei' => '05', 'Juni' => '06', 'Juli' => '07', 'Agustus' => '08',
             'September' => '09', 'Oktober' => '10', 'November' => '11', 'Desember' => '12',
         ];
-        // Juga support singkatan bahasa Inggris
         $bulanEng = [
             'Jan' => '01', 'Feb' => '02', 'Mar' => '03', 'Apr' => '04',
             'May' => '05', 'Jun' => '06', 'Jul' => '07', 'Aug' => '08',
