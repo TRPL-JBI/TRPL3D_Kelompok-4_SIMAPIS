@@ -91,13 +91,13 @@ class KelolaProfilTest extends TestCase
         }
     }
 
-    public function test_tc_pro_001_menampilkan_halaman_profil_sesuai_role(): void
+    public function test_tc_pro_001_pengguna_semua_role_melihat_profil_pribadi(): void
     {
         $response = $this->actingAs($this->siswaUser)->get('/profile');
         $response->assertStatus(200);
     }
 
-    public function test_tc_pro_002_update_profil_agama_telepon_alamat(): void
+    public function test_tc_pro_002_update_profil_agama_no_telepon_alamat_dengan_data_valid(): void
     {
         $response = $this->actingAs($this->siswaUser)->patch('/profile', [
             'nama'       => 'Upin Siswa',
@@ -111,7 +111,7 @@ class KelolaProfilTest extends TestCase
         $this->assertDatabaseHas('users', ['no_telepon' => '081234567890']);
     }
 
-    public function test_tc_pro_003_update_profil_nomor_telepon_invalid(): void
+    public function test_tc_pro_003_update_profil_dengan_no_telepon_melebihi_20_karakter(): void
     {
         $response = $this->actingAs($this->siswaUser)->patch('/profile', [
             'nama'       => 'Upin Siswa',
@@ -122,7 +122,7 @@ class KelolaProfilTest extends TestCase
         $response->assertSessionHasErrors('no_telepon');
     }
 
-    public function test_tc_pro_004_ganti_password_berhasil(): void
+    public function test_tc_pro_004_update_profil_dengan_alamat_melebihi_500_karakter(): void
     {
         $response = $this->actingAs($this->siswaUser)->put('/password', [
             'current_password'      => 'upin1234',
@@ -134,7 +134,7 @@ class KelolaProfilTest extends TestCase
         $this->assertTrue(Hash::check('newupin1234', $this->siswaUser->fresh()->password));
     }
 
-    public function test_tc_pro_005_ganti_password_lama_salah(): void
+    public function test_tc_pro_005_ganti_password_dengan_data_valid(): void
     {
         $response = $this->actingAs($this->siswaUser)->put('/password', [
             'current_password'      => 'salahpass', // Password lama salah
@@ -145,7 +145,7 @@ class KelolaProfilTest extends TestCase
         $response->assertSessionHasErrors('current_password');
     }
 
-    public function test_tc_pro_006_ganti_password_konfirmasi_tidak_cocok(): void
+    public function test_tc_pro_006_ganti_password_dengan_password_saat_ini_salah(): void
     {
         $response = $this->actingAs($this->siswaUser)->put('/password', [
             'current_password'      => 'upin1234', // Password lama benar
@@ -156,7 +156,7 @@ class KelolaProfilTest extends TestCase
         $response->assertSessionHasErrors('password');
     }
 
-    public function test_tc_pro_007_ganti_password_kurang_8_karakter(): void
+    public function test_tc_pro_007_ganti_password_baru_kurang_dari_8_karakter_konfirmasi_tidak_cocok(): void
     {
         $response = $this->actingAs($this->siswaUser)->put('/password', [
             'current_password'      => 'upin1234', // Password lama harus benar

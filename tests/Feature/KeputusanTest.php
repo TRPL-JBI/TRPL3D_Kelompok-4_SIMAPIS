@@ -108,7 +108,7 @@ class KeputusanTest extends TestCase
         );
     }
 
-    public function test_tc_kep_001_wali_kelas_input_keputusan_kenaikan_kelas_naik(): void
+    public function test_tc_kep_001_simpan_keputusan_naik_tinggal_kelas_massal_dan_perbaris_pada_semester_genap(): void
     {
         $taGenap = TahunAjaran::create(['tahun_awal' => '2025', 'tahun_akhir' => '2026', 'semester' => 'Genap', 'is_active' => true]);
         
@@ -135,7 +135,7 @@ class KeputusanTest extends TestCase
         ]);
     }
 
-    public function test_tc_kep_002_wali_kelas_input_keputusan_tinggal_kelas(): void
+    public function test_tc_kep_002_validasi_keputusan_akhir_hanya_dapat_disimpan_pada_semester_genap(): void
     {
         $taGenap = TahunAjaran::create(['tahun_awal' => '2025', 'tahun_akhir' => '2026', 'semester' => 'Genap', 'is_active' => true]);
 
@@ -161,7 +161,7 @@ class KeputusanTest extends TestCase
         ]);
     }
 
-    public function test_tc_kep_003_keputusan_kenaikan_kelas_hanya_pada_semester_genap(): void
+    public function test_tc_kep_003_pembatalan_keputusan_mengembalikan_kelas_asal_dan_melepas_arsip_otomatis_yang_tersimpan(): void
     {
         // $this->activeTahunAjaran bernilai semester Ganjil
         $response = $this->actingAs($this->guruUser)->post('/akademik/keputusan', [
@@ -173,7 +173,7 @@ class KeputusanTest extends TestCase
         $response->assertSessionHasErrors();
     }
 
-    public function test_tc_kep_004_penguncian_form_setelah_pengarsipan_rapor(): void
+    public function test_tc_kep_004_penguncian_data_rapor_setelah_keputusan_akhir_disimpan_atau_diarsipkan(): void
     {
         $taGenap = TahunAjaran::create(['tahun_awal' => '2025', 'tahun_akhir' => '2026', 'semester' => 'Genap', 'is_active' => true]);
         

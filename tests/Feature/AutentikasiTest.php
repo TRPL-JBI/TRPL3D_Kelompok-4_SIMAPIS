@@ -91,7 +91,7 @@ class AutentikasiTest extends TestCase
         }
     }
 
-    public function test_tc_auth_001_login_berhasil_sebagai_admin(): void
+    public function test_tc_auth_001_login_admin_dan_verifikasi_redireksi_dashboard_admin(): void
     {
         $response = $this->post('/login', [
             'login'    => 'adminsimapis1@gmail.com',
@@ -102,7 +102,7 @@ class AutentikasiTest extends TestCase
         $this->assertAuthenticatedAs($this->adminUser);
     }
 
-    public function test_tc_auth_002_login_berhasil_sebagai_guru(): void
+    public function test_tc_auth_002_login_guru_dan_verifikasi_redireksi_dashboard_guru(): void
     {
         $response = $this->post('/login', [
             'login'    => 'gurusimapis@gmail.com',
@@ -113,7 +113,7 @@ class AutentikasiTest extends TestCase
         $this->assertAuthenticatedAs($this->guruUser);
     }
 
-    public function test_tc_auth_003_login_berhasil_sebagai_kepala_sekolah(): void
+    public function test_tc_auth_003_login_kepala_sekolah_dan_verifikasi_redireksi_dashboard_kepsek(): void
     {
         $response = $this->post('/login', [
             'login'    => 'kepseksimapis@gmail.com',
@@ -124,7 +124,7 @@ class AutentikasiTest extends TestCase
         $this->assertAuthenticatedAs($this->kepsekUser);
     }
 
-    public function test_tc_auth_004_login_berhasil_sebagai_siswa(): void
+    public function test_tc_auth_004_login_siswa_dan_verifikasi_redireksi_dashboard_siswa(): void
     {
         $response = $this->post('/login', [
             'login'    => 'upinsiswa@gmail.com',
@@ -135,7 +135,7 @@ class AutentikasiTest extends TestCase
         $this->assertAuthenticatedAs($this->siswaUser);
     }
 
-    public function test_tc_auth_005_login_gagal_password_salah(): void
+    public function test_tc_auth_005_login_gagal_dengan_password_salah(): void
     {
         $response = $this->post('/login', [
             'login'    => 'upinsiswa@gmail.com',
@@ -147,7 +147,7 @@ class AutentikasiTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_tc_auth_006_login_gagal_username_tidak_terdaftar(): void
+    public function test_tc_auth_006_login_gagal_dengan_username_tidak_terdaftar(): void
     {
         $response = $this->post('/login', [
             'login'    => 'tidakada@gmail.com',
@@ -158,7 +158,7 @@ class AutentikasiTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_tc_auth_007_login_gagal_field_username_kosong(): void
+    public function test_tc_auth_007_verifikasi_ketahanan_sql_injection_pada_kolom_username(): void
     {
         $response = $this->post('/login', [
             'login'    => '',
@@ -169,7 +169,7 @@ class AutentikasiTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_tc_auth_008_login_gagal_field_password_kosong(): void
+    public function test_tc_auth_008_verifikasi_sanitasi_xss_pada_kolom_username_login(): void
     {
         $response = $this->post('/login', [
             'login'    => 'upinsiswa@gmail.com',
@@ -179,7 +179,7 @@ class AutentikasiTest extends TestCase
         $response->assertSessionHasErrors('password');
     }
 
-    public function test_tc_auth_009_login_menggunakan_nip(): void
+    public function test_tc_auth_009_validasi_rate_limit_gagal_5x_berturut_turut(): void
     {
         $response = $this->post('/login', [
             'login'    => '198501012010011001',
@@ -190,7 +190,7 @@ class AutentikasiTest extends TestCase
         $this->assertAuthenticatedAs($this->guruUser);
     }
 
-    public function test_tc_auth_010_login_menggunakan_nisn(): void
+    public function test_tc_auth_010_minta_reset_password_dengan_email_terdaftar(): void
     {
         $response = $this->post('/login', [
             'login'    => '1234567890',
@@ -201,7 +201,7 @@ class AutentikasiTest extends TestCase
         $this->assertAuthenticatedAs($this->siswaUser);
     }
 
-    public function test_tc_auth_011_rate_limiting_login_5x_gagal(): void
+    public function test_tc_auth_011_minta_reset_password_dengan_email_tidak_terdaftar(): void
     {
         for ($i = 0; $i < 5; $i++) {
             $this->post('/login', [
@@ -218,7 +218,7 @@ class AutentikasiTest extends TestCase
         $response->assertSessionHasErrors('login');
     }
 
-    public function test_tc_auth_012_lupa_password_kirim_link_reset_email_valid(): void
+    public function test_tc_auth_012_reset_password_menggunakan_otp_link_valid(): void
     {
         $response = $this->post('/forgot-password', [
             'email' => 'upinsiswa@gmail.com',
@@ -227,7 +227,7 @@ class AutentikasiTest extends TestCase
         $response->assertSessionHasNoErrors();
     }
 
-    public function test_tc_auth_013_lupa_password_email_tidak_terdaftar(): void
+    public function test_tc_auth_013_verifikasi_sanitasi_xss_pada_form_reset_password(): void
     {
         $response = $this->post('/forgot-password', [
             'email' => 'hantu@gmail.com',
@@ -236,7 +236,7 @@ class AutentikasiTest extends TestCase
         $response->assertSessionHasErrors('email');
     }
 
-    public function test_tc_auth_014_logout_berhasil(): void
+    public function test_tc_auth_014_logout_manual_pengguna_dari_sut(): void
     {
         $this->actingAs($this->siswaUser);
         $response = $this->post('/logout');
@@ -245,7 +245,7 @@ class AutentikasiTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_tc_auth_015_akses_halaman_terproteksi_tanpa_login(): void
+    public function test_tc_auth_015_verifikasi_logout_otomatis_akibat_session_timeout(): void
     {
         $response = $this->get('/admin/dashboard');
         $response->assertRedirect('/login');

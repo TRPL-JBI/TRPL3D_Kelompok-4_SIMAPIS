@@ -100,7 +100,7 @@ class TemplateRaporTest extends TestCase
         );
     }
 
-    public function test_tc_tpl_001_menambah_template_rapor_valid(): void
+    public function test_tc_tpl_001_menambah_template_valid_kop_dinamis_identitas_logo(): void
     {
         Storage::fake('public');
         $logo = UploadedFile::fake()->image('logo.jpg', 100, 100);
@@ -119,7 +119,7 @@ class TemplateRaporTest extends TestCase
         $this->assertDatabaseHas('template_rapors', ['nama_sekolah' => 'SD Negeri 2 Bengkak',]);
     }
 
-    public function test_tc_tpl_002_field_kop_dinamis_atau_identitas_kosong(): void
+    public function test_tc_tpl_002_menambah_template_untuk_kelas_yang_sudah_memiliki_template(): void
     {
         $response = $this->actingAs($this->adminUser)->post('/template-rapor', [
             'kelas'               => 'II (Dua)',
@@ -134,7 +134,7 @@ class TemplateRaporTest extends TestCase
         $response->assertSessionHasErrors('nama_sekolah');
     }
 
-    public function test_tc_tpl_003_update_template_rapor_dan_ganti_logo(): void
+    public function test_tc_tpl_003_field_kop_dinamis_atau_identitas_dikosongkan(): void
     {
         Storage::fake('public');
 

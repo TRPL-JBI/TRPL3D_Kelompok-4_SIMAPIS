@@ -108,7 +108,7 @@ class EkstrakurikulerTest extends TestCase
         );
     }
 
-    public function test_tc_eks_001_admin_tambah_ekstrakurikuler_valid(): void
+    public function test_tc_eks_001_admin_menambah_ekstrakurikuler_valid(): void
     {
         $response = $this->actingAs($this->adminUser)->post('/ekstrakurikuler', [
             'nama_ekstra' => 'Pramuka',
@@ -119,7 +119,7 @@ class EkstrakurikulerTest extends TestCase
         $this->assertDatabaseHas('ekstrakurikulers', ['nama_ekstra' => 'Pramuka']);
     }
 
-    public function test_tc_eks_002_tambah_ekstrakurikuler_nama_duplikat(): void
+    public function test_tc_eks_002_tambah_ekstrakurikuler_dengan_nama_duplikat(): void
     {
         Ekstrakurikuler::create([
             'nama_ekstra' => 'Pramuka',
@@ -134,7 +134,7 @@ class EkstrakurikulerTest extends TestCase
         $response->assertSessionHasErrors('nama_ekstra');
     }
 
-    public function test_tc_eks_003_admin_edit_dan_hapus_ekstrakurikuler(): void
+    public function test_tc_eks_003_menghapus_ekstrakurikuler(): void
     {
         $ekstra = Ekstrakurikuler::create([
             'nama_ekstra' => 'PMR',
@@ -145,7 +145,7 @@ class EkstrakurikulerTest extends TestCase
         $this->assertDatabaseMissing('ekstrakurikulers', ['id' => $ekstra->id]);
     }
     
-    public function test_tc_nek_001_guru_input_nilai_ekstrakurikuler_valid(): void
+    public function test_tc_nek_001_input_nilai_ekstrakurikuler_valid(): void
     {
         // 1. Buat Tahun Ajaran Aktif & Master Ekstrakurikuler
         $ta = TahunAjaran::factory()->create([
@@ -187,7 +187,7 @@ class EkstrakurikulerTest extends TestCase
         ]);
     }
 
-    public function test_tc_nek_002_input_nilai_ekstra_duplikat_siswa_dan_ekstra_sama(): void
+    public function test_tc_nek_002_input_ekstrakurikuler_yang_sama_di_tahun_ajaran_yang_sama(): void
     {
         $ekstra = Ekstrakurikuler::create(['nama_ekstra' => 'Pramuka']);
 
@@ -208,7 +208,7 @@ class EkstrakurikulerTest extends TestCase
         $response->assertSessionHasErrors();
     }
 
-    public function test_tc_nek_003_hapus_nilai_ekstrakurikuler(): void
+    public function test_tc_nek_003_menghapus_nilai_ekstrakurikuler_siswa(): void
     {
         $ekstra = Ekstrakurikuler::create(['nama_ekstra' => 'Pramuka']);
         $ne = NilaiEkstrakurikuler::create([

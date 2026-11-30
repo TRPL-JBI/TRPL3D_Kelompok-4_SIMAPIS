@@ -143,9 +143,15 @@
                 </div>
 
                 <div class="form-row">
+                    @php
+                        $ocrTahunAjaran = (string) ($ocrData['tahun_ajaran'] ?? '');
+                        $tahunAjaran = preg_match('#^\d{4}/\d{4}$#', $ocrTahunAjaran)
+                            ? $ocrTahunAjaran
+                            : date('Y').'/'.(date('Y') + 1);
+                    @endphp
                     <div class="form-group">
                         <label class="form-label">Tahun Ajaran</label>
-                        <input type="text" name="tahun_ajaran" class="form-input" value="{{ date('Y') }}/{{ date('Y')+1 }}" placeholder="cth: 2025/2026" required>
+                        <input type="text" name="tahun_ajaran" class="form-input" value="{{ old('tahun_ajaran', $tahunAjaran) }}" placeholder="cth: 2025/2026" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Rata-rata Nilai <span class="tag">(opsional)</span></label>

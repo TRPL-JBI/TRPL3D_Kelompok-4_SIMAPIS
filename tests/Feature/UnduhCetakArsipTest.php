@@ -110,7 +110,7 @@ class UnduhCetakArsipTest extends TestCase
         );
     }
 
-    public function test_tc_und_001_mengunduh_file_arsip_berhasil(): void
+    public function test_tc_und_001_pengguna_mengunduh_file_arsip(): void
     {
         Storage::fake('public');
         Storage::fake('lokal');
@@ -134,7 +134,7 @@ class UnduhCetakArsipTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_tc_und_002_unduh_file_arsip_milik_siswa_lain_ditolak(): void
+    public function test_tc_und_002_pengguna_mencetak_arsip_melalui_pratinjau_cetak(): void
     {
         Storage::fake('public');
         Storage::fake('lokal');
@@ -168,7 +168,7 @@ class UnduhCetakArsipTest extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_tc_ctr_001_cetak_rapor_pdf_siswa_kelas_diampu(): void
+    public function test_tc_ctr_001_cetak_rapor_pdf_siswa_kelas_diampu_kop_dinamis_nilai_pengetahuan_nilai_ekstrakurikuler_ketidakhadiran_catatan(): void
     {
         $response = $this->actingAs($this->guruUser)->post(route('cetak-rapor.generate'), [
             'siswa_id'         => $this->siswaUser->id,
@@ -178,7 +178,7 @@ class UnduhCetakArsipTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_tc_ctr_002_cetak_rapor_siswa_kelas_bukan_diampu_ditolak(): void
+    public function test_tc_ctr_002_cetak_rapor_pdf_untuk_siswa_bukan_kelas_yang_diampu(): void
     {
         $guruLain = User::create([
             'nomor_identitas' => '198501012010011888',

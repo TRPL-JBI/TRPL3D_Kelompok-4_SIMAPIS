@@ -106,7 +106,7 @@ class WaliKelasTest extends TestCase
         );
     }
 
-    public function test_tc_ta_005_admin_menetapkan_wali_kelas(): void
+    public function test_tc_ta_005_mengganti_wali_kelas_yang_sudah_ada(): void
     {
         $ta = TahunAjaran::factory()->create([
             'tahun_awal'  => '2027',
@@ -129,7 +129,7 @@ class WaliKelasTest extends TestCase
         ]);
     }
 
-    public function test_tc_ta_006_satu_kelas_hanya_punya_satu_wali_kelas_per_tahun_ajaran(): void
+    public function test_tc_ta_006_admin_mengubah_data_tahun_ajaran_edit(): void
     {
         $ta = TahunAjaran::factory()->create([
             'tahun_awal'  => '2028',

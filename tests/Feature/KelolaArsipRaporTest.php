@@ -107,7 +107,7 @@ class KelolaArsipRaporTest extends TestCase
         );
     }
 
-    public function test_tc_rap_001_guru_tambah_arsip_rapor_valid_3_foto(): void
+    public function test_tc_rap_001_guru_menambah_arsip_rapor_valid_3_foto(): void
     {
         Storage::fake('local');
         Storage::fake('public');
@@ -143,7 +143,7 @@ class KelolaArsipRaporTest extends TestCase
         ]);
     }
 
-    public function test_tc_rap_002_guru_edit_arsip_rapor(): void
+    public function test_tc_rap_002_guru_mengubah_arsip_rapor(): void
     {
         $rapor = Rapor::create([
             'user_id'         => $this->siswaUser->id,

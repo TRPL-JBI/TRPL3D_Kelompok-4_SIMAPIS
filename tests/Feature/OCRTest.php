@@ -61,7 +61,7 @@ class OCRTest extends TestCase
         }
     }
 
-    public function test_tc_ocr_001_ekstraksi_teks_arsip_dengan_tesseract_ocr_berhasil(): void
+    public function test_tc_ocr_001_ekstraksi_teks_arsip_dengan_tesseract_ocr_berhasil_valid(): void
     {
         Storage::fake('public');
         $file = UploadedFile::fake()->image('sertifikat_prestasi.jpg', 600, 400);
@@ -96,7 +96,7 @@ class OCRTest extends TestCase
         $response->assertViewHas('ocrData');
     }
 
-    public function test_tc_ocr_002_ekstraksi_ocr_gambar_buram_atau_tanpa_teks(): void
+    public function test_tc_ocr_002_penanganan_dokumen_buram_tanpa_teks_dengan_fallback_input_manual(): void
     {
         Storage::fake('public');
         $file = UploadedFile::fake()->image('gambar_buram.jpg', 100, 100);

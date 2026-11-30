@@ -100,7 +100,7 @@ class KelolaArsipPrestasiTest extends TestCase
         );
     }
 
-    public function test_tc_pst_001_admin_tambah_prestasi_valid(): void
+    public function test_tc_pst_001_admin_menambah_prestasi_valid_beserta_file(): void
     {
         // Inisialisasi storage fake untuk 'local' dan 'public'
         Storage::fake('local');
@@ -132,7 +132,7 @@ class KelolaArsipPrestasiTest extends TestCase
         ]);
     }
 
-    public function test_tc_pst_002_admin_update_data_prestasi(): void
+    public function test_tc_pst_002_admin_mengubah_data_prestasi(): void
     {
         $prestasi = Prestasi::create([
             'user_id'          => $this->siswaUser->id,
@@ -157,7 +157,7 @@ class KelolaArsipPrestasiTest extends TestCase
         $this->assertDatabaseHas('prestasis', ['nama_prestasi' => 'Juara 1 Catur']);
     }
 
-    public function test_tc_pst_003_upload_file_prestasi_melebihi_ukuran(): void
+    public function test_tc_pst_003_upload_file_prestasi_melebihi_ukuran_tipe_tidak_sesuai(): void
     {
         $file = UploadedFile::fake()->create('besar.pdf', 3000, 'application/pdf');
 

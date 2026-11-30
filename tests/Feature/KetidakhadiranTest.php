@@ -107,7 +107,7 @@ class KetidakhadiranTest extends TestCase
         );
     }
 
-    public function test_tc_ket_001_wali_kelas_input_rekap_ketidakhadiran_valid(): void
+    public function test_tc_ket_001_input_ketidakhadiran_sakit_izin_tanpa_keterangan_siswa_valid(): void
     {
         $response = $this->actingAs($this->guruUser)->post('/nilai-rapor/ketidakhadiran', [
             'user_id'          => $this->siswaUser->id,
@@ -133,7 +133,7 @@ class KetidakhadiranTest extends TestCase
         ]);
     }
 
-    public function test_tc_ket_002_ketidakhadiran_nilai_negatif(): void
+    public function test_tc_ket_002_input_nilai_ketidakhadiran_lebih_dari_366_hari(): void
     {
         $response = $this->actingAs($this->guruUser)->post('/nilai-rapor/ketidakhadiran', [
             'user_id'          => $this->siswaUser->id,
