@@ -103,7 +103,7 @@ Route::middleware('auth')->group(function () {
         return view('beranda.siswa');
     })->middleware('role:siswa')->name('siswa.dashboard');
 
-    Route::get('/kepsek/dashboard', function () {
+    Route::get('/kepala-sekolah/dashboard', function () {
         return view('beranda.kepsek');
     })->middleware('role:kepala sekolah')->name('kepsek.dashboard');
 
