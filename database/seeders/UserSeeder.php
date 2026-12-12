@@ -22,7 +22,7 @@ class UserSeeder extends Seeder
             'agama'           => 'Islam',
             'jenis_kelamin'   => 'L',
             'email'           => 'adminsimapis1@gmail.com',
-            'password'        => bcrypt('ciumdulu'),
+            'password'        => bcrypt('admin1234'),
             'role'            => 'admin',
         ]);
         $admin->assignRoles(['admin']);
