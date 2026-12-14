@@ -48,13 +48,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
             </button>
-            <img src="{{ asset('images/logo-sd.png') }}" alt="">
+            <img src="{{ asset('images/logo-sd.webp') }}" alt="">
             <span class="tb-sem">Nilai Rapor</span>
         </div>
         <div class="tb-av">{{ strtoupper(substr(Auth::user()->nama,0,1)) }}
 
         </div>
     </header>
+    
     <main class="pc">
         <h1 class="pg-title">Nilai Rapor</h1>
         <p class="pg-sub">Lengkapi nilai, ekstrakurikuler, ketidakhadiran, dan catatan wali kelas secara bertahap.</p>

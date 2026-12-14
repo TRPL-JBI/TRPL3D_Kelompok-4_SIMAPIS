@@ -134,7 +134,7 @@
             <img src="{{ asset('images/tut-wuri-handayani.png') }}" alt="Logo">
         </div>
         <div class="logo-item">
-            <img src="{{ asset('images/logo-sd.png') }}" alt="Logo">
+            <img src="{{ asset('images/logo-sd.webp') }}" alt="Logo">
         </div>
     </div>
 
