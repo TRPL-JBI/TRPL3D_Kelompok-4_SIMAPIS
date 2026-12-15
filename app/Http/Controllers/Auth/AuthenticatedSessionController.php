@@ -24,11 +24,11 @@ class AuthenticatedSessionController extends Controller
 
         // Redireksi sesuai role pengujian SIMAPIS
         return match ($user->role) {
-            'admin'          => redirect()->intended('/admin/dashboard'),
-            'guru'           => redirect()->intended('/guru/dashboard'),
-            'kepala sekolah' => redirect()->intended('/kepala-sekolah/dashboard'),
-            'siswa'          => redirect()->intended('/siswa/dashboard'),
-            default          => redirect()->intended('/dashboard'),
+            'admin'          => redirect('/admin/dashboard'),
+            'guru'           => redirect('/guru/dashboard'),
+            'kepala sekolah' => redirect('/kepala-sekolah/dashboard'),
+            'siswa'          => redirect('/siswa/dashboard'),
+            default          => redirect('/dashboard'),
         };
     }
 
