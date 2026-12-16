@@ -42,7 +42,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
-                    <img src="{{ asset('images/logo-sd.png') }}" alt="">
+                    <img src="{{ asset('images/logo-sd.webp') }}" alt="">
                     <span class="tb-sem">
                         Tambah Admin
                     </span>
