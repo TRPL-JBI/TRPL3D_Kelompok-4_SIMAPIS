@@ -44,7 +44,7 @@ class UserSeeder extends Seeder
         // Data seeder kepala sekolah (Untuk melihat monitoring grafik nilai & prestasi)
         $kepsek = User::create([
             'nomor_identitas' => '197408251999031001', // Contoh NIP Kepsek
-            'nama'            => 'Jarwo, M.Pd.',
+            'nama'            => 'Abd. Muni, S.Pd.I',
             'tempat_lahir'    => 'Surabaya',
             'tanggal_lahir'   => '1974-08-25',
             'agama'           => 'Islam',
