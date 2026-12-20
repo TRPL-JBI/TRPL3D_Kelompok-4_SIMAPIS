@@ -34,4 +34,11 @@ class TahunAjaran extends Model
     {
         return $this->tahun_awal.'/'.$this->tahun_akhir.' Semester '.$this->semester;
     }
+
+    public static function labelHeader(): string
+    {
+        $aktif = static::tahunAktif();
+
+        return $aktif ? $aktif->label : 'Belum ada tahun ajaran aktif';
+    }
 }
