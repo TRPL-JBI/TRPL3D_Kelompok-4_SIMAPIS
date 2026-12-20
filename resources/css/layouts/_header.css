@@ -1,5 +1,5 @@
 /* ============================================================
-   HEADER / TOPBAR — SIMAPIS
+   HEADER / TOPBAR â€” SIMAPIS
    Bergantung pada token di _variables.css dan _typography.css.
    Mencakup: topbar utama, label halaman, avatar profil,
    tombol hamburger, dan varian per halaman.
@@ -25,13 +25,13 @@
   transition: box-shadow var(--transition-normal);
 }
 
-/* Saat di-scroll — tambahkan shadow lebih dalam */
+/* Saat di-scroll â€” tambahkan shadow lebih dalam */
 .header-topbar.is-scrolled {
   box-shadow: var(--shadow-md);
 }
 
 /* ============================================================
-   BAGIAN KIRI — Hamburger + Label Halaman
+   BAGIAN KIRI â€” Hamburger + Label Halaman
    ============================================================ */
 
 .header-topbar__left {
@@ -85,7 +85,7 @@
 }
 
 /* ============================================================
-   BAGIAN KANAN — Semester + Avatar
+   BAGIAN KANAN â€” Semester + Avatar
    ============================================================ */
 
 .header-topbar__right {
@@ -94,7 +94,7 @@
   gap: var(--sp-3);   /* 12px */
 }
 
-/* Teks semester aktif — "2025/2026 Semester Genap" */
+/* Teks semester aktif â€” (label tahun ajaran aktif dari DB) */
 .header-topbar__semester {
   font-size: var(--text-base);                   /* 14px */
   font-weight: var(--font-weight-medium);
@@ -106,7 +106,7 @@
 .header-topbar__avatar {
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-full);             /* 9999px — lingkaran penuh */
+  border-radius: var(--radius-full);             /* 9999px â€” lingkaran penuh */
   object-fit: cover;
   border: 2px solid var(--color-neutral-stroke); /* #E5E7EB */
   cursor: pointer;
@@ -133,26 +133,26 @@
 }
 
 /* ============================================================
-   VARIAN HALAMAN — warna latar topbar berubah
+   VARIAN HALAMAN â€” warna latar topbar berubah
    ============================================================ */
 
-/* Halaman Arsip Ijazah / arsip umum — latar default */
+/* Halaman Arsip Ijazah / arsip umum â€” latar default */
 .header-topbar--default {
   background-color: var(--color-neutral-background-default); /* #F8FBFF */
 }
 
-/* Halaman login — tidak menampilkan topbar (hidden) */
+/* Halaman login â€” tidak menampilkan topbar (hidden) */
 .header-topbar--login {
   display: none;
 }
 
-/* Halaman baca arsip / dokumen — latar putih */
+/* Halaman baca arsip / dokumen â€” latar putih */
 .header-topbar--reader {
   background-color: var(--color-neutral-background-surface); /* #FFFFFF */
 }
 
 /* ============================================================
-   BACK BUTTON — Halaman detail / baca arsip (Image 5)
+   BACK BUTTON â€” Halaman detail / baca arsip (Image 5)
    Tampil menggantikan posisi hamburger
    ============================================================ */
 
@@ -193,7 +193,7 @@
 @media (max-width: 768px) {
 
   .header-topbar {
-    padding: 0 var(--layout-content-padding-x);  /* 0 16px — mobile override */
+    padding: 0 var(--layout-content-padding-x);  /* 0 16px â€” mobile override */
     height: 52px;                                /* lebih compact di mobile */
   }
 
